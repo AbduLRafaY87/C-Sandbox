@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ServicesContext, type Services } from '@/app/services'
 import type { CompetitionStore, RankRow, Standing } from './competition'
 import { CompetitionPage } from './CompetitionPage'
+import { levelFor } from './levels'
 
 const row = (place: number, name: string, xp: number, isMe = false): RankRow => ({
   place, name, xp, isMe, avatarSeed: name, problems: place, challenges: 0,
@@ -25,7 +26,7 @@ function open(over: Partial<CompetitionStore> = {}) {
   }
   render(
     <MemoryRouter>
-      <ServicesContext value={{ competition } as Services}>
+      <ServicesContext value={{ competition, progress: { load: () => Promise.resolve({ byProblem: {}, xp: 300 }) } } as unknown as Services}>
         <CompetitionPage />
       </ServicesContext>
     </MemoryRouter>,
@@ -49,11 +50,45 @@ describe('competition page', () => {
   it('marks the student, shows shared places, and states the gap', async () => {
     const rows = [row(1, 'Sara', 300), row(2, 'Ali', 100, true), row(2, 'Dan', 100)]
     open({ ranking: () => Promise.resolve({ rows, standing: { xp: 100, place: 2, students: 3, nextPlace: 1, gap: 200 } }) })
-    const mine = await screen.findByRole('row', { name: /Ali \(you\)/ })
-    expect(within(mine).getByText('100')).toBeVisible()
-    expect(screen.getAllByRole('cell', { name: '2' }).length).toBeGreaterThanOrEqual(2)
+    const podium = await screen.findByRole('list', { name: 'Top three' })
+    const steps = within(podium).getAllByRole('listitem')
+    expect(steps.map((step) => /Place (\d)/.exec(step.textContent)?.[1])).toEqual(['1', '2', '2'])
+    expect(steps[1]).toHaveTextContent(/Ali.*You, .*100 XP/)
+    expect(screen.queryByRole('table')).toBeNull()
     expect(screen.getByText('Place 2 of 3')).toBeVisible()
     expect(screen.getByText('200 XP to reach place 1')).toBeVisible()
+  })
+
+  it('lists everyone below the podium, with the student marked', async () => {
+    const rows = [row(1, 'Sara', 300), row(2, 'Ali', 200), row(3, 'Dan', 100), row(9, 'Me', 50, true)]
+    open({ ranking: () => Promise.resolve({ rows, standing: { xp: 50, place: 9, students: 9, nextPlace: 8, gap: 10 } }) })
+    const mine = await screen.findByRole('row', { name: /Me \(you\)/ })
+    expect(within(mine).getByText('50')).toBeVisible()
+    expect(screen.getAllByRole('row')).toHaveLength(2)
+  })
+
+  it('mentions a climb since the last visit, but never a fall', async () => {
+    const at = (place: number) => ({
+      ranking: () =>
+        Promise.resolve({ rows: [row(place, 'Climber', 50, true)], standing: { xp: 50, place, students: 9, nextPlace: null, gap: null } }),
+    })
+    open(at(5))
+    await screen.findByText('Place 5 of 9')
+    expect(screen.queryByText(/since you last looked/)).toBeNull()
+    cleanup()
+    open(at(3))
+    expect(await screen.findByText('Up 2 places since you last looked')).toBeVisible()
+    cleanup()
+    open(at(6))
+    await screen.findByText('Place 6 of 9')
+    expect(screen.queryByText(/since you last looked/)).toBeNull()
+  })
+
+  it('names the level that the total XP has reached', async () => {
+    open()
+    expect(await screen.findByRole('region', { name: 'Decision Maker' })).toHaveTextContent('400 XP until Loop Runner')
+    expect(levelFor(0).name).toBe('Hello World')
+    expect(levelFor(9100).next).toBeNull()
   })
 
   it('invites rather than shames when there is nothing to show', async () => {
