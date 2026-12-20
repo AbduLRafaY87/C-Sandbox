@@ -11,7 +11,7 @@ manuals. Built by **Abdul Rafay**.
 | 1. Onboarding, profiles, design system, navigation, topic map | Done |
 | 2. C editor, scratch pad and real code execution | Done |
 | 3. 100 problems, 3 big challenges, saved progress and XP | Done |
-| 4. Leaderboard and achievements | Not started |
+| 4. Leaderboard, weekly ranking and badges | Done |
 | 5. Written lessons | Topic map only |
 | 6. AI assistant (bring your own key) | Not started |
 
@@ -96,6 +96,21 @@ hidden tests.
 5. Before sharing the site, read "Before going live" in [security.md](docs/architecture/security.md).
 
 `npm run build` writes a static site to `dist/`. Configure the host to serve `index.html` for unknown paths.
+
+## Look after the leaderboard
+
+Names are free text. To hide an offensive one, run this in the Supabase SQL editor. The student keeps their place and XP, and
+others see "Hidden name":
+
+```sql
+-- Names are not unique, so look first.
+select id, display_name, created_at from public.profiles where display_name = 'the name';
+update public.profiles set name_hidden = true where id = 'the id from above';
+```
+
+Set it back to `false` once the name has been changed. Renaming alone does not undo it.
+
+Weeks start on Monday at 00:00 Pakistan time. Rankings are calculated from the XP ledger each time, so nothing has to be reset.
 
 ## Scripts
 

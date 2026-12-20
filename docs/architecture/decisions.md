@@ -24,6 +24,10 @@
 | D20 | Challenges pay 300 XP, and only when every rubric part passes | The rubric shows which part needs work. Paying for parts would need a second kind of award, and would reward partly working programs |
 | D21 | XP weeks start on Monday in the `Asia/Karachi` time zone | The course's local time. The week is stored with each award, so weekly rankings never depend on the server's clock settings |
 | D22 | Explanations stay locked until a problem is solved, then can be reread at any time | Keeps the hints useful, and solved problems become revision notes |
+| D23 | Rankings, records and badges are calculated from saved results each time, not stored | Nothing can drift or be edited. A class is far too small for this to be slow; add a cached table if there are ever tens of thousands of students |
+| D24 | Students with equal XP share a place, and whoever reached it first is listed first | Places stay fair, and the order does not jump around |
+| D25 | Badges reward milestones and persistence, never speed or streaks in danger | The brief rules out pressure. "Longest run" is shown as a personal best and is never described as lost |
+| D26 | A hidden name is replaced, not removed | Moderation should not take away a student's XP, or make the ranking look wrong |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

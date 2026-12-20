@@ -23,6 +23,9 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 - **Progress and XP.** Browsers can only read their own rows in `submissions`, `problem_progress` and `xp_ledger`. All writes go
   through `record_submission`, which only the submit function can call, after it has graded the code itself. The ledger is
   append-only and allows one award per student and problem.
+- **Leaderboard.** Browsers cannot read other students' rows. The `leaderboard` function returns places, names, avatars, XP and
+  counts only: no ids, emails or times. `my_standing` returns numbers about the caller. The internal `standings` function, which
+  does contain ids, cannot be called by any browser role. Only the site owner can set `name_hidden`.
 - **Explanations.** `my_editorial` returns text only to a student who has solved that problem.
 - **What the runner provider sees.** Code, program input and compiler flags. Never expected outputs, names or user ids.
 - **Source code.** Not stored on our servers. Drafts stay in the browser, separated by student and problem.
@@ -46,5 +49,4 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 
 | Area | Rule | Milestone |
 | --- | --- | --- |
-| Leaderboard | A view exposing name, avatar, XP and counts only; never emails or auth IDs | 4 |
 | AI keys | AES-256-GCM in an Edge Function with nonce, tag and key version. Never returned, logged or placed in a URL. Delete removes the row | 6 |
