@@ -10,8 +10,8 @@ manuals. Built by **Abdul Rafay**.
 | 0. Manual audit, question blueprint | Done |
 | 1. Onboarding, profiles, design system, navigation, topic map | Done |
 | 2. C editor, scratch pad and real code execution | Done |
-| 3. 100 problems and 3 big challenges | 6 problems written; the rest are a blueprint |
-| 4. Leaderboard and XP | Not started |
+| 3. 100 problems, 3 big challenges, saved progress and XP | Done |
+| 4. Leaderboard and achievements | Not started |
 | 5. Written lessons | Topic map only |
 | 6. AI assistant (bring your own key) | Not started |
 
@@ -69,6 +69,15 @@ class at it: nothing promises it will stay open, and it is not yours. Each Submi
 own private copy. With the folder in place, `npm run curriculum` writes `supabase/private/problem_keys.sql`, which
 `supabase start` loads. Without it the site works, but Submit reports that a problem's tests are not ready.
 
+To write or change problems, edit the text files in `data/private/authoring/` (the format is described at the top of
+`scripts/import-problems.mjs`), then run:
+
+```bash
+npm run problems:import    # runs the solutions to generate expected outputs
+npm run curriculum         # rebuilds the seed files and coverage matrix
+npm run problems:verify
+```
+
 `npm run problems:verify` compiles every reference solution with GCC 14 in Docker and checks it against the samples and
 hidden tests.
 
@@ -96,6 +105,7 @@ hidden tests.
 | `npm run check` | Everything below, then a production build |
 | `npm run lint` / `npm run typecheck` / `npm test` | Individual checks |
 | `npm run curriculum` | Validate curriculum data and regenerate the coverage matrix and seed |
+| `npm run problems:import` | Rebuild problems from `data/private/authoring/` (needs Docker) |
 | `npm run problems:verify` | Check the answer key with real GCC (needs Docker and `data/private/`) |
 | `npm run curriculum:check` | Fail if the data is invalid or the generated files are stale |
 

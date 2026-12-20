@@ -20,6 +20,10 @@ This file separates what is **in place** from what is **planned**, so nothing pl
   only as keyed hashes.
 - **Answer key.** `problem_keys` and `problem_tests` have no browser grants and no policies. A submission returns a verdict
   and totals. The editorial is sent only with an accepted answer. The key is also kept out of this public repository.
+- **Progress and XP.** Browsers can only read their own rows in `submissions`, `problem_progress` and `xp_ledger`. All writes go
+  through `record_submission`, which only the submit function can call, after it has graded the code itself. The ledger is
+  append-only and allows one award per student and problem.
+- **Explanations.** `my_editorial` returns text only to a student who has solved that problem.
 - **What the runner provider sees.** Code, program input and compiler flags. Never expected outputs, names or user ids.
 - **Source code.** Not stored on our servers. Drafts stay in the browser, separated by student and problem.
 - **Failures.** Provider errors are logged without code or keys, and never become a pass.
@@ -42,6 +46,5 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 
 | Area | Rule | Milestone |
 | --- | --- | --- |
-| XP | Written only by server code, in one transaction, with a unique key per user and problem | 3 |
 | Leaderboard | A view exposing name, avatar, XP and counts only; never emails or auth IDs | 4 |
 | AI keys | AES-256-GCM in an Edge Function with nonce, tag and key version. Never returned, logged or placed in a URL. Delete removes the row | 6 |
