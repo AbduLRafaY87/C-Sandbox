@@ -2,11 +2,14 @@ import { Play, RotateCcw, Send } from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useServices } from '@/app/services'
 import { Button } from '@/components/Button'
+import { useAssistantPage } from '@/features/ai-assistant/assistant-context'
 import { useProfile } from '@/features/session/session-context'
+import { UserMessageError } from '@/lib/functions'
 import type { EditorHandle } from './CodeEditor'
 import { readDraft, writeDraft } from './drafts'
-import { JudgeError, type SubmitResult } from './judge'
+import type { SubmitResult } from './judge'
 import { LANGUAGE_LABEL, type Language, type Mode, type Sample } from './problems'
+import { describeForTutor } from './feedback'
 import { ResultPanel, type Activity } from './ResultPanel'
 
 const CodeEditor = lazy(() => import('./CodeEditor'))
@@ -58,6 +61,16 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
     if (finished) result.current?.scrollIntoView({ block: 'start' })
   }, [finished])
 
+  // What the AI tutor may see, read only at the moment a student asks something.
+  useAssistantPage({
+    problemId,
+    hasCode: true,
+    read: () => ({
+      source: isTrace ? `${starterCode}\n/* The student's prediction of the output:\n${code}\n*/` : code,
+      result: describeForTutor(activity),
+    }),
+  })
+
   function change(next: string) {
     setCode(next)
     setDraftSaved(writeDraft(student, taskId, next, starter))
@@ -72,7 +85,7 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
       outcome = await work()
     } catch (error) {
       const message =
-        error instanceof JudgeError ? error.message : 'Something went wrong. Nothing was checked. Please try again.'
+        error instanceof UserMessageError ? error.message : 'Something went wrong. Nothing was checked. Please try again.'
       outcome = { kind: 'failed', message }
     }
     // The student may have opened another problem while waiting.

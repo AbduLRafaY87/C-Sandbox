@@ -21,6 +21,7 @@ function setup(overrides: Partial<ProfileService> = {}, path = '/', labs = () =>
     learning: { labs, lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
     problems: { list: () => Promise.resolve([]), get: () => Promise.resolve(null) },
     progress: { load: () => Promise.resolve({ byProblem: {}, xp: 0 }), explanation: () => Promise.resolve(null) },
+    ai: { connection: () => Promise.resolve(null), test: vi.fn(), save: vi.fn(), disconnect: vi.fn(), ask: vi.fn() },
     competition: {
       ranking: () => Promise.resolve({ rows: [], standing: { xp: 0, place: null, students: 0, nextPlace: null, gap: null } }),
       records: () => Promise.resolve({ practiceDays: 0, longestRun: 0, bestWeekXp: 0 }),

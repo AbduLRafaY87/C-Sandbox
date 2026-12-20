@@ -1,6 +1,7 @@
 import { normalizeOutput } from '../../../supabase/functions/_shared/grading'
 import type { Failure, RunResult, SubmitResult } from './judge'
 import type { Sample } from './problems'
+import type { Activity } from './ResultPanel'
 
 export interface Feedback {
   tone: 'success' | 'problem' | 'neutral'
@@ -74,4 +75,30 @@ export function describeSubmit({ verdict, passed, total, unit }: SubmitResult): 
   return passed * 2 >= total
     ? { tone: 'problem', title: `You're close: ${count} passed`, advice: 'Re-check your boundary cases, such as the smallest and largest values allowed.' }
     : { tone: 'problem', title: `Not yet: ${count} passed`, advice: 'Run the sample first and compare your output exactly, including spelling and spaces.' }
+}
+
+/** The latest result as plain text for the AI tutor. It holds only what is already on the student's screen. */
+export function describeForTutor(activity: Activity): string {
+  const clip = (text: string) => text.slice(0, 2000)
+  if (activity.kind === 'ran') {
+    const { result } = activity
+    return [
+      `Run with the student's own input: ${describeRun(result, activity.sample).title}`,
+      result.compilerOutput && `Compiler output:\n${clip(result.compilerOutput)}`,
+      result.outcome !== 'compile_error' && `Program output:\n${clip(result.stdout) || '(nothing)'}`,
+      result.stderr && `Error output:\n${clip(result.stderr)}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+  if (activity.kind === 'graded') {
+    const { result } = activity
+    return [
+      `Submitted for grading: ${describeSubmit(result).title}`,
+      result.compilerOutput && `Compiler output:\n${clip(result.compilerOutput)}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  }
+  return ''
 }

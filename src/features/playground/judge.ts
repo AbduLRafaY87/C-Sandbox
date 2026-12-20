@@ -1,4 +1,4 @@
-import { FunctionsHttpError } from '@supabase/supabase-js'
+import { callFunction } from '@/lib/functions'
 import type { Client } from '@/lib/supabase'
 import type { Language } from './problems'
 
@@ -33,9 +33,6 @@ export interface Judge {
   submit(input: { problemId: string; source: string }): Promise<SubmitResult>
 }
 
-/** An error whose message is written for students. */
-export class JudgeError extends Error {}
-
 const MESSAGES: Record<string, string> = {
   not_signed_in: 'Your session has ended. Reload the page, then try again. Your code is saved in this browser.',
   rate_limited: "That's a lot of runs in one minute. Wait a moment, then try again.",
@@ -50,20 +47,13 @@ const MESSAGES: Record<string, string> = {
 const FALLBACK = 'Something went wrong on our side. Nothing was checked. Please try again.'
 
 export function createJudge(client: Client): Judge {
-  async function call<T>(name: string, body: object): Promise<T> {
-    // The library types its error as "any"; narrow it before use.
-    const reply: { data: T | null; error: unknown } = await client.functions.invoke<T>(name, { body })
-    const { data, error } = reply
-    if (!error && data) return data
-    if (error instanceof FunctionsHttpError) {
-      const details: unknown = await (error.context as Response).json().catch(() => null)
-      const code = typeof details === 'object' && details && 'error' in details ? String(details.error) : ''
-      throw new JudgeError(MESSAGES[code] ?? FALLBACK)
-    }
-    throw new JudgeError(
-      navigator.onLine ? MESSAGES.runner_unavailable : 'You appear to be offline. Nothing was checked. Your code is saved in this browser.',
-    )
-  }
+  const call = <T,>(name: string, body: object) =>
+    callFunction<T>(client, name, body, {
+      codes: MESSAGES,
+      fallback: FALLBACK,
+      offline: 'You appear to be offline. Nothing was checked. Your code is saved in this browser.',
+      unreachable: MESSAGES.runner_unavailable ?? FALLBACK,
+    })
   return {
     // Sending no language for a problem keeps the server's own record in charge.
     run: ({ problemId, language, source, stdin }) =>

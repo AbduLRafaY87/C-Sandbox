@@ -1,7 +1,9 @@
-import { BookOpen, SquareTerminal, Trophy } from 'lucide-react'
+import { BookOpen, Sparkles, SquareTerminal, Trophy } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Avatar } from '@/components/Avatar'
+import { useAssistant } from '@/features/ai-assistant/assistant-context'
+import { AssistantPanel } from '@/features/ai-assistant/AssistantPanel'
 import { useProfile } from '@/features/session/session-context'
 
 const TABS = [
@@ -12,7 +14,9 @@ const TABS = [
 
 export function Shell() {
   const profile = useProfile()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  const assistant = useAssistant()
+  const askButton = useRef<HTMLButtonElement>(null)
   // The workspace fills the window; every other page has a readable width and a footer.
   const wide = /^\/playground\/./.test(pathname)
   const main = useRef<HTMLElement>(null)
@@ -23,8 +27,9 @@ export function Shell() {
     if (previousPath.current === pathname) return
     previousPath.current = pathname
     main.current?.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
-  }, [pathname])
+    // With a hash, the section itself scrolls into view once it has loaded.
+    if (!hash) window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <div className="flex min-h-dvh flex-col pb-18 md:pb-0">
@@ -51,24 +56,36 @@ export function Shell() {
               </NavLink>
             ))}
           </nav>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+            <button
+              ref={askButton}
+              type="button"
+              aria-expanded={assistant.open}
+              onClick={() => assistant.setOpen(!assistant.open)}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold whitespace-nowrap hover:text-brand"
+            >
+              <Sparkles aria-hidden="true" className="size-5" /> Ask AI
+            </button>
           <Link
             to="/profile"
             aria-label={`Your profile, ${profile.displayName}`}
             className="flex min-h-11 min-w-0 items-center gap-2.5 font-semibold hover:text-brand"
           >
-            <span className="hidden max-w-40 truncate sm:inline">{profile.displayName}</span>
+            <span className="hidden max-w-40 truncate lg:inline">{profile.displayName}</span>
             <Avatar seed={profile.avatarSeed} name={profile.displayName} />
           </Link>
+          </div>
         </div>
       </header>
       <main
         id="main"
         ref={main}
         tabIndex={-1}
-        className={`w-full flex-1 outline-none ${wide ? '' : 'mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12'}`}
+        className={`w-full flex-1 outline-none ${wide ? (assistant.open ? 'xl:pr-104' : '') : 'mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12'}`}
       >
         <Outlet />
       </main>
+      <AssistantPanel opener={askButton} />
       <footer className={`border-t border-line ${wide ? 'lg:hidden' : ''}`}>
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-5 text-sm text-muted sm:px-6">
           <p>C-Sandbox · GU Tech</p>

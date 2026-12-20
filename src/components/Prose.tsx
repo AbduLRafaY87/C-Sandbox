@@ -6,7 +6,10 @@ type Block =
   | { kind: 'p'; text: string }
   | { kind: 'ul' | 'ol'; items: string[] }
 
-/** Splits our small text format into blocks: ### headings, "- " and "1. " lists, ``` code, and paragraphs. */
+/**
+ * Splits a small text format into blocks: # headings, "- ", "* " and "1. " lists, ``` code, and paragraphs.
+ * It is used for our own content and for AI answers. The result is rendered as text, so HTML in it does nothing.
+ */
 export function parseProse(text: string): Block[] {
   const blocks: Block[] = []
   let paragraph: string[] = []
@@ -17,16 +20,16 @@ export function parseProse(text: string): Block[] {
   const lines = text.trim().split('\n')
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? ''
-    const item = /^(?:(-)|\d+\.) (.*)$/.exec(line)
+    const item = /^(?:([-*])|\d+\.) +(.*)$/.exec(line)
     if (line.startsWith('```')) {
       endParagraph()
       const end = lines.findIndex((l, j) => j > i && l.startsWith('```'))
       const stop = end === -1 ? lines.length : end
       blocks.push({ kind: 'code', text: lines.slice(i + 1, stop).join('\n') })
       i = stop
-    } else if (line.startsWith('### ')) {
+    } else if (/^#{1,6} /.test(line)) {
       endParagraph()
-      blocks.push({ kind: 'heading', text: line.slice(4) })
+      blocks.push({ kind: 'heading', text: line.replace(/^#+ /, '') })
     } else if (item) {
       endParagraph()
       const kind = item[1] ? 'ul' : 'ol'

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import type { AiStore } from '@/features/ai-assistant/ai'
 import type { CompetitionStore } from '@/features/competition/competition'
 import type { LearningStore } from '@/features/learning/learning'
 import type { Judge } from '@/features/playground/judge'
@@ -11,6 +12,7 @@ export interface Services {
   progress: ProgressStore
   judge: Judge
   competition: CompetitionStore
+  ai: AiStore
 }
 
 export const ServicesContext = createContext<Services | null>(null)

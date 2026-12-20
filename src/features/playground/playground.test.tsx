@@ -4,8 +4,9 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ServicesContext } from '@/app/services'
 import { SessionContext } from '@/features/session/session-context'
+import { UserMessageError } from '@/lib/functions'
 import { describeRun, describeSubmit } from './feedback'
-import { JudgeError, type Judge, type RunResult, type SubmitResult } from './judge'
+import type { Judge, RunResult, SubmitResult } from './judge'
 import { PlaygroundPage } from './PlaygroundPage'
 import { ProblemPage } from './ProblemPage'
 import type { Problem } from './problems'
@@ -47,6 +48,7 @@ function open(path: string, judge: Partial<Judge> = {}, student = 'student-a', p
     learning: { labs: () => Promise.resolve([]), lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
     problems: { list: () => Promise.resolve(ALL), get: (id: string) => Promise.resolve(ALL.find((p) => p.id === id) ?? null) },
     progress: { load: () => Promise.resolve(progress), explanation: () => Promise.resolve('Saved explanation.') },
+    ai: { connection: () => Promise.resolve(null), test: vi.fn(), save: vi.fn(), disconnect: vi.fn(), ask: vi.fn() },
     competition: {
       ranking: () => Promise.resolve({ rows: [], standing: { xp: 0, place: null, students: 0, nextPlace: null, gap: null } }),
       records: () => Promise.resolve({ practiceDays: 0, longestRun: 0, bestWeekXp: 0 }),
@@ -155,7 +157,7 @@ describe('workspace', () => {
   })
 
   it('never shows success when the runner fails, and allows another try', async () => {
-    const { user } = open('/playground/C003', { submit: () => Promise.reject(new JudgeError('Runner is down. Nothing was checked.')) })
+    const { user } = open('/playground/C003', { submit: () => Promise.reject(new UserMessageError('Runner is down. Nothing was checked.')) })
     await editor()
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await within(result()).findByText(/Nothing was checked/)).toBeVisible()

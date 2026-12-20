@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Avatar } from '@/components/Avatar'
 import { NameForm } from '@/components/NameForm'
 import { Notice } from '@/components/Notice'
+import { AiSettings } from '@/features/ai-assistant/AiSettings'
 import { useProfile, useSession } from '@/features/session/session-context'
 
 export function ProfilePage() {
@@ -54,6 +55,7 @@ export function ProfilePage() {
           </Notice>
         </div>
       )}
+      <AiSettings />
     </div>
   )
 }

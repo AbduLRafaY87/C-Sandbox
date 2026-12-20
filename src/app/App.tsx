@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { AssistantProvider } from '@/features/ai-assistant/AssistantProvider'
 import { CompetitionPage } from '@/features/competition/CompetitionPage'
 import { LearningPage } from '@/features/learning/LearningPage'
 import { LessonPage } from '@/features/learning/LessonPage'
@@ -19,7 +20,13 @@ export function App() {
 
   return (
     <Routes>
-      <Route element={<Shell />}>
+      <Route
+        element={
+          <AssistantProvider>
+            <Shell />
+          </AssistantProvider>
+        }
+      >
         <Route path="/playground" element={<PlaygroundPage />} />
         <Route path="/playground/scratch" element={<ScratchPage />} />
         <Route path="/playground/:id" element={<ProblemPage />} />
