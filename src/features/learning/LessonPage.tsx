@@ -4,7 +4,8 @@ import { Link, useParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
 import { PageTitle } from '@/components/PageTitle'
-import { CodeBlock, Inline, Prose } from '@/components/Prose'
+import { CodeBlock } from '@/components/CodeBlock'
+import { Inline, Prose } from '@/components/Prose'
 import { useAssistantPage } from '@/features/ai-assistant/assistant-context'
 import { DIFFICULTY_LABEL, type Difficulty } from '@/features/playground/problems'
 import { statusOf, type Progress } from '@/features/playground/progress'
@@ -97,7 +98,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 const NOTHING = () => ({ source: '', result: '' })
 
 function LessonBody({ lesson, topicName }: { lesson: Lesson; topicName: string }) {
-  useAssistantPage({ topic: topicName, hasCode: false, read: NOTHING })
+  useAssistantPage({ title: `Lesson: ${topicName}`, topic: topicName, hasCode: false, read: NOTHING })
   const runnable = lesson.exampleOutput !== null
   return (
     <>

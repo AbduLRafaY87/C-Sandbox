@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { CodeBlock } from './CodeBlock'
 
 type Block =
   | { kind: 'code'; text: string }
@@ -50,7 +51,7 @@ export function Prose({ text, className = '' }: { text: string; className?: stri
       {parseProse(text).map((block, i) => {
         switch (block.kind) {
           case 'code':
-            return <CodeBlock key={i} code={block.text} />
+            return <CodeBlock key={i} code={block.text} copy />
           case 'heading':
             return (
               <h3 key={i} className="pt-3 text-xl font-bold">
@@ -84,24 +85,11 @@ export function Prose({ text, className = '' }: { text: string; className?: stri
   )
 }
 
-export function CodeBlock({ code }: { code: string }) {
-  return (
-    <pre
-      // Focusable so that keyboard users can scroll it.
-      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-      tabIndex={0}
-      className="overflow-x-auto rounded-lg bg-editor px-4 py-3 font-mono text-sm leading-relaxed text-editor-text"
-    >
-      {code.trimEnd()}
-    </pre>
-  )
-}
-
 export function Inline({ text }: { text: string }): ReactNode {
   return text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).map((part, i) => {
     if (part.startsWith('`') && part.length > 1)
       return (
-        <code key={i} className="rounded bg-ink/7 px-1 py-0.5 font-mono text-[0.9em]">
+        <code key={i} className="rounded-md bg-ink/6 px-1.5 py-0.5 font-mono text-[0.88em]">
           {part.slice(1, -1)}
         </code>
       )

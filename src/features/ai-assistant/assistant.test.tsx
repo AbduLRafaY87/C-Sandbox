@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useRef } from 'react'
+import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ServicesContext, type Services } from '@/app/services'
@@ -8,7 +8,7 @@ import { UserMessageError } from '@/lib/functions'
 import type { AiStore, Connection } from './ai'
 import { AiSettings } from './AiSettings'
 import { useAssistant, useAssistantPage, type AssistantPage } from './assistant-context'
-import { AssistantPanel } from './AssistantPanel'
+import { AIChatDrawer } from './AIChatDrawer'
 import { AssistantProvider } from './AssistantProvider'
 
 const KEY = 'sk-test-SECRET-1234567'
@@ -33,7 +33,7 @@ function store(over: Partial<AiStore> = {}) {
     ask: vi.fn<AiStore['ask']>(over.ask ?? (() => Promise.resolve({ text: 'What does **scanf** need?', cut: false }))),
   }
 }
-const wrap = (ai: AiStore, children: React.ReactNode) =>
+const wrap = (ai: AiStore, children: ReactNode) =>
   render(
     <MemoryRouter>
       <ServicesContext value={{ ai } as unknown as Services}>
@@ -97,17 +97,16 @@ describe('key settings', () => {
 function Page({ page }: { page: AssistantPage }) {
   useAssistantPage(page)
   const { setOpen } = useAssistant()
-  const opener = useRef<HTMLButtonElement>(null)
   return (
     <>
-      <button ref={opener} type="button" onClick={() => setOpen(true)}>
+      <button type="button" onClick={() => setOpen(true)}>
         Ask AI
       </button>
-      <AssistantPanel opener={opener} />
+      <AIChatDrawer />
     </>
   )
 }
-const problemPage: AssistantPage = { problemId: 'C003', hasCode: true, read: () => ({ source: 'CODE', result: 'RESULT' }) }
+const problemPage: AssistantPage = { title: 'C003 Rectangle', problemId: 'C003', hasCode: true, read: () => ({ source: 'CODE', result: 'RESULT' }) }
 
 async function openPanel(ai: AiStore, page = problemPage) {
   const user = userEvent.setup()
@@ -117,13 +116,12 @@ async function openPanel(ai: AiStore, page = problemPage) {
 }
 
 describe('tutor panel', () => {
-  it('invites a student without a key to set one up, and can be closed with Escape', async () => {
+  it('invites a student without a key to connect one, and closes with Escape', async () => {
     const user = await openPanel(store())
-    expect(await screen.findByRole('link', { name: 'Set up the tutor' })).toHaveAttribute('href', '/profile#ai')
-    screen.getByRole('link', { name: 'Set up the tutor' }).focus()
+    expect(await screen.findByRole('link', { name: 'Connect a key' })).toHaveAttribute('href', '/profile#ai')
+    screen.getByRole('link', { name: 'Connect a key' }).focus()
     await user.keyboard('{Escape}')
-    expect(screen.queryByRole('complementary', { name: 'AI tutor' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Ask AI' })).toHaveFocus()
+    expect(screen.queryByRole('dialog', { name: 'AI coding companion' })).toBeNull()
   })
 
   it('sends the current code and earlier turns, and shows the answer', async () => {
@@ -133,7 +131,7 @@ describe('tutor panel', () => {
     expect(await screen.findByText('scanf')).toBeVisible()
     expect(ai.ask).toHaveBeenCalledWith({ mode: 'hint', question: '', history: [], source: 'CODE', result: 'RESULT', problemId: 'C003' })
 
-    await user.click(screen.getByRole('radio', { name: 'Review my code' }))
+    await user.click(screen.getByRole('radio', { name: 'Review code' }))
     await user.type(screen.getByLabelText('Your question'), 'Is this ok?{Enter}')
     expect(ai.ask).toHaveBeenCalledTimes(2)
     expect(ai.ask.mock.calls[1]![0]).toMatchObject({
@@ -144,6 +142,21 @@ describe('tutor panel', () => {
         { role: 'assistant', text: 'What does **scanf** need?' },
       ],
     })
+  })
+
+  it('starts with suggestions that fit the page, and keeps the conversation while closed', async () => {
+    const ai = store({ connection: () => Promise.resolve(connected) })
+    const user = await openPanel(ai)
+    expect(await screen.findByText('Your coding companion is ready.')).toBeVisible()
+    expect(screen.getByText('C003 Rectangle')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Help me debug my code' }))
+    expect(await screen.findByText('scanf')).toBeVisible()
+    expect(ai.ask).toHaveBeenCalledWith(expect.objectContaining({ mode: 'error', question: 'Help me debug my code.', source: 'CODE' }))
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByRole('button', { name: 'Ask AI' }))
+    expect(await screen.findByText('scanf')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'New conversation' }))
+    expect(screen.queryByText('scanf')).toBeNull()
   })
 
   it('says what is sent, to whom, and that AI can be wrong', async () => {

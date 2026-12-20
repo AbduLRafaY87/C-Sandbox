@@ -1,4 +1,4 @@
-const COLORS = ['#9b1d25', '#376a91', '#237a58', '#7a4a1e', '#5b4a8a', '#3d5a5c']
+const COLORS = ['#9b1d25', '#35658c', '#20735b', '#7f5a1c', '#5b4a8a', '#3d5a5c']
 const SHAPES = ['50%', '28%', '50% 50% 50% 12%', '12% 50% 50% 50%']
 
 /** A coloured initial derived from the profile's seed, so it never changes between visits. */

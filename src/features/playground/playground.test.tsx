@@ -22,7 +22,7 @@ vi.mock('./CodeEditor', async () => {
         setValue(code)
         onChange?.(code)
       }
-      useImperativeHandle(ref, () => ({ replace: set }))
+      useImperativeHandle(ref, () => ({ replace: set, selection: () => '' }))
       return <textarea aria-label={label} readOnly={readOnly} value={value} onChange={(e) => set(e.target.value)} />
     },
   }
@@ -82,10 +82,10 @@ describe('library', () => {
   it('searches and filters, and can be cleared', async () => {
     const { user } = open('/playground')
     await user.type(await screen.findByLabelText('Search'), 'trace')
-    expect(screen.queryByText('Rectangle')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Rectangle/ })).toBeNull()
     await user.selectOptions(screen.getByLabelText('Difficulty'), 'easy')
     await user.click(screen.getByRole('button', { name: 'Clear search and filters' }))
-    expect(screen.getByText('Rectangle')).toBeVisible()
+    expect(screen.getByRole('link', { name: /Rectangle/ })).toBeVisible()
   })
 
   it('counts practice problems and challenges separately, from saved progress', async () => {
@@ -93,11 +93,12 @@ describe('library', () => {
     const { user } = open('/playground', {}, 'student-a', progress)
     expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2')
-    expect(screen.getByText('0 of 1 big challenges · 50 XP')).toBeVisible()
+    expect(screen.getByText('Big challenges', { selector: 'dt' }).parentElement).toHaveTextContent('0 of 1')
+    expect(screen.getByText('50 XP')).toBeVisible()
     expect(screen.getByRole('link', { name: 'Continue C010' })).toBeVisible()
     await user.selectOptions(screen.getByLabelText('Progress'), 'solved')
     expect(screen.getByText('Rectangle')).toBeVisible()
-    expect(screen.queryByText('Trace it')).toBeNull()
+    expect(screen.queryByRole('link', { name: /Trace it/ })).toBeNull()
   })
 })
 
@@ -118,7 +119,7 @@ describe('workspace', () => {
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('Accepted: all 6 hidden tests passed')).toBeVisible()
     expect(screen.getByText('How it works')).toBeVisible()
-    expect(screen.getByText('You earned 50 XP')).toBeVisible()
+    expect(screen.getByText(/You earned/)).toHaveTextContent(/50 XP$/)
     expect(await screen.findByText('New badge: First solve')).toBeVisible()
     expect(within(result()).getByRole('link', { name: 'Next: Trace it' })).toBeVisible()
   })

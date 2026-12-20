@@ -1,19 +1,20 @@
-import { Circle, CircleCheck, CircleDot, Search } from 'lucide-react'
+import { ArrowRight, Search, SquarePen } from 'lucide-react'
 import { useCallback, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useServices } from '@/app/services'
+import { buttonClass } from '@/components/Button'
 import { LoadStatus } from '@/components/LoadStatus'
 import { PageTitle } from '@/components/PageTitle'
+import { ProgressRing } from '@/components/Progress'
 import { useProfile } from '@/features/session/session-context'
 import { useLoad } from '@/lib/use-load'
+import { ProblemCard, STATUS } from './ProblemCard'
 import { DIFFICULTY_LABEL, MODE_LABEL, type ProblemSummary } from './problems'
-import { isChallenge, statusOf, type Progress, type Status } from './progress'
+import { isChallenge, statusOf, type Progress } from './progress'
+import { xpFor } from './xp'
 
-const STATUS: Record<Status, { label: string; icon: typeof Circle; className: string }> = {
-  new: { label: 'Not started', icon: Circle, className: 'text-line-strong' },
-  attempted: { label: 'Attempted', icon: CircleDot, className: 'text-info' },
-  solved: { label: 'Solved', icon: CircleCheck, className: 'text-success' },
-}
+const countSolved = (list: ProblemSummary[], progress: Progress) =>
+  list.filter((p) => statusOf(progress, p.id) === 'solved').length
 
 export function PlaygroundPage() {
   const { problems, progress } = useServices()
@@ -42,63 +43,100 @@ function Overview({ problems, progress }: { problems: ProblemSummary[]; progress
   const { displayName } = useProfile()
   const practice = problems.filter((p) => !isChallenge(p.id))
   const challenges = problems.filter((p) => isChallenge(p.id))
-  const solvedIn = (list: ProblemSummary[]) => list.filter((p) => statusOf(progress, p.id) === 'solved').length
-  const solved = solvedIn(practice)
+  const solved = countSolved(practice, progress)
   // An unfinished attempt comes first, then the next problem in course order.
   const next =
     problems.find((p) => statusOf(progress, p.id) === 'attempted') ??
     problems.find((p) => statusOf(progress, p.id) === 'new')
+  const started = next && statusOf(progress, next.id) === 'attempted'
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-      <div className="w-full max-w-xl min-w-0">
-        <h1 className="text-4xl font-bold tracking-tight break-words">
-          {solved === 0 ? `Let's write some C, ${displayName}` : `Keep going, ${displayName}`}
-        </h1>
-        <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6">
-          <p>
-            <span className="font-display text-2xl font-bold">{solved}</span> of {practice.length} problems solved
-          </p>
-          <p className="text-muted">
-            {solvedIn(challenges)} of {challenges.length} big challenges · {progress.xp} XP
-          </p>
+    <section className="relative isolate overflow-hidden rounded-panel bg-night text-white">
+      <CodeShape />
+      <div className="grid gap-8 p-6 sm:p-9 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-14">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-extrabold break-words sm:text-4xl">
+            {solved === 0 ? `Let's write some C, ${displayName}` : `Keep going, ${displayName}`}
+          </h1>
+          {next ? (
+            <div className="mt-6 flex max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-4 rounded-card border border-night-line bg-night-raised/80 p-4 sm:p-5">
+              <div className="min-w-0">
+                <p className="text-sm text-night-muted">{started ? 'Pick up where you left off' : 'Up next for you'}</p>
+                <p className="mt-1 font-display text-lg leading-snug font-bold">{next.title}</p>
+                <p className="mt-1 text-sm text-night-muted">
+                  {next.topic.name} · about {next.minutes} min · {xpFor(next)} XP
+                </p>
+              </div>
+              <Link to={`/playground/${next.id}`} className={buttonClass('primary', 'group')}>
+                {started ? 'Continue' : 'Start'} {next.id}
+                <ArrowRight aria-hidden="true" className="size-4.5 transition-transform group-hover:translate-x-1" />
+              </Link>
+            </div>
+          ) : (
+            <p className="mt-4 text-lg">You have solved everything here. That is the whole course.</p>
+          )}
         </div>
-        <div
-          role="progressbar"
-          aria-label="Practice problems solved"
-          aria-valuemin={0}
-          aria-valuemax={practice.length}
-          aria-valuenow={solved}
-          className="mt-2 h-2.5 overflow-hidden rounded-full bg-line"
-        >
-          <div
-            className="h-full rounded-full bg-brand"
-            style={{ width: practice.length ? `${(solved / practice.length) * 100}%` : 0 }}
-          />
+        <div className="flex items-center gap-6 sm:gap-8">
+          <ProgressRing value={solved} max={practice.length} label="Practice problems solved">
+            <span className="font-display text-4xl font-extrabold">{solved}</span>
+            <span className="text-sm text-night-muted">of {practice.length} solved</span>
+          </ProgressRing>
+          <dl className="space-y-3">
+            <div>
+              <dt className="text-sm text-night-muted">XP earned</dt>
+              <dd className="font-display text-2xl font-extrabold text-gold">{progress.xp} XP</dd>
+            </div>
+            <div>
+              <dt className="text-sm text-night-muted">Big challenges</dt>
+              <dd className="font-display text-2xl font-extrabold">
+                {countSolved(challenges, progress)} of {challenges.length}
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
-      <div className="flex flex-wrap gap-3">
-        {next && (
-          <Link
-            to={`/playground/${next.id}`}
-            className="inline-flex min-h-11 items-center rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-deep"
-          >
-            {statusOf(progress, next.id) === 'attempted' ? 'Continue' : 'Start'} {next.id}
-          </Link>
-        )}
-        <Link
-          to="/playground/scratch"
-          className="inline-flex min-h-11 items-center rounded-lg border border-line-strong bg-surface px-5 font-semibold hover:border-brand hover:text-brand"
-        >
-          Scratch pad
-        </Link>
-      </div>
+    </section>
+  )
+}
+
+const PROGRAM: { indent: number; words: number[] }[] = [
+  { indent: 0, words: [3, 9] },
+  { indent: 0, words: [6, 4, 5] },
+  { indent: 0, words: [] },
+  { indent: 0, words: [5, 7] },
+  { indent: 3, words: [2, 10, 4] },
+  { indent: 6, words: [2, 6, 3, 5] },
+  { indent: 3, words: [2, 3] },
+  { indent: 0, words: [1] },
+  { indent: 0, words: [4, 8] },
+]
+
+/** A quiet decoration: the outline of a small program. */
+function CodeShape() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-0 right-0 -z-1 hidden h-full w-1/2 flex-col justify-center gap-3 opacity-[0.08] mask-l-from-10% md:flex"
+    >
+      {PROGRAM.map((line, i) => (
+        <div key={i} className="flex h-2.5 gap-2.5" style={{ paddingLeft: `${line.indent}rem` }}>
+          {line.words.map((width, j) => (
+            <span key={j} className={`rounded-full ${j === 1 ? 'bg-rose' : 'bg-white'}`} style={{ width: `${width * 1.3}rem` }} />
+          ))}
+        </div>
+      ))}
     </div>
   )
 }
 
 const searchText = (p: ProblemSummary) =>
   `${p.id} ${p.title} ${p.topic.name} ${MODE_LABEL[p.mode]} ${isChallenge(p.id) ? 'big challenge' : ''}`.toLowerCase()
+
+interface TopicGroup {
+  slug: string
+  name: string
+  items: ProblemSummary[]
+}
 
 function Library({ problems, progress }: { problems: ProblemSummary[]; progress: Progress }) {
   // Filters live in the address, so Back returns to the same list.
@@ -117,121 +155,156 @@ function Library({ problems, progress }: { problems: ProblemSummary[]; progress:
       { replace: true },
     )
 
-  const topics = [...new Map(problems.map((p) => [p.topic.slug, p.topic])).values()].sort(
-    (a, b) => a.position - b.position,
-  )
+  const topics: TopicGroup[] = [...new Map(problems.map((p) => [p.topic.slug, p.topic])).values()]
+    .sort((a, b) => a.position - b.position)
+    .map(({ slug, name }) => ({ slug, name, items: problems.filter((p) => !isChallenge(p.id) && p.topic.slug === slug) }))
+    .concat({ slug: 'challenges', name: 'Big challenges', items: problems.filter((p) => isChallenge(p.id)) })
+    .filter((group) => group.items.length > 0)
+
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  const shown = problems.filter(
-    (p) =>
-      (!topic || p.topic.slug === topic) &&
-      (!difficulty || p.difficulty === difficulty) &&
-      (!status || statusOf(progress, p.id) === status) &&
-      words.every((word) => searchText(p).includes(word)),
-  )
-  const groups = [
-    ...topics.map((t) => ({
-      key: t.slug,
-      name: t.name,
-      items: shown.filter((p) => !isChallenge(p.id) && p.topic.slug === t.slug),
-    })),
-    { key: 'challenges', name: 'Big challenges', items: shown.filter((p) => isChallenge(p.id)) },
-  ].filter((group) => group.items.length > 0)
+  const matches = (p: ProblemSummary) =>
+    (!difficulty || p.difficulty === difficulty) &&
+    (!status || statusOf(progress, p.id) === status) &&
+    words.every((word) => searchText(p).includes(word))
+  const groups = topics
+    .filter((group) => !topic || group.slug === topic)
+    .map((group) => ({ ...group, shown: group.items.filter(matches) }))
+    .filter((group) => group.shown.length > 0)
+  const count = groups.reduce((sum, group) => sum + group.shown.length, 0)
 
   return (
-    <>
-      <search className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-[2fr_1.6fr_1fr_1fr]">
-        <label className="col-span-2 font-semibold sm:col-span-1">
-          Search
-          <span className="relative mt-1 block">
-            <Search aria-hidden="true" className="absolute top-3.5 left-3 size-4 text-muted" />
+    <div className="mt-9 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
+      <TopicRail topics={topics} progress={progress} value={topic} onChange={(v) => set('topic', v)} />
+      <div className="min-w-0">
+        <search className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_11rem_11rem]">
+          <label className="relative col-span-2 sm:col-span-1">
+            <span className="sr-only">Search</span>
+            <Search aria-hidden="true" className="absolute top-3.5 left-3.5 size-4.5 text-muted" />
             <input
               type="search"
               value={query}
               onChange={(event) => set('q', event.target.value)}
-              placeholder="Title, topic or number"
-              className="min-h-11 w-full rounded-lg border border-line-strong bg-surface pr-3 pl-9 font-normal placeholder:text-muted"
+              placeholder="Search by title, topic or number"
+              className="field min-h-12 w-full pr-3 pl-11"
             />
-          </span>
-        </label>
-        <Filter label="Topic" className="col-span-2 sm:col-span-1" value={topic} onChange={(value) => set('topic', value)}>
-          <option value="">All topics</option>
-          {topics.map((t) => (
-            <option key={t.slug} value={t.slug}>
-              {t.name}
-            </option>
-          ))}
-        </Filter>
-        <Filter label="Difficulty" value={difficulty} onChange={(value) => set('difficulty', value)}>
-          <option value="">Any</option>
-          {Object.entries(DIFFICULTY_LABEL).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Filter>
-        <Filter label="Progress" value={status} onChange={(value) => set('status', value)}>
-          <option value="">Any</option>
-          {Object.entries(STATUS).map(([value, { label }]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Filter>
-      </search>
-      <p role="status" className="mt-5 text-sm text-muted">
-        {shown.length === 1 ? '1 problem' : `${shown.length} problems`}
-      </p>
-      {groups.length === 0 && (
-        <div className="mt-2 border-y border-line-strong py-8">
-          <p className="font-semibold">No problems match.</p>
-          <button
-            type="button"
-            onClick={() => setParams({}, { replace: true })}
-            className="min-h-11 font-semibold text-brand underline"
+          </label>
+          <Filter
+            label="Topic"
+            className="col-span-2 sm:col-span-3 lg:hidden"
+            value={topic}
+            onChange={(v) => set('topic', v)}
           >
-            Clear search and filters
-          </button>
-        </div>
-      )}
-      {groups.map((group) => (
-        <section key={group.key} aria-labelledby={`group-${group.key}`} className="mt-8">
-          <h2 id={`group-${group.key}`} className="border-b border-line-strong pb-2 text-xl font-bold">
-            {group.name}
-          </h2>
-          <ul className="divide-y divide-line">
-            {group.items.map((p) => (
-              <ProblemRow key={p.id} problem={p} status={statusOf(progress, p.id)} />
+            <option value="">All topics</option>
+            {topics.map((t) => (
+              <option key={t.slug} value={t.slug}>
+                {t.name}
+              </option>
             ))}
-          </ul>
-        </section>
-      ))}
-    </>
+          </Filter>
+          <Filter label="Difficulty" value={difficulty} onChange={(v) => set('difficulty', v)}>
+            <option value="">Any difficulty</option>
+            {Object.entries(DIFFICULTY_LABEL).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Filter>
+          <Filter label="Progress" value={status} onChange={(v) => set('status', v)}>
+            <option value="">Any progress</option>
+            {Object.entries(STATUS).map(([value, { label }]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </Filter>
+        </search>
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <p role="status" className="text-sm text-muted">
+            {count === 1 ? '1 problem' : `${count} problems`}
+          </p>
+          <Link
+            to="/playground/scratch"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold hover:text-brand"
+          >
+            <SquarePen aria-hidden="true" className="size-4" /> Open the scratch pad
+          </Link>
+        </div>
+        {groups.length === 0 && (
+          <div className="card mt-3 px-6 py-12 text-center">
+            <p className="font-display text-xl font-bold">No problems match.</p>
+            <button
+              type="button"
+              onClick={() => setParams({}, { replace: true })}
+              className="mt-1 min-h-11 font-semibold text-brand underline underline-offset-4"
+            >
+              Clear search and filters
+            </button>
+          </div>
+        )}
+        {groups.map((group) => (
+          <section key={group.slug} aria-labelledby={`group-${group.slug}`} className="mt-5 mb-10">
+            <div className="mb-4 flex items-baseline justify-between gap-4">
+              <h2 id={`group-${group.slug}`} className="text-xl font-bold">
+                {group.name}
+              </h2>
+              <p className="text-sm whitespace-nowrap text-muted">
+                {countSolved(group.items, progress)} of {group.items.length} solved
+              </p>
+            </div>
+            <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+              {group.shown.map((p) => (
+                <ProblemCard key={p.id} problem={p} status={statusOf(progress, p.id)} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   )
 }
 
-function ProblemRow({ problem: p, status }: { problem: ProblemSummary; status: Status }) {
-  const { icon: Icon, className, label } = STATUS[status]
+interface RailProps {
+  topics: TopicGroup[]
+  progress: Progress
+  value: string
+  onChange: (value: string) => void
+}
+
+/** The course at a glance. On small screens a select takes its place. */
+function TopicRail({ topics, progress, value, onChange }: RailProps) {
+  const row =
+    'w-full rounded-control px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-sunken aria-pressed:bg-brand-tint aria-pressed:text-brand-deep'
   return (
-    <li>
-      <Link
-        to={`/playground/${p.id}`}
-        className="group grid grid-cols-[1.25rem_1fr_auto] items-center gap-x-3 py-3.5 hover:bg-surface sm:grid-cols-[1.25rem_3rem_1fr_auto] sm:px-3"
+    <div className="hidden lg:block">
+      <div
+        role="group"
+        aria-label="Topics"
+        className="sticky top-22 -ml-3 max-h-[calc(100dvh-7rem)] space-y-0.5 overflow-y-auto pb-6"
       >
-        <Icon aria-hidden="true" className={`size-5 ${className}`} />
-        <span className="hidden font-mono text-sm text-muted sm:block">{p.id}</span>
-        <span className="min-w-0">
-          <span className="block text-lg leading-snug font-semibold group-hover:text-brand">{p.title}</span>
-          <span className="block text-sm text-muted">
-            {MODE_LABEL[p.mode]}
-            {status !== 'new' && ` · ${label}`}
-          </span>
-        </span>
-        <span className="text-right text-sm">
-          <span className="block font-semibold">{DIFFICULTY_LABEL[p.difficulty]}</span>
-          <span className="text-muted">{p.minutes} min</span>
-        </span>
-      </Link>
-    </li>
+        <button type="button" aria-pressed={value === ''} onClick={() => onChange('')} className={row}>
+          All topics
+        </button>
+        {topics.map((topic) => {
+          const solved = countSolved(topic.items, progress)
+          return (
+            <button
+              key={topic.slug}
+              type="button"
+              aria-pressed={value === topic.slug}
+              onClick={() => onChange(value === topic.slug ? '' : topic.slug)}
+              className={row}
+            >
+              <span className="flex items-baseline justify-between gap-3">
+                <span>{topic.name}</span>
+                <span className="font-mono text-xs text-muted">
+                  {solved}/{topic.items.length}
+                </span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
@@ -244,12 +317,12 @@ interface FilterProps {
 }
 function Filter({ label, className = '', value, onChange, children }: FilterProps) {
   return (
-    <label className={`font-semibold ${className}`}>
-      {label}
+    <label className={className}>
+      <span className="sr-only">{label}</span>
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="mt-1 block min-h-11 w-full rounded-lg border border-line-strong bg-surface px-3 font-normal"
+        className="field min-h-12 w-full px-3 font-medium"
       >
         {children}
       </select>

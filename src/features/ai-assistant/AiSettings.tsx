@@ -26,10 +26,10 @@ export function AiSettings() {
   return (
     <section ref={section} id="ai" aria-labelledby="ai-title" className="mt-12 scroll-mt-20 border-t border-line pt-8">
       <h2 id="ai-title" className="text-2xl font-bold">
-        AI tutor
+        AI companion
       </h2>
       <p className="mt-2 text-muted">
-        Optional. The tutor gives hints and explains errors with an API key from your own AI account. Everything else on
+        Optional. Your companion gives hints and explains errors with an API key from your own AI account. Everything else on
         this site works without it.
       </p>
       <div className="mt-5">
@@ -196,7 +196,7 @@ function ConnectForm({ onSaved }: { onSaved: () => void }) {
         />
       </div>
       <ul className="list-disc space-y-1.5 pl-5 text-muted marker:text-brand">
-        <li>Your provider may charge you for what the tutor uses. Set a spending limit in your account.</li>
+        <li>Your provider may charge you for what the companion uses. Set a spending limit in your account.</li>
         <li>The key is encrypted on our server and is never shown again, not even to you.</li>
         <li>When you ask something, your question, your code and the problem text go to your provider.</li>
         <li>You can delete the key here at any time.</li>

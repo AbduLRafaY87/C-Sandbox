@@ -56,6 +56,7 @@ function LessonExample({ slug }: { slug: string }) {
       <Workspace
         key={slug}
         taskId={`lesson-${slug}`}
+        title="the lesson example"
         mode="program"
         language="c"
         starterCode={exampleCode}
@@ -72,6 +73,7 @@ function FreeScratch() {
       <Workspace
         key={language}
         taskId={`scratch-${language}`}
+        title="your scratch pad"
         mode="program"
         language={language}
         starterCode={STARTERS[language]}
@@ -82,7 +84,7 @@ function FreeScratch() {
             <select
               value={language}
               onChange={(event) => setLanguage(event.target.value as Language)}
-              className="min-h-9 rounded border border-editor-muted bg-editor px-2 font-mono text-editor-text"
+              className="min-h-9 rounded-lg border border-night-line bg-night-raised px-2 font-mono text-editor-text"
             >
               {Object.entries(LANGUAGE_LABEL).map(([value, label]) => (
                 <option key={value} value={value}>
@@ -109,13 +111,13 @@ function Frame({ title, hint, back, backLabel, children }: FrameProps) {
     <div className="flex flex-col lg:h-[calc(100dvh-4rem-1px)]">
       <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 py-3 sm:px-6">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <h1 className="text-2xl font-extrabold">{title}</h1>
         <p className="text-muted">{hint}</p>
         <Link to={back} className="ml-auto inline-flex min-h-11 items-center font-semibold hover:text-brand">
           {backLabel}
         </Link>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col *:flex-1">{children}</div>
+      <div className="min-h-0 flex-1 lg:px-2.5 lg:pb-2.5">{children}</div>
     </div>
   )
 }

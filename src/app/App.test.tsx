@@ -89,7 +89,9 @@ describe('returning student', () => {
     setup({ restore: () => Promise.resolve(profile('Rafay')) })
     expect(await screen.findByRole('heading', { name: /write some C, Rafay/ })).toBeVisible()
     expect(screen.queryByLabelText('What should I call you?')).toBeNull()
-    expect(screen.getByRole('navigation', { name: 'Main' }).querySelectorAll('a')).toHaveLength(3)
+    // The top bar and the bottom bar; CSS shows one of them at a time.
+    const navs = screen.getAllByRole('navigation', { name: 'Main' })
+    expect(navs.map((nav) => nav.querySelectorAll('a').length)).toEqual([3, 3])
   })
 
   it('can retry when the session cannot be loaded, without being treated as new', async () => {

@@ -1,5 +1,8 @@
 import { CircleAlert, CircleCheck, Star, Terminal } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { CodeBlock } from '@/components/CodeBlock'
+import { CountUp } from '@/components/CountUp'
+import { ProgressBar } from '@/components/Progress'
 import { Prose } from '@/components/Prose'
 import { describeRun, describeSubmit, type Feedback } from './feedback'
 import type { RunResult, SubmitResult } from './judge'
@@ -13,9 +16,9 @@ export type Activity =
   | { kind: 'graded'; result: SubmitResult }
 
 const TONES = {
-  success: { icon: CircleCheck, className: 'text-success' },
-  problem: { icon: CircleAlert, className: 'text-danger' },
-  neutral: { icon: Terminal, className: 'text-info' },
+  success: { icon: CircleCheck, box: 'bg-success-tint', text: 'text-success' },
+  problem: { icon: CircleAlert, box: 'bg-danger-tint', text: 'text-danger' },
+  neutral: { icon: Terminal, box: 'bg-info-tint', text: 'text-info' },
 }
 
 export function ResultPanel({ activity, idleText, next }: { activity: Activity; idleText: string; next?: ReactNode }) {
@@ -23,7 +26,7 @@ export function ResultPanel({ activity, idleText, next }: { activity: Activity; 
     case 'idle':
       return <p className="text-muted">{idleText}</p>
     case 'busy':
-      return <p className="font-mono text-muted">{activity.action === 'run' ? 'Compiling and running…' : 'Checking your answer…'}</p>
+      return <Working action={activity.action} />
     case 'failed':
       return <Headline feedback={{ tone: 'problem', title: activity.message }} />
     case 'ran':
@@ -33,20 +36,32 @@ export function ResultPanel({ activity, idleText, next }: { activity: Activity; 
       return (
         <div className="space-y-4">
           <Headline feedback={describeSubmit(result)} />
+          {result.verdict !== 'accepted' && result.verdict !== 'compile_error' && !result.parts && (
+            <ProgressBar value={result.passed} max={result.total} label={`Passed ${result.unit}`} tone="success" className="max-w-md" />
+          )}
           <Reward result={result} />
+          {result.verdict === 'accepted' && next}
           {result.parts && <RubricReport parts={result.parts} />}
           {result.compilerOutput && <Output label="Compiler messages" text={result.compilerOutput} />}
           {result.editorial && (
-            <section>
+            <section className="pt-1">
               <h3 className="mb-2 text-lg font-bold">How it works</h3>
               <Prose text={result.editorial} />
             </section>
           )}
-          {result.verdict === 'accepted' && next}
         </div>
       )
     }
   }
+}
+
+function Working({ action }: { action: 'run' | 'submit' }) {
+  return (
+    <div className="flex items-center gap-3 font-mono text-muted">
+      <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-line border-t-brand" />
+      {action === 'run' ? 'Compiling and running…' : 'Checking your answer…'}
+    </div>
+  )
 }
 
 function Reward({ result }: { result: SubmitResult }) {
@@ -55,8 +70,8 @@ function Reward({ result }: { result: SubmitResult }) {
   if (result.verdict !== 'accepted') return null
   if (!result.firstSolve) return <p className="text-muted">You had already solved this one, so it adds no more XP.</p>
   return (
-    <p className="inline-flex animate-award items-center gap-2 rounded-lg border border-gold bg-gold-tint px-3.5 py-2 font-semibold">
-      <Star aria-hidden="true" className="size-5 fill-gold text-gold" /> You earned {result.xpAwarded} XP
+    <p className="inline-flex animate-award items-center gap-2.5 rounded-control border border-gold bg-gold-tint px-4 py-2.5 font-display text-lg font-bold">
+      <Star aria-hidden="true" className="size-5 fill-gold text-gold" /> You earned <CountUp to={result.xpAwarded ?? 0} /> XP
     </p>
   )
 }
@@ -113,13 +128,13 @@ function RunReport({ result, sample }: { result: RunResult; sample: Sample | und
 }
 
 function Headline({ feedback }: { feedback: Feedback }) {
-  const { icon: Icon, className } = TONES[feedback.tone]
+  const { icon: Icon, box, text } = TONES[feedback.tone]
   return (
-    <div className="flex gap-2.5">
-      <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${className}`} />
+    <div className={`flex animate-rise gap-3 rounded-control px-4 py-3 ${box}`}>
+      <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${text}`} />
       <div>
-        <p className={`font-semibold ${className}`}>{feedback.title}</p>
-        {feedback.advice && <p className="max-w-prose">{feedback.advice}</p>}
+        <p className={`font-semibold ${text}`}>{feedback.title}</p>
+        {feedback.advice && <p className="max-w-prose text-[0.95rem]">{feedback.advice}</p>}
       </div>
     </div>
   )
@@ -128,19 +143,8 @@ function Headline({ feedback }: { feedback: Feedback }) {
 export function Output({ label, text, empty }: { label: string; text: string; empty?: string }) {
   return (
     <div className="min-w-0">
-      <p className="mb-1 text-sm font-semibold">{label}</p>
-      {text ? (
-        <pre
-          // Focusable so that keyboard users can scroll it.
-          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
-          tabIndex={0}
-          className="max-h-72 overflow-auto rounded-lg bg-editor px-3.5 py-2.5 font-mono text-sm leading-relaxed text-editor-text"
-        >
-          {text}
-        </pre>
-      ) : (
-        <p className="text-muted">{empty}</p>
-      )}
+      <p className="mb-1.5 text-sm font-semibold">{label}</p>
+      {text ? <CodeBlock code={text} plain /> : <p className="text-muted">{empty}</p>}
     </div>
   )
 }
