@@ -5,7 +5,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist', 'coverage', 'supabase/.temp', 'src/types/database.ts'] },
+  { ignores: ['dist', 'coverage', 'supabase/.temp', 'src/types/database.ts', 'supabase/functions/*/index.ts', 'supabase/functions/_shared/dependencies.ts'] },
   js.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],

@@ -101,6 +101,42 @@ describe('curriculum reference data', () => {
   })
 })
 
+describe('problems and answer keys', () => {
+  beforeAll(async () => {
+    await db.exec(`
+      insert into public.problem_keys (problem_id, editorial, trace_answer) values ('C003', 'E', 'SECRET');
+      insert into public.problem_tests values ('C003', 1, 'in', 'out');`)
+  })
+  it('lets students read published problems only', async () => {
+    const ids = `select id from public.problems where id = 'C003'`
+    expect(await as('authenticated', ALI, ids)).toHaveLength(1)
+    await db.exec(`update public.problems set published = false where id = 'C003'`)
+    expect(await as('authenticated', ALI, ids)).toHaveLength(0)
+    await db.exec(`update public.problems set published = true where id = 'C003'`)
+    await expect(as('anon', null, ids)).rejects.toThrow(/permission denied/)
+  })
+  it.each(['problem_keys', 'problem_tests', 'rate_limits'])('hides %s from every browser role', async (table) => {
+    for (const role of ['anon', 'authenticated'] as const)
+      await expect(as(role, role === 'anon' ? null : ALI, `select * from public.${table}`)).rejects.toThrow(/permission denied/)
+  })
+  it('keeps answer keys hidden even if a grant is added by mistake', async () => {
+    await db.exec('grant select on public.problem_tests, public.problem_keys to authenticated')
+    expect(await as('authenticated', ALI, 'select * from public.problem_tests')).toEqual([])
+    expect(await as('authenticated', ALI, 'select * from public.problem_keys')).toEqual([])
+    await db.exec('revoke select on public.problem_tests, public.problem_keys from authenticated')
+  })
+  it('does not let a browser change a problem or reset a rate limit', async () => {
+    await expect(as('authenticated', ALI, `update public.problems set title = 'x'`)).rejects.toThrow(/permission denied/)
+    await expect(as('authenticated', ALI, `select public.consume_rate_limit('k', 1, 60)`)).rejects.toThrow(/permission denied/)
+  })
+  it('counts uses inside a window and starts again after it', async () => {
+    const use = async () => (await db.query<{ ok: boolean }>(`select public.consume_rate_limit('k', 2, 60) as ok`)).rows[0]!.ok
+    expect([await use(), await use(), await use()]).toEqual([true, true, false])
+    await db.exec(`update public.rate_limits set window_start = now() - interval '61 seconds' where key = 'k'`)
+    expect(await use()).toBe(true)
+  })
+})
+
 it('protects every public table with row-level security', async () => {
   const { rows } = await db.query(
     `select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`,

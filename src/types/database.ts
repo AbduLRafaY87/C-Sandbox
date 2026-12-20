@@ -19,6 +19,66 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"problem_keys": {
+                  Row: {
+                    "editorial": string,"harness": string | null,"problem_id": string,"trace_answer": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "editorial": string,"harness"?: string | null,"problem_id": string,"trace_answer"?: string | null
+                  }
+                  Update: {
+                    "editorial"?: string,"harness"?: string | null,"problem_id"?: string,"trace_answer"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "problem_keys_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: true
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"problem_tests": {
+                  Row: {
+                    "expected_output": string,"position": number,"problem_id": string,"stdin": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expected_output": string,"position": number,"problem_id": string,"stdin": string
+                  }
+                  Update: {
+                    "expected_output"?: string,"position"?: number,"problem_id"?: string,"stdin"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "problem_tests_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"problems": {
+                  Row: {
+                    "constraints": (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"mode": string,"objective": string,"output_format": string,"position": number,"published": boolean,"samples": NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "constraints"?: (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"mode": string,"objective": string,"output_format": string,"position": number,"published"?: boolean,"samples"?: NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                  }
+                  Update: {
+                    "constraints"?: (string)[],"difficulty"?: string,"difficulty_reason"?: string,"estimated_minutes"?: number,"hints"?: (string)[],"id"?: string,"input_format"?: string,"language"?: string,"mode"?: string,"objective"?: string,"output_format"?: string,"position"?: number,"published"?: boolean,"samples"?: NonNullable<Json>,"slug"?: string,"source_refs"?: (string)[],"starter_code"?: string,"statement"?: string,"title"?: string,"topic_slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "problems_topic_slug_fkey"
+      columns: ["topic_slug"]
+isOneToOne: false
+      referencedRelation: "topics"
+      referencedColumns: ["slug"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "avatar_seed": string,"created_at": string,"display_name": string,"id": string,"updated_at": string
@@ -29,6 +89,20 @@ export type Database = {
                   }
                   Update: {
                     "avatar_seed"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "key": string,"used": number,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "key": string,"used": number,"window_start": string
+                  }
+                  Update: {
+                    "key"?: string,"used"?: number,"window_start"?: string
                   }
                   Relationships: [
                     
@@ -53,7 +127,9 @@ export type Database = {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "consume_rate_limit":
+{ Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           }
           }
           Enums: {
             [_ in never]: never
