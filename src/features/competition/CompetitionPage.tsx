@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { Avatar } from '@/components/Avatar'
 import { LoadStatus } from '@/components/LoadStatus'
+import { PageTitle } from '@/components/PageTitle'
 import { useLoad } from '@/lib/use-load'
 import { BadgeGrid } from './badges'
 import type { Period, RankRow, Standing } from './competition'
@@ -24,6 +25,7 @@ export function CompetitionPage() {
 
   return (
     <>
+      <PageTitle>Leaderboard</PageTitle>
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
         <div>
           <h1 className="text-4xl font-bold tracking-tight">Leaderboard</h1>

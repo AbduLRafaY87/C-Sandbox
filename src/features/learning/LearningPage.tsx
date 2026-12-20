@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
 import { Notice } from '@/components/Notice'
+import { PageTitle } from '@/components/PageTitle'
 import { useLoad } from '@/lib/use-load'
 import type { Lab, Topic } from './learning'
 import { recommend } from './recommend'
@@ -15,6 +16,7 @@ export function LearningPage() {
 
   return (
     <>
+      <PageTitle>Learning</PageTitle>
       <h1 className="text-4xl font-bold tracking-tight">Your course, topic by topic</h1>
       <p className="mt-3 max-w-prose text-muted">
         Each lesson has a short explanation, an example you can run, common mistakes and a quick check. They follow your

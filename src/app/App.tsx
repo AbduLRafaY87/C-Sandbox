@@ -1,16 +1,19 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import { AssistantProvider } from '@/features/ai-assistant/AssistantProvider'
-import { CompetitionPage } from '@/features/competition/CompetitionPage'
-import { LearningPage } from '@/features/learning/LearningPage'
-import { LessonPage } from '@/features/learning/LessonPage'
 import { Onboarding } from '@/features/onboarding/Onboarding'
-import { PlaygroundPage } from '@/features/playground/PlaygroundPage'
-import { ProblemPage } from '@/features/playground/ProblemPage'
-import { ScratchPage } from '@/features/playground/ScratchPage'
-import { ProfilePage } from '@/features/profile/ProfilePage'
 import { useSession } from '@/features/session/session-context'
 import { Shell } from './Shell'
 import { ErrorScreen, LoadingScreen } from './StatusScreens'
+
+// Each page is its own download, so the first visit only loads what it needs.
+const CompetitionPage = lazy(() => import('@/features/competition/CompetitionPage').then((m) => ({ default: m.CompetitionPage })))
+const LearningPage = lazy(() => import('@/features/learning/LearningPage').then((m) => ({ default: m.LearningPage })))
+const LessonPage = lazy(() => import('@/features/learning/LessonPage').then((m) => ({ default: m.LessonPage })))
+const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })))
+const ProblemPage = lazy(() => import('@/features/playground/ProblemPage').then((m) => ({ default: m.ProblemPage })))
+const ScratchPage = lazy(() => import('@/features/playground/ScratchPage').then((m) => ({ default: m.ScratchPage })))
+const ProfilePage = lazy(() => import('@/features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })))
 
 export function App() {
   const { state, retry } = useSession()

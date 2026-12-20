@@ -3,6 +3,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
+import { PageTitle } from '@/components/PageTitle'
 import { Inline, Prose } from '@/components/Prose'
 import { BADGES } from '@/features/competition/badges'
 import { describeError } from '@/features/session/profile-service'
@@ -69,6 +70,7 @@ function Solve({ problem, all, solvedBefore }: { problem: Problem; all: ProblemS
   const next = all[all.findIndex((p) => p.id === problem.id) + 1]
   return (
     <div className="lg:grid lg:h-[calc(100dvh-4rem-1px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <PageTitle>{`${problem.id} ${problem.title}`}</PageTitle>
       <Brief problem={problem} all={all} solved={solved} revisiting={solvedBefore} />
       <Workspace
         taskId={problem.id}

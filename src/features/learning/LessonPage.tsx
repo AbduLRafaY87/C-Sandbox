@@ -3,6 +3,7 @@ import { useCallback, useId, useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
+import { PageTitle } from '@/components/PageTitle'
 import { CodeBlock, Inline, Prose } from '@/components/Prose'
 import { useAssistantPage } from '@/features/ai-assistant/assistant-context'
 import { DIFFICULTY_LABEL, type Difficulty } from '@/features/playground/problems'
@@ -46,6 +47,7 @@ export function LessonPage() {
     )
   return (
     <article key={slug} className="mx-auto max-w-3xl">
+      <PageTitle>{topic.name}</PageTitle>
       <Link to="/learning" className="inline-flex min-h-11 items-center font-semibold hover:text-brand">
         All topics
       </Link>

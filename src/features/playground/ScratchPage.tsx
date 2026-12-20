@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
+import { PageTitle } from '@/components/PageTitle'
 import { useLoad } from '@/lib/use-load'
 import { LANGUAGE_LABEL, type Language } from './problems'
 import { Workspace } from './Workspace'
@@ -106,6 +107,7 @@ interface FrameProps {
 function Frame({ title, hint, back, backLabel, children }: FrameProps) {
   return (
     <div className="flex flex-col lg:h-[calc(100dvh-4rem-1px)]">
+      <PageTitle>{title}</PageTitle>
       <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1 px-4 py-3 sm:px-6">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
         <p className="text-muted">{hint}</p>

@@ -3,6 +3,7 @@ import { useCallback, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
+import { PageTitle } from '@/components/PageTitle'
 import { useProfile } from '@/features/session/session-context'
 import { useLoad } from '@/lib/use-load'
 import { DIFFICULTY_LABEL, MODE_LABEL, type ProblemSummary } from './problems'
@@ -30,6 +31,7 @@ export function PlaygroundPage() {
   const [all, mine] = state.data
   return (
     <>
+      <PageTitle>Playground</PageTitle>
       <Overview problems={all} progress={mine} />
       <Library problems={all} progress={mine} />
     </>

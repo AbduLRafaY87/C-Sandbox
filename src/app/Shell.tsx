@@ -1,10 +1,11 @@
 import { BookOpen, Sparkles, SquareTerminal, Trophy } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Avatar } from '@/components/Avatar'
 import { useAssistant } from '@/features/ai-assistant/assistant-context'
 import { AssistantPanel } from '@/features/ai-assistant/AssistantPanel'
 import { useProfile } from '@/features/session/session-context'
+import { ErrorBoundary } from './ErrorBoundary'
 
 const TABS = [
   { to: '/playground', label: 'Playground', icon: SquareTerminal },
@@ -68,10 +69,10 @@ export function Shell() {
             </button>
           <Link
             to="/profile"
-            aria-label={`Your profile, ${profile.displayName}`}
             className="flex min-h-11 min-w-0 items-center gap-2.5 font-semibold hover:text-brand"
           >
-            <span className="hidden max-w-40 truncate lg:inline">{profile.displayName}</span>
+            <span className="sr-only">Your profile: </span>
+            <span className="sr-only truncate lg:not-sr-only lg:max-w-40">{profile.displayName}</span>
             <Avatar seed={profile.avatarSeed} name={profile.displayName} />
           </Link>
           </div>
@@ -83,7 +84,11 @@ export function Shell() {
         tabIndex={-1}
         className={`w-full flex-1 outline-none ${wide ? (assistant.open ? 'xl:pr-104' : '') : 'mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12'}`}
       >
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}>
+          <Suspense fallback={<p role="status" className={wide ? 'p-6' : ''}>Loading…</p>}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
       <AssistantPanel opener={askButton} />
       <footer className={`border-t border-line ${wide ? 'lg:hidden' : ''}`}>
