@@ -9,8 +9,8 @@ manuals. Built by **Abdul Rafay**.
 | --- | --- |
 | 0. Manual audit, question blueprint | Done |
 | 1. Onboarding, profiles, design system, navigation, topic map | Done |
-| 2. C editor and real code execution | Not started |
-| 3. 100 problems and 3 big challenges | Blueprint only |
+| 2. C editor, scratch pad and real code execution | Done |
+| 3. 100 problems and 3 big challenges | 6 problems written; the rest are a blueprint |
 | 4. Leaderboard and XP | Not started |
 | 5. Written lessons | Topic map only |
 | 6. AI assistant (bring your own key) | Not started |
@@ -19,7 +19,8 @@ The app says plainly where a feature is not ready. It contains no fake data.
 
 ## Stack
 
-React 19, TypeScript, Vite, Tailwind CSS 4, React Router, and Supabase (Auth, Postgres, Row Level Security).
+React 19, TypeScript, Vite, Tailwind CSS 4, React Router, CodeMirror 6, Supabase (Auth, Postgres, Row Level Security,
+Edge Functions), and Judge0 for running code.
 
 ## Run it locally
 
@@ -44,6 +45,33 @@ Never put a secret or service-role key in a `VITE_` variable: those values are b
 The app refuses to start if it finds one. Local ports are in the 567xx range so that C-Sandbox can run beside
 other Supabase projects.
 
+## Turn on the code runner
+
+Student code never runs on this project's servers. Two Edge Functions, `execute-code` and `submit-solution`, send it to a
+[Judge0](https://judge0.com) instance. Until one is configured, Run and Submit say so and check nothing.
+
+Create `supabase/functions/.env` (git-ignored), then restart with `supabase stop` and `supabase start`:
+
+| Secret | Value |
+| --- | --- |
+| `JUDGE0_API_URL` | Your Judge0 address. Required |
+| `JUDGE0_API_KEY` | Its key, if it needs one |
+| `JUDGE0_AUTH_HEADER` | Header for the key. Default `X-Auth-Token`; use `X-RapidAPI-Key` for RapidAPI |
+| `JUDGE0_C_LANGUAGE_ID`, `JUDGE0_CPP_LANGUAGE_ID` | Optional. By default the newest GCC for each language is found automatically |
+
+`https://ce.judge0.com` answered without a key in December 2026 and is handy for light local testing. Do not point a live
+class at it: nothing promises it will stay open, and it is not yours. Each Submit uses one Judge0 submission per hidden test.
+
+## The private answer key
+
+**This repository is public**, so hidden tests, reference solutions, editorials and trace answers live in
+`data/private/`, which Git ignores. Nobody who clones the repository gets them, and **Git is not backing them up**: keep your
+own private copy. With the folder in place, `npm run curriculum` writes `supabase/private/problem_keys.sql`, which
+`supabase start` loads. Without it the site works, but Submit reports that a problem's tests are not ready.
+
+`npm run problems:verify` compiles every reference solution with GCC 14 in Docker and checks it against the samples and
+hidden tests.
+
 ## Use a hosted Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com).
@@ -51,7 +79,9 @@ other Supabase projects.
 3. Link and deploy the schema with its curriculum data:
    ```bash
    supabase link --project-ref your-project-ref
-   supabase db push --include-seed
+   supabase db push --include-seed      # includes the private answer key if you have it
+   supabase secrets set JUDGE0_API_URL=... JUDGE0_API_KEY=...
+   supabase functions deploy
    ```
 4. Put the project's URL and publishable key in `.env.local`, or in your host's build settings.
 5. Before sharing the site, read "Before going live" in [security.md](docs/architecture/security.md).
@@ -66,6 +96,7 @@ other Supabase projects.
 | `npm run check` | Everything below, then a production build |
 | `npm run lint` / `npm run typecheck` / `npm test` | Individual checks |
 | `npm run curriculum` | Validate curriculum data and regenerate the coverage matrix and seed |
+| `npm run problems:verify` | Check the answer key with real GCC (needs Docker and `data/private/`) |
 | `npm run curriculum:check` | Fail if the data is invalid or the generated files are stale |
 
 `npm test` needs no Docker: the security tests run the real migrations in an in-process Postgres. After changing
@@ -81,6 +112,8 @@ See the [manual index](docs/curriculum/manual-index.md) and [coverage matrix](do
 
 - **"C-Sandbox needs its database settings":** `.env.local` is missing or wrong. Restart `npm run dev` after editing it.
 - **"We could not reach the server":** check that `supabase start` is running and the URL matches `supabase status`.
+- **"Running code isn't set up on this site yet":** set `JUDGE0_API_URL`, as above.
+- **"The code runner is not available":** the reason is in the function log (`docker logs supabase_edge_runtime_csanbox`).
 - **"Too many new sign-ins":** Supabase limits anonymous sign-ins per IP address each hour. Change the limit in
   `supabase/config.jsonc` locally, or in the dashboard.
 - **"Port is already allocated":** change the ports in `supabase/config.jsonc`, then update `.env.local`.

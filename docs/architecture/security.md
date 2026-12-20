@@ -2,7 +2,7 @@
 
 This file separates what is **in place** from what is **planned**, so nothing planned is mistaken for done.
 
-## In place (Milestone 1)
+## In place
 
 - **Identity.** Supabase anonymous sign-in. Anonymous users hold the Postgres `authenticated` role, so
   policies compare `auth.uid()` with the row; they never treat "signed in" as enough.
@@ -13,7 +13,23 @@ This file separates what is **in place** from what is **planned**, so nothing pl
   database constraint. React escapes names on output.
 - **Keys.** The browser uses only the publishable key. The app refuses to start with an `sb_secret_` key or
   a `service_role` token.
-- **Tests.** `supabase/tests/rls.test.ts` runs the real migrations and checks these rules as two different users.
+- **Code runner.** Student code goes from an Edge Function to Judge0 and never runs on our servers. Network access is off,
+  and CPU time, wall time, memory, stack, processes and output are limited. Runner credentials are server secrets.
+- **Runner requests.** A valid user token is required. Code is limited to 32 KB and input to 8 KB. Each user gets 20 runs and
+  10 submissions a minute; each network address gets 40 times that, because a whole lab may share one. Addresses are stored
+  only as keyed hashes.
+- **Answer key.** `problem_keys` and `problem_tests` have no browser grants and no policies. A submission returns a verdict
+  and totals. The editorial is sent only with an accepted answer. The key is also kept out of this public repository.
+- **What the runner provider sees.** Code, program input and compiler flags. Never expected outputs, names or user ids.
+- **Source code.** Not stored on our servers. Drafts stay in the browser, separated by student and problem.
+- **Failures.** Provider errors are logged without code or keys, and never become a pass.
+- **Tests.** `supabase/tests/` runs the real migrations as different users, and checks grading, limits and leak attempts.
+
+### Known limits
+
+- A student can learn a little about hidden tests by submitting many variations and watching the totals. The submission limit
+  slows this down but cannot prevent it.
+- Drafts are readable by anyone using the same browser profile.
 
 ## Before going live
 
@@ -26,9 +42,6 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 
 | Area | Rule | Milestone |
 | --- | --- | --- |
-| Code runner | Submitted code runs only in the sandbox provider. Network off; CPU, memory, process and output limits set. Credentials are server secrets | 2 |
-| Hidden tests | Stored in a table with no browser grants and read only by the submit function. Responses carry totals and a safe category | 2–3 |
 | XP | Written only by server code, in one transaction, with a unique key per user and problem | 3 |
-| Source code | Not stored by default. Drafts stay in the browser, scoped to user and problem | 2–3 |
 | Leaderboard | A view exposing name, avatar, XP and counts only; never emails or auth IDs | 4 |
 | AI keys | AES-256-GCM in an Edge Function with nonce, tag and key version. Never returned, logged or placed in a URL. Delete removes the row | 6 |
