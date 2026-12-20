@@ -11,11 +11,11 @@ export function ApplicationNavbar() {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/playground" className="group flex items-center gap-2.5 rounded-control lg:w-56">
+        <Link to="/playground" className="group flex items-center gap-2 rounded-control lg:w-56">
           <LogoMark className="size-9 transition-transform duration-300 ease-spring group-hover:-rotate-6" />
           <span className="leading-none">
-            <span className="block font-display text-lg font-extrabold tracking-tight">C-Sandbox</span>
-            <span className="mt-0.5 block text-xs text-muted">GU Tech</span>
+            <span className="mb-0 block font-display text-lg font-extrabold tracking-tight">C-Sandbox</span>
+            <span className="block text-xs whitespace-nowrap text-muted">By Abdul Rafay Chatriwala</span>
           </span>
         </Link>
         <DesktopNavigation />
@@ -25,7 +25,8 @@ export function ApplicationNavbar() {
             onClick={() => setOpen(true)}
             className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 font-semibold transition hover:bg-brand-tint hover:text-brand active:scale-[0.97]"
           >
-            <Sparkles aria-hidden="true" className="size-4.5 text-brand" /> Ask AI
+            <Sparkles aria-hidden="true" className="size-4.5 text-brand" />
+            <span className="whitespace-nowrap max-sm:sr-only">Ask AI</span>
           </button>
           <AccountMenu />
         </div>
@@ -55,7 +56,7 @@ function DesktopNavigation() {
   }, [pathname])
 
   return (
-    <nav ref={nav} aria-label="Main" className="relative hidden items-center rounded-2xl bg-sunken p-1 md:flex">
+    <nav ref={nav} aria-label="Main" className="relative hidden items-center rounded-2xl bg-sunken p-1 lg:flex">
       {pill && (
         <span
           aria-hidden="true"
@@ -67,7 +68,7 @@ function DesktopNavigation() {
         <NavLink
           key={to}
           to={to}
-          className="group relative z-1 flex min-h-10 items-center gap-2 rounded-xl px-3.5 text-[0.95rem] font-semibold whitespace-nowrap text-muted transition-colors duration-200 hover:text-ink aria-[current=page]:text-brand lg:px-4"
+          className="group relative z-1 flex min-h-10 items-center gap-2 rounded-xl px-3 text-[0.95rem] font-semibold whitespace-nowrap text-muted transition-colors duration-200 hover:text-ink aria-[current=page]:text-brand xl:px-4"
         >
           <Icon
             aria-hidden="true"

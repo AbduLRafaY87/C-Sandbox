@@ -8,6 +8,7 @@ import { ErrorScreen, LoadingScreen } from './StatusScreens'
 
 // Each page is its own download, so the first visit only loads what it needs.
 const CompetitionPage = lazy(() => import('@/features/competition/CompetitionPage').then((m) => ({ default: m.CompetitionPage })))
+const DeveloperPage = lazy(() => import('@/features/developer/DeveloperPage').then((m) => ({ default: m.DeveloperPage })))
 const LearningPage = lazy(() => import('@/features/learning/LearningPage').then((m) => ({ default: m.LearningPage })))
 const LessonPage = lazy(() => import('@/features/learning/LessonPage').then((m) => ({ default: m.LessonPage })))
 const PlaygroundPage = lazy(() => import('@/features/playground/PlaygroundPage').then((m) => ({ default: m.PlaygroundPage })))
@@ -36,6 +37,7 @@ export function App() {
         <Route path="/competition" element={<CompetitionPage />} />
         <Route path="/learning" element={<LearningPage />} />
         <Route path="/learning/:slug" element={<LessonPage />} />
+        <Route path="/developer" element={<DeveloperPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/playground" replace />} />
       </Route>

@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef } from 'react'
-import { Outlet, useLocation } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { AIChatDrawer } from '@/features/ai-assistant/AIChatDrawer'
 import { AIChatTrigger } from '@/features/ai-assistant/AIChatTrigger'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -23,7 +23,7 @@ export function Shell() {
   }, [pathname, hash])
 
   return (
-    <div className="flex min-h-dvh flex-col pb-18 md:pb-0">
+    <div className="flex min-h-dvh flex-col pb-18 lg:pb-0">
       <a href="#main" className="sr-only z-30 bg-surface p-3 focus:not-sr-only focus:absolute">
         Skip to content
       </a>
@@ -44,10 +44,13 @@ export function Shell() {
         </ErrorBoundary>
       </main>
       <footer className={`border-t border-line ${wide ? 'lg:hidden' : ''}`}>
-        <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-6 text-sm text-muted sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-6 gap-y-1 px-4 py-6 text-sm text-muted sm:px-6">
           <p>C-Sandbox · GU Tech</p>
           <p>
-            Built by Abdul Rafay
+            Built by{' '}
+            <Link to="/developer" className="font-semibold text-ink hover:text-brand">
+              Abdul Rafay
+            </Link>
           </p>
         </div>
       </footer>

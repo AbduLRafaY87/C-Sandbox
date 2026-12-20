@@ -214,6 +214,29 @@
   .menu:popover-open { opacity: 0; transform: translateY(-6px) scale(0.98); }
 }
 
+/* Sections rise as they are scrolled into view. Browsers without scroll-driven animation simply show them. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: lift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 35%;
+  }
+}
+
+@keyframes lift {
+  from { transform: translateY(36px); }
+}
+
+/* The braces open around the portrait, then breathe very slowly. */
+.brace-left { --open: 2.5rem; animation: brace-open 900ms var(--ease-spring) 250ms both, brace-drift 7s ease-in-out 1.2s infinite; }
+.brace-right { --open: -2.5rem; animation: brace-open 900ms var(--ease-spring) 250ms both, brace-drift 7s ease-in-out 1.2s infinite; }
+@keyframes brace-open {
+  from { opacity: 0; translate: var(--open) -50%; }
+}
+@keyframes brace-drift {
+  50% { translate: calc(var(--open) * 0.12) -50%; }
+}
+
 /* Syntax colours for code outside the editor. */
 .tok-keyword, .tok-typeName { color: var(--color-editor-keyword); }
 .tok-string, .tok-string2 { color: var(--color-editor-string); }

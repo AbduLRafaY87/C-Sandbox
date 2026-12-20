@@ -91,7 +91,7 @@ describe('returning student', () => {
     expect(screen.queryByLabelText('What should I call you?')).toBeNull()
     // The top bar and the bottom bar; CSS shows one of them at a time.
     const navs = screen.getAllByRole('navigation', { name: 'Main' })
-    expect(navs.map((nav) => nav.querySelectorAll('a').length)).toEqual([3, 3])
+    expect(navs.map((nav) => nav.querySelectorAll('a').length)).toEqual([4, 4])
   })
 
   it('can retry when the session cannot be loaded, without being treated as new', async () => {

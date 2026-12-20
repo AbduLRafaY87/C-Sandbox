@@ -6,9 +6,9 @@ export function MobileNavigation() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-line bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-line bg-surface/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
     >
-      {DESTINATIONS.map(({ to, label, icon: Icon }) => (
+      {DESTINATIONS.map(({ to, label, icon: Icon, ...item }) => (
         <NavLink
           key={to}
           to={to}
@@ -17,7 +17,14 @@ export function MobileNavigation() {
           <span className="grid h-7 w-14 place-items-center rounded-full transition-colors duration-300 group-aria-[current=page]:bg-brand-tint group-active:scale-95">
             <Icon aria-hidden="true" className="size-5" />
           </span>
-          {label}
+          {'short' in item ? (
+            <>
+              <span aria-hidden="true">{item.short}</span>
+              <span className="sr-only">{label}</span>
+            </>
+          ) : (
+            label
+          )}
         </NavLink>
       ))}
     </nav>
