@@ -43,6 +43,13 @@ export function loadProblemContent(root, blueprint, languageOf, fail) {
       if (!secret.solution) fail(`${id}: private solution.${ext} is missing`)
       if (!secret.tests.length) fail(`${id}: private tests.json has no tests`)
     }
+    const rubric = data.rubric ?? []
+    if (id.startsWith('B')) {
+      if (rubric.reduce((sum, part) => sum + part.points, 0) !== 300) fail(`${id}: rubric points must add up to 300`)
+      if (!data.milestones?.length) fail(`${id}: milestones are missing`)
+      rubric.forEach((part, i) => secret.tests.some((t) => t.part === i + 1) || fail(`${id}: no test for "${part.title}"`))
+      if (secret.tests.some((t) => !rubric[(t.part ?? 0) - 1])) fail(`${id}: every test needs a rubric part`)
+    } else if (rubric.length) fail(`${id}: only challenges have a rubric`)
     // Judge0 accepts at most 20 submissions in one batch.
     if (secret.tests.length > 20) fail(`${id}: more than 20 tests`)
     if ((plan.mode === 'function') !== Boolean(secret.harness?.includes(STUDENT_CODE)))

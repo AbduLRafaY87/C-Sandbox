@@ -7,13 +7,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadBlueprint } from './blueprint.mjs'
 import { loadProblemContent, STUDENT_CODE } from './problem-content.mjs'
+import { normalizeOutput } from '../supabase/functions/_shared/grading.ts'
 import { COMPILER_FLAGS } from '../supabase/functions/_shared/compiler.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
 const fail = (message) => problems.push(message)
-const { blueprint, languageOf } = loadBlueprint(root)
-const { items, hasPrivate } = loadProblemContent(root, blueprint, languageOf, fail)
+const { plans, languageOf } = loadBlueprint(root)
+const { items, hasPrivate } = loadProblemContent(root, plans, languageOf, fail)
 if (!hasPrivate) { console.error('data/private/ is missing, so there is nothing to verify.'); process.exit(1) }
 
 const dir = mkdtempSync(path.join(tmpdir(), 'csandbox-'))
@@ -46,7 +47,8 @@ const lines = result.stdout.split('\n')
 for (const line of lines.filter((l) => l.startsWith('@@compile') && l.includes('-solution'))) {
   const [, base, code, warnings] = line.split(' ')
   if (code !== '0') fail(`${base}: does not compile`)
-  else if (warnings !== '0') fail(`${base}: compiles with warnings`)
+  // Trace puzzles may contain code that deserves a warning; that is often their point.
+  else if (warnings !== '0' && plans.find((p) => base.startsWith(p.id)).mode !== 'trace') fail(`${base}: compiles with warnings`)
 }
 const outputs = new Map(lines.filter((l) => l.startsWith('@@case')).map((l) => {
   const [, base, i, data = ''] = l.split(' ')
@@ -54,10 +56,11 @@ const outputs = new Map(lines.filter((l) => l.startsWith('@@case')).map((l) => {
 }))
 const starterPassed = new Map()
 for (const c of cases) {
-  const actual = outputs.get(`${c.base} ${c.i}`)
-  if (c.kind === 'solution' && actual !== c.expected)
-    fail(`${c.id} case ${c.i}: expected ${JSON.stringify(c.expected)}, got ${JSON.stringify(actual)}`)
-  if (c.kind === 'starter') starterPassed.set(c.id, (starterPassed.get(c.id) ?? true) && actual === c.expected)
+  // The same comparison the live grader uses.
+  const matches = normalizeOutput(outputs.get(`${c.base} ${c.i}`) ?? '') === normalizeOutput(c.expected)
+  if (c.kind === 'solution' && !matches)
+    fail(`${c.id} case ${c.i}: expected ${JSON.stringify(c.expected)}, got ${JSON.stringify(outputs.get(`${c.base} ${c.i}`))}`)
+  if (c.kind === 'starter') starterPassed.set(c.id, (starterPassed.get(c.id) ?? true) && matches)
 }
 for (const [id, passed] of starterPassed) if (passed) fail(`${id}: the starter code already passes every test`)
 

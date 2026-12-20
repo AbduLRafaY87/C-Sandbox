@@ -16,5 +16,10 @@ export function loadBlueprint(root) {
       const id = `C${String(i + 1).padStart(3, '0')}`
       return { id, columns: cells.length, title, topic, secondary: list(secondary), mode, level, sources: list(sources) }
     })
-  return { topics, blueprint, languageOf: (slug) => topics.find((t) => t.slug === slug)?.lang }
+  // Challenges become ordinary problem records after the 100 practice problems.
+  const challenges = JSON.parse(read('data/curriculum/challenges.json'))
+  const challengePlans = challenges.map((c) => ({
+    id: c.id, title: c.title, topic: c.topics[0], secondary: c.topics.slice(1), mode: 'program', level: 'A', sources: c.sources,
+  }))
+  return { topics, challenges, blueprint, plans: [...blueprint, ...challengePlans], languageOf: (slug) => topics.find((t) => t.slug === slug)?.lang }
 }

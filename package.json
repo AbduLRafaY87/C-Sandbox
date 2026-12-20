@@ -16,6 +16,7 @@
     "test": "vitest run",
     "curriculum": "node scripts/build-curriculum.mjs",
     "curriculum:check": "node scripts/build-curriculum.mjs --check",
+    "problems:import": "node --experimental-strip-types --no-warnings scripts/import-problems.mjs",
     "problems:verify": "node --experimental-strip-types --no-warnings scripts/verify-problems.mjs",
     "check": "npm run curriculum:check && npm run lint && npm run typecheck && npm test && npm run build"
   },
