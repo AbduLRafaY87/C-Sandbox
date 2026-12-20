@@ -200,6 +200,140 @@ describe('progress and XP', () => {
   })
 })
 
+describe('competition', () => {
+  const CAROL = '33333333-3333-4333-8333-333333333333'
+  const DAN = '44444444-4444-4444-8444-444444444444'
+  type Row = { place: number; display_name: string; xp: number; problems: number; challenges: number; is_me: boolean }
+  const award = (user: string, problem: string, amount: number, at = 'now()') =>
+    db.exec(`insert into public.xp_ledger (user_id, problem_id, amount, awarded_at, week_start)
+      values ('${user}', '${problem}', ${amount}, ${at}, public.week_start_of(${at}))`)
+  const board = (user: string, period = 'all', limit = 50) =>
+    as<Row>('authenticated', user, 'select * from public.leaderboard($1, $2)', [period, limit])
+  const names = (rows: Row[]) => rows.map((r) => `${r.place} ${r.display_name} ${r.xp}`)
+
+  beforeAll(() => db.query('insert into auth.users (id) values ($1), ($2)', [CAROL, DAN]))
+  beforeEach(async () => {
+    await db.exec('truncate public.submissions, public.problem_progress, public.xp_ledger')
+    await insert(CAROL, CAROL, 'Carol')
+    await insert(DAN, DAN, 'Dan')
+  })
+
+  it('ranks by XP, lets equal scores share a place, and leaves out students without XP', async () => {
+    await award(ALI, 'C001', 50, `now() - interval '1 minute'`)
+    await award(SARA, 'C002', 50, `now() - interval '2 minutes'`)
+    await award(CAROL, 'B001', 300)
+    expect(names(await board(ALI))).toEqual(['1 Carol 300', '2 Sara 50', '2 Ali 50'])
+    await award(DAN, 'C003', 25)
+    expect((await board(ALI)).at(-1)).toMatchObject({ place: 4, display_name: 'Dan' })
+  })
+  it('counts problems and challenges separately', async () => {
+    await award(ALI, 'C001', 50)
+    await award(ALI, 'C033', 150)
+    await award(ALI, 'B002', 300)
+    expect((await board(ALI))[0]).toMatchObject({ xp: 500, problems: 2, challenges: 1, is_me: true })
+  })
+  it('never exposes ids, emails or times', async () => {
+    await award(SARA, 'C001', 50)
+    const rows = await board(ALI)
+    expect(Object.keys(rows[0]!).sort()).toEqual(['avatar_seed', 'challenges', 'display_name', 'is_me', 'place', 'problems', 'xp'])
+    expect(JSON.stringify(rows)).not.toContain(SARA)
+    await expect(as('authenticated', ALI, `select * from public.standings('all')`)).rejects.toThrow(/permission denied/)
+    for (const call of [`leaderboard('all')`, `my_standing('all')`, 'my_records()', 'my_achievements()'])
+      await expect(as('anon', null, `select * from public.${call}`)).rejects.toThrow(/permission denied/)
+  })
+  it('includes the caller even when they are below the limit', async () => {
+    await award(CAROL, 'B001', 300)
+    await award(SARA, 'C022', 100)
+    await award(ALI, 'C001', 50)
+    expect(names(await board(ALI, 'all', 1))).toEqual(['1 Carol 300', '3 Ali 50'])
+    expect(names(await board(SARA, 'all', 1))).toEqual(['1 Carol 300', '2 Sara 100'])
+  })
+  it('counts only this week in the weekly ranking', async () => {
+    await award(ALI, 'B001', 300, `now() - interval '8 days'`)
+    await award(ALI, 'C001', 50)
+    await award(SARA, 'C022', 100)
+    expect(names(await board(ALI, 'week'))).toEqual(['1 Sara 100', '2 Ali 50'])
+    expect(names(await board(ALI, 'all'))).toEqual(['1 Ali 350', '2 Sara 100'])
+    await expect(board(ALI, 'year')).rejects.toThrow(/unknown period/)
+  })
+  it('changes week at midnight on Monday in Pakistan, not in UTC', async () => {
+    const { rows } = await db.query(`select public.week_start_of('2026-12-20 18:59:59+00')::text as before,
+      public.week_start_of('2026-12-20 19:00:00+00')::text as after`)
+    expect(rows).toEqual([{ before: '2026-12-14', after: '2026-12-21' }])
+  })
+  it('replaces a hidden name but keeps the place, and only the owner can hide one', async () => {
+    await award(SARA, 'C001', 50)
+    await expect(as('authenticated', SARA, 'update public.profiles set name_hidden = false')).rejects.toThrow(/permission denied/)
+    await db.exec(`update public.profiles set name_hidden = true where id = '${SARA}'`)
+    expect(names(await board(ALI))).toEqual(['1 Hidden name 50'])
+    await as('authenticated', SARA, `update public.profiles set display_name = 'New name'`)
+    expect(names(await board(SARA))).toEqual(['1 Hidden name 50'])
+  })
+  it('tells a student their place and the gap to the next one', async () => {
+    const standing = (user: string) => as('authenticated', user, `select * from public.my_standing('all')`)
+    await award(CAROL, 'B001', 300)
+    await award(SARA, 'C022', 100)
+    await award(DAN, 'C023', 100)
+    await award(ALI, 'C001', 50)
+    expect(await standing(ALI)).toEqual([{ xp: 50, place: 4, students: 4, next_place: 2, gap: 50 }])
+    expect(await standing(CAROL)).toEqual([{ xp: 300, place: 1, students: 4, next_place: null, gap: null }])
+    await db.exec(`delete from public.xp_ledger where user_id = '${ALI}'`)
+    expect(await standing(ALI)).toEqual([{ xp: 0, place: null, students: 3, next_place: null, gap: null }])
+  })
+
+  describe('records and badges', () => {
+    const submit = (user: string, problem: string, verdict: string, at: string) =>
+      db.exec(`insert into public.submissions (user_id, problem_id, verdict, passed, total, created_at)
+        values ('${user}', '${problem}', '${verdict}', 0, 1, ${at})`)
+    const solve = async (user: string, problem: string, at = 'now()') => {
+      await submit(user, problem, 'accepted', at)
+      await db.exec(`insert into public.problem_progress (user_id, problem_id, attempts, last_verdict, first_solved_at)
+        values ('${user}', '${problem}', 1, 'accepted', ${at})`)
+    }
+    const badges = async (user: string) => {
+      const rows = await as<{ slug: string; progress: number; goal: number; earned_at: Date | null }>(
+        'authenticated', user, 'select * from public.my_achievements()')
+      return Object.fromEntries(rows.map((r) => [r.slug, `${r.progress}/${r.goal}${r.earned_at ? ' earned' : ''}`]))
+    }
+    const day = (n: number) => `timestamptz '2026-11-0${n} 10:00+05'`
+
+    it('starts every badge at zero', async () => {
+      expect(await badges(ALI)).toEqual({
+        'first-solve': '0/1', 'ten-solved': '0/10', 'fifty-solved': '0/50', 'all-solved': '0/100', 'topic-complete': '0/1',
+        'first-advanced': '0/1', 'never-gave-up': '0/1', 'five-days': '0/5', 'first-challenge': '0/1', 'all-challenges': '0/3',
+      })
+    })
+    it('awards badges from saved results, and only to the right student', async () => {
+      for (let i = 1; i <= 10; i++) await solve(ALI, `C${String(i).padStart(3, '0')}`)
+      await solve(ALI, 'C033')
+      await solve(ALI, 'B001')
+      expect(await badges(ALI)).toMatchObject({
+        'first-solve': '1/1 earned', 'ten-solved': '10/10 earned', 'fifty-solved': '11/50', 'first-advanced': '1/1 earned',
+        // C001 and C002 are the whole "program structure" topic.
+        'topic-complete': '2/2 earned', 'first-challenge': '1/1 earned', 'all-challenges': '1/3',
+      })
+      expect((await badges(SARA))['first-solve']).toBe('0/1')
+    })
+    it('rewards persistence, counting only tries up to the first solve', async () => {
+      for (let i = 4; i >= 1; i--) await submit(ALI, 'C003', 'wrong_answer', `now() - interval '${i} minutes'`)
+      await solve(ALI, 'C003')
+      expect((await badges(ALI))['never-gave-up']).toBe('1/1 earned')
+      await solve(SARA, 'C003', `now() - interval '1 hour'`)
+      for (let i = 1; i <= 5; i++) await submit(SARA, 'C003', 'accepted', 'now()')
+      expect((await badges(SARA))['never-gave-up']).toBe('0/1')
+    })
+    it('counts practice days in Pakistan time and finds the longest run', async () => {
+      for (const n of [1, 2, 3, 5, 6]) await submit(ALI, 'C001', 'wrong_answer', day(n))
+      await submit(ALI, 'C001', 'wrong_answer', day(6))
+      await award(ALI, 'C001', 50, day(1))
+      await award(ALI, 'C022', 100, day(2))
+      const [records] = await as('authenticated', ALI, 'select * from public.my_records()')
+      expect(records).toEqual({ practice_days: 5, longest_run: 3, best_week_xp: 100 })
+      expect((await badges(ALI))['five-days']).toBe('5/5 earned')
+    })
+  })
+})
+
 describe('question bank', () => {
   it('has exactly 100 practice problems and 3 challenges, all published', async () => {
     const ids = (await as<{ id: string }>('authenticated', ALI, 'select id from public.problems order by position')).map((r) => r.id)

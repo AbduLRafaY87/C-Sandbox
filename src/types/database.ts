@@ -101,14 +101,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_seed": string,"created_at": string,"display_name": string,"id": string,"updated_at": string
+                    "avatar_seed": string,"created_at": string,"display_name": string,"id": string,"name_hidden": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_seed"?: string,"created_at"?: string,"display_name": string,"id": string,"updated_at"?: string
+                    "avatar_seed"?: string,"created_at"?: string,"display_name": string,"id": string,"name_hidden"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_seed"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"updated_at"?: string
+                    "avatar_seed"?: string,"created_at"?: string,"display_name"?: string,"id"?: string,"name_hidden"?: boolean,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -190,13 +190,41 @@ isOneToOne: false
             "consume_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
+"leaderboard":
+{ Args: { "p_limit"?: number,"p_period": string }; Returns: {
+              "avatar_seed": string,"challenges": number,"display_name": string,"is_me": boolean,"place": number,"problems": number,"xp": number
+            }[]
+                           },
+"my_achievements":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "earned_at": string,"goal": number,"progress": number,"slug": string
+            }[]
+                           },
 "my_editorial":
 { Args: { "p_problem": string }; Returns: string
+                           },
+"my_records":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "best_week_xp": number,"longest_run": number,"practice_days": number
+            }[]
+                           },
+"my_standing":
+{ Args: { "p_period": string }; Returns: {
+              "gap": number,"next_place": number,"place": number,"students": number,"xp": number
+            }[]
                            },
 "record_submission":
 { Args: { "p_passed": number,"p_problem": string,"p_total": number,"p_user": string,"p_verdict": string }; Returns: {
               "attempts": number,"first_solve": boolean,"xp_awarded": number
             }[]
+                           },
+"standings":
+{ Args: { "p_period": string }; Returns: {
+              "challenges": number,"place": number,"problems": number,"reached_at": string,"user_id": string,"xp": number
+            }[]
+                           },
+"week_start_of":
+{ Args: { "p_at": string }; Returns: string
                            }
           }
           Enums: {
