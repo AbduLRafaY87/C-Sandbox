@@ -11,35 +11,110 @@ insert into public.manual_sources (id, lab_number, original_filename, title, pag
   ('L09', 9, 'PSPF Lab 09 Manual Fall 2026 (1).pdf', 'Pointers, Arrays, and Dynamic Memory Allocation', 21, '38586e6cfe380f3f261324f59d1316ad016135dda7632a9bcc34874bebea1c9d', '2026-12-04'),
   ('L10', 10, 'PSPF Lab 10 Fall 2026.pdf', 'Pointers & Strings', 20, '469c443887e9bbb7f5455e543d4612f203fabb9fad3eebd4da2cecb2d2e70bef', null)
 on conflict (id) do update set
-  lab_number = excluded.lab_number, original_filename = excluded.original_filename, title = excluded.title,
-  page_count = excluded.page_count, sha256 = excluded.sha256, dated_on = excluded.dated_on;
+  lab_number = excluded.lab_number, original_filename = excluded.original_filename, title = excluded.title, page_count = excluded.page_count, sha256 = excluded.sha256, dated_on = excluded.dated_on;
 
 insert into public.topics (slug, position, name, summary, language, source_refs) values
-  ('algorithms', 1, 'Algorithms and efficiency', 'Breaking a problem into clear, finite steps, and choosing the route with the least work.', 'none', array['L01:4-6', 'L02:2']),
-  ('pseudocode-flowcharts', 2, 'Pseudocode and flowcharts', 'Planning a solution with START, INPUT, IF and WHILE, and the five standard flowchart symbols.', 'none', array['L02:2-3', 'L02:12-16']),
-  ('program-structure', 3, 'Structure of a C program', 'Headers, main, statements, comments, and what compiling and linking do.', 'c', array['L03:5-8']),
-  ('variables-types', 4, 'Variables, constants and data types', 'Declaring and naming variables, choosing a type, const, #define, and casting.', 'c', array['L03:8-11']),
-  ('input-output', 5, 'Input and output', 'printf, scanf, format specifiers, escape sequences, and reading characters and words.', 'c', array['L03:11-14']),
-  ('operators', 6, 'Operators', 'Arithmetic, relational, assignment and logical operators, with truth tables.', 'c', array['L03:15-18']),
-  ('conditionals', 7, 'if, else and nested conditions', 'Making decisions with if-else, else-if ladders and nested if statements.', 'c', array['L03:18-21']),
-  ('switch', 8, 'switch statements', 'Choosing between discrete values, with break, default, fall-through and nesting.', 'c', array['L03:22-25']),
-  ('loops', 9, 'for, while and do while loops', 'Repeating work, and picking the loop that fits the problem.', 'c', array['L04:3-6', 'L05:4-8', 'L01:5-6']),
-  ('loop-control', 10, 'Sentinels, break and continue', 'Stopping on a sentinel value, leaving a loop early, and skipping an iteration.', 'c', array['L04:6-8', 'L05:10', 'L02:9-10']),
-  ('nested-loops', 11, 'Nested loops and patterns', 'Loops inside loops for tables and patterns, worked out row by row.', 'c', array['L05:9-12', 'L01:7']),
-  ('functions', 12, 'Functions', 'Prototypes, definitions, calls, parameters and return values.', 'c', array['L06:3-8', 'L06:11-15']),
-  ('scope', 13, 'Scope of variables', 'Where local and global variables can be seen, and how long they live.', 'c', array['L06:9-10']),
-  ('arrays-1d', 14, 'One-dimensional arrays', 'Storing many values under one name, then summing, counting and searching them.', 'c', array['L07:3-5', 'L07:8-12']),
-  ('arrays-functions', 15, 'Arrays and functions', 'Passing an array with its length, and why changes reach the original.', 'c', array['L07:5-8', 'L08:14-17', 'L09:10-12']),
-  ('recursion', 16, 'Recursion', 'Base case, recursive case, the call stack, and work before or after the call.', 'c', array['L08:3-13']),
-  ('arrays-2d', 17, 'Two-dimensional arrays', 'Rows and columns, row-major order, row and column totals, and the transpose.', 'c', array['L08:18-23', 'L09:13-15']),
-  ('recursion-arrays', 18, 'Recursion with arrays', 'Shrinking the length or moving the index to solve array problems recursively.', 'c', array['L08:24-29']),
-  ('pointers', 19, 'Pointers and pass by reference', 'Addresses, dereferencing, changing a caller''s variable, and double pointers.', 'c', array['L09:5-8', 'L10:3-5']),
-  ('pointer-arithmetic', 20, 'Pointers and arrays', 'Array decay, pointer arithmetic, and walking an array without an index.', 'c', array['L09:9-10', 'L10:6']),
-  ('dynamic-memory', 21, 'Dynamic memory allocation', 'malloc, calloc and free for arrays and matrices sized at run time.', 'c', array['L09:12-13', 'L09:15-19']),
-  ('memory-safety', 22, 'Memory safety', 'Out-of-bounds writes, dangling pointers, leaks and double frees.', 'c', array['L09:11', 'L09:13', 'L09:19']),
-  ('cpp-strings', 23, 'Strings in C++', 'cin, cout, getline, the string type, and processing text character by character.', 'cpp', array['L10:6-11']),
-  ('string-functions', 24, 'String functions and passing strings', 'find, substr, erase and replace, and passing strings by value, pointer and reference.', 'cpp', array['L10:12-14']),
-  ('string-arrays', 25, 'String conversion and arrays of strings', 'stoi, stod and to_string, splitting a sentence into words, and sorting names.', 'cpp', array['L10:15-17'])
+  ('algorithms', 1, 'Algorithms and efficiency', 'Breaking a problem into clear, finite steps, and choosing the route with the least work.', 'none', array['L01:4-6', 'L02:2']::text[]),
+  ('pseudocode-flowcharts', 2, 'Pseudocode and flowcharts', 'Planning a solution with START, INPUT, IF and WHILE, and the five standard flowchart symbols.', 'none', array['L02:2-3', 'L02:12-16']::text[]),
+  ('program-structure', 3, 'Structure of a C program', 'Headers, main, statements, comments, and what compiling and linking do.', 'c', array['L03:5-8']::text[]),
+  ('variables-types', 4, 'Variables, constants and data types', 'Declaring and naming variables, choosing a type, const, #define, and casting.', 'c', array['L03:8-11']::text[]),
+  ('input-output', 5, 'Input and output', 'printf, scanf, format specifiers, escape sequences, and reading characters and words.', 'c', array['L03:11-14']::text[]),
+  ('operators', 6, 'Operators', 'Arithmetic, relational, assignment and logical operators, with truth tables.', 'c', array['L03:15-18']::text[]),
+  ('conditionals', 7, 'if, else and nested conditions', 'Making decisions with if-else, else-if ladders and nested if statements.', 'c', array['L03:18-21']::text[]),
+  ('switch', 8, 'switch statements', 'Choosing between discrete values, with break, default, fall-through and nesting.', 'c', array['L03:22-25']::text[]),
+  ('loops', 9, 'for, while and do while loops', 'Repeating work, and picking the loop that fits the problem.', 'c', array['L04:3-6', 'L05:4-8', 'L01:5-6']::text[]),
+  ('loop-control', 10, 'Sentinels, break and continue', 'Stopping on a sentinel value, leaving a loop early, and skipping an iteration.', 'c', array['L04:6-8', 'L05:10', 'L02:9-10']::text[]),
+  ('nested-loops', 11, 'Nested loops and patterns', 'Loops inside loops for tables and patterns, worked out row by row.', 'c', array['L05:9-12', 'L01:7']::text[]),
+  ('functions', 12, 'Functions', 'Prototypes, definitions, calls, parameters and return values.', 'c', array['L06:3-8', 'L06:11-15']::text[]),
+  ('scope', 13, 'Scope of variables', 'Where local and global variables can be seen, and how long they live.', 'c', array['L06:9-10']::text[]),
+  ('arrays-1d', 14, 'One-dimensional arrays', 'Storing many values under one name, then summing, counting and searching them.', 'c', array['L07:3-5', 'L07:8-12']::text[]),
+  ('arrays-functions', 15, 'Arrays and functions', 'Passing an array with its length, and why changes reach the original.', 'c', array['L07:5-8', 'L08:14-17', 'L09:10-12']::text[]),
+  ('recursion', 16, 'Recursion', 'Base case, recursive case, the call stack, and work before or after the call.', 'c', array['L08:3-13']::text[]),
+  ('arrays-2d', 17, 'Two-dimensional arrays', 'Rows and columns, row-major order, row and column totals, and the transpose.', 'c', array['L08:18-23', 'L09:13-15']::text[]),
+  ('recursion-arrays', 18, 'Recursion with arrays', 'Shrinking the length or moving the index to solve array problems recursively.', 'c', array['L08:24-29']::text[]),
+  ('pointers', 19, 'Pointers and pass by reference', 'Addresses, dereferencing, changing a caller''s variable, and double pointers.', 'c', array['L09:5-8', 'L10:3-5']::text[]),
+  ('pointer-arithmetic', 20, 'Pointers and arrays', 'Array decay, pointer arithmetic, and walking an array without an index.', 'c', array['L09:9-10', 'L10:6']::text[]),
+  ('dynamic-memory', 21, 'Dynamic memory allocation', 'malloc, calloc and free for arrays and matrices sized at run time.', 'c', array['L09:12-13', 'L09:15-19']::text[]),
+  ('memory-safety', 22, 'Memory safety', 'Out-of-bounds writes, dangling pointers, leaks and double frees.', 'c', array['L09:11', 'L09:13', 'L09:19']::text[]),
+  ('cpp-strings', 23, 'Strings in C++', 'cin, cout, getline, the string type, and processing text character by character.', 'cpp', array['L10:6-11']::text[]),
+  ('string-functions', 24, 'String functions and passing strings', 'find, substr, erase and replace, and passing strings by value, pointer and reference.', 'cpp', array['L10:12-14']::text[]),
+  ('string-arrays', 25, 'String conversion and arrays of strings', 'stoi, stod and to_string, splitting a sentence into words, and sorting names.', 'cpp', array['L10:15-17']::text[])
 on conflict (slug) do update set
-  position = excluded.position, name = excluded.name, summary = excluded.summary,
-  language = excluded.language, source_refs = excluded.source_refs;
+  position = excluded.position, name = excluded.name, summary = excluded.summary, language = excluded.language, source_refs = excluded.source_refs;
+
+insert into public.problems (id, position, slug, title, topic_slug, mode, difficulty, difficulty_reason, language, estimated_minutes, objective, statement, input_format, output_format, constraints, samples, starter_code, hints, source_refs, published) values
+  ('C001', 1, 'print-a-welcome-banner', 'Print a Welcome Banner', 'program-structure', 'program', 'easy', 'One statement type and no input.', 'c', 5, 'Use printf and \n to produce exact output over several lines.', 'The lab computers show a short banner when a student logs in. Write a complete C program that prints the four lines below.
+
+The border is made of **20** equals signs. Spelling, capital letters and the apostrophe all matter.', 'There is no input.', 'Print the four lines exactly as shown in the sample.', array['Every line ends with a newline.']::text[], '[{"input":"","output":"====================\nWelcome to GU Tech\nLet''s learn C\n====================\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Print the banner here
+
+    return 0;
+}
+', array['Text goes inside double quotes in `printf`.', '`\n` starts a new line. Put one at the end of every line you print.', 'Use four `printf` statements, one per line. Count the equals signs carefully.']::text[], array['L03:5']::text[], true),
+  ('C002', 2, 'repair-the-first-program', 'Repair the First Program', 'program-structure', 'bugfix', 'easy', 'The program is short, but it has several small mistakes to find.', 'c', 8, 'Read compiler errors and repair the structure of a small program.', 'A classmate typed their first program in a hurry and it does not compile. Find and fix every mistake so that it prints the two lines shown.
+
+Run it first and read the compiler''s messages. The line number points at the mistake, or just after it.', 'There is no input.', 'Print the two lines exactly as shown in the sample.', array['Repair the program. You do not need to rewrite it.']::text[], '[{"input":"","output":"My first C program\nIt compiles!\n"}]', 'int main()
+{
+    printf("My first C program\n")
+    print("It compiles!\n);
+    return 0;
+}
+', array['Fix the first error in the list, then run again. One mistake can cause several messages.', 'Every statement ends with a semicolon, and every opening quote needs a closing one.', 'Check that the function name is spelled correctly and that the header providing it is included.']::text[], array['L03:6', 'L03:7']::text[], true),
+  ('C003', 3, 'rectangle-area-and-perimeter', 'Rectangle Area and Perimeter', 'input-output', 'program', 'easy', 'Two inputs and two direct formulas.', 'c', 8, 'Read decimal values, calculate with them, and print two decimal places.', 'A carpenter needs the area and perimeter of a rectangular table top. Read its length and width, then print both results with **two decimal places**.', 'One line with two decimal numbers: the length and the width.', 'Print `Area: ` followed by the area, then `Perimeter: ` followed by the perimeter on the next line.', array['Both numbers are greater than 0 and at most 10000.']::text[], '[{"input":"5 4\n","output":"Area: 20.00\nPerimeter: 18.00\n"},{"input":"2.5 3.5\n","output":"Area: 8.75\nPerimeter: 12.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Read the length and width
+
+    // Print the area and the perimeter
+
+    return 0;
+}
+', array['The values can have a decimal part, so `int` will not work.', 'With `double`, read using `%lf`, and remember the `&` before each variable.', '`%.2f` prints two decimal places. The perimeter is `2 * (length + width)`.']::text[], array['L03:26']::text[], true),
+  ('C010', 10, 'trace-integer-division-and-casting', 'Trace: Integer Division and Casting', 'variables-types', 'trace', 'easy', 'Five independent lines, each testing one rule.', 'c', 6, 'Predict when division drops the decimal part and when a cast keeps it.', 'Read the program and work out what it prints. Type the output exactly as it would appear, one line per `printf`.
+
+Try it on paper first. The position of the cast makes a difference.', 'The program reads no input.', 'Type all five lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    int a = 17, b = 5;
+    float x = 17;
+
+    printf("%d\n", a / b);
+    printf("%d\n", a % b);
+    printf("%.2f\n", x / b);
+    printf("%.1f\n", (float)(a / b));
+    printf("%.1f\n", (float)a / b);
+    return 0;
+}
+', array['When both sides of `/` are `int`, the result is an `int` and the decimal part is dropped.', 'If either side is a `float`, the division keeps its decimal part.', 'Brackets go first. In `(float)(a / b)` the division has already happened before the cast.']::text[], array['L03:11']::text[], true),
+  ('C058', 58, 'celsius-to-fahrenheit', 'Celsius to Fahrenheit', 'functions', 'function', 'easy', 'One parameter, one formula and one return value.', 'c', 8, 'Write a function that takes an argument and returns a calculated value.', 'A weather app needs to convert temperatures. Complete the function `celsiusToFahrenheit` so that it returns the Fahrenheit value for a temperature in Celsius.
+
+Multiply by nine fifths, then add 32. Submit **only the function**. Our `main()` reads a temperature, calls your function, and prints the result with two decimal places.', 'One decimal number: the temperature in Celsius. Our `main()` reads it for you.', 'Return the Fahrenheit value. Do not print it.', array['The temperature is between -273.15 and 1000.', 'Do not write your own `main()`.']::text[], '[{"input":"37\n","output":"98.60\n"},{"input":"100\n","output":"212.00\n"}]', 'float celsiusToFahrenheit(float c)
+{
+    // Return the temperature in Fahrenheit
+
+}
+', array['The function must use `return` to send the answer back.', '`9 / 5` divides two integers, which gives 1 in C.', 'Write `9.0 / 5.0` so that the division keeps its decimal part.']::text[], array['L06:7']::text[], true),
+  ('C095', 95, 'sentence-statistics', 'Sentence Statistics', 'cpp-strings', 'program', 'easy', 'One loop with a few simple character checks.', 'cpp', 12, 'Read a whole line in C++ and classify its characters one at a time.', 'This problem uses **C++**, as Lab 10 does.
+
+Read one line of text and count its letters, digits, spaces and vowels. A vowel is `a`, `e`, `i`, `o` or `u` in either case, and it also counts as a letter. Ignore every other character.', 'One line of text. It may contain spaces, and it may be empty.', 'Print four lines: `Letters: `, `Digits: `, `Spaces: ` and `Vowels: `, each followed by its count.', array['The line has at most 200 characters.', 'The text uses only plain English characters.']::text[], '[{"input":"Room B12 opens at 9\n","output":"Letters: 12\nDigits: 3\nSpaces: 4\nVowels: 5\n"}]', '#include <iostream>
+#include <string>
+#include <cctype>
+using namespace std;
+
+int main()
+{
+    string text;
+    // Read the whole line
+
+    // Count and print
+
+    return 0;
+}
+', array['`cin >> text` stops at the first space. Use `getline(cin, text)` to read the whole line.', '`isalpha`, `isdigit` and `isspace` from `<cctype>` each test one character.', 'Convert each character with `tolower` before comparing it with the five vowels.']::text[], array['L10:10', 'L10:11']::text[], true)
+on conflict (id) do update set
+  position = excluded.position, slug = excluded.slug, title = excluded.title, topic_slug = excluded.topic_slug, mode = excluded.mode, difficulty = excluded.difficulty, difficulty_reason = excluded.difficulty_reason, language = excluded.language, estimated_minutes = excluded.estimated_minutes, objective = excluded.objective, statement = excluded.statement, input_format = excluded.input_format, output_format = excluded.output_format, constraints = excluded.constraints, samples = excluded.samples, starter_code = excluded.starter_code, hints = excluded.hints, source_refs = excluded.source_refs, published = excluded.published;

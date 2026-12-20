@@ -1,0 +1,11 @@
+{
+  "objective": "Predict when division drops the decimal part and when a cast keeps it.",
+  "minutes": 6,
+  "difficultyReason": "Five independent lines, each testing one rule.",
+  "statement": "Read the program and work out what it prints. Type the output exactly as it would appear, one line per `printf`.\n\nTry it on paper first. The position of the cast makes a difference.",
+  "input": "The program reads no input.",
+  "output": "Type all five lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": ["When both sides of `/` are `int`, the result is an `int` and the decimal part is dropped.", "If either side is a `float`, the division keeps its decimal part.", "Brackets go first. In `(float)(a / b)` the division has already happened before the cast."]
+}

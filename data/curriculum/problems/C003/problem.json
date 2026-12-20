@@ -1,0 +1,11 @@
+{
+  "objective": "Read decimal values, calculate with them, and print two decimal places.",
+  "minutes": 8,
+  "difficultyReason": "Two inputs and two direct formulas.",
+  "statement": "A carpenter needs the area and perimeter of a rectangular table top. Read its length and width, then print both results with **two decimal places**.",
+  "input": "One line with two decimal numbers: the length and the width.",
+  "output": "Print `Area: ` followed by the area, then `Perimeter: ` followed by the perimeter on the next line.",
+  "constraints": ["Both numbers are greater than 0 and at most 10000."],
+  "samples": [{ "input": "5 4\n", "output": "Area: 20.00\nPerimeter: 18.00\n" }, { "input": "2.5 3.5\n", "output": "Area: 8.75\nPerimeter: 12.00\n" }],
+  "hints": ["The values can have a decimal part, so `int` will not work.", "With `double`, read using `%lf`, and remember the `&` before each variable.", "`%.2f` prints two decimal places. The perimeter is `2 * (length + width)`."]
+}

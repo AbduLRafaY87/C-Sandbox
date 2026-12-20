@@ -1,0 +1,11 @@
+{
+  "objective": "Use printf and \\n to produce exact output over several lines.",
+  "minutes": 5,
+  "difficultyReason": "One statement type and no input.",
+  "statement": "The lab computers show a short banner when a student logs in. Write a complete C program that prints the four lines below.\n\nThe border is made of **20** equals signs. Spelling, capital letters and the apostrophe all matter.",
+  "input": "There is no input.",
+  "output": "Print the four lines exactly as shown in the sample.",
+  "constraints": ["Every line ends with a newline."],
+  "samples": [{ "input": "", "output": "====================\nWelcome to GU Tech\nLet's learn C\n====================\n" }],
+  "hints": ["Text goes inside double quotes in `printf`.", "`\\n` starts a new line. Put one at the end of every line you print.", "Use four `printf` statements, one per line. Count the equals signs carefully."]
+}

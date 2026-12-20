@@ -27,3 +27,7 @@ docs/lab-manuals/*
 .DS_Store
 Thumbs.db
 *.log
+
+# answer keys: this repository is public, so hidden tests, solutions and trace answers stay out of it
+data/private/
+supabase/private/

@@ -1,0 +1,11 @@
+{
+  "objective": "Write a function that takes an argument and returns a calculated value.",
+  "minutes": 8,
+  "difficultyReason": "One parameter, one formula and one return value.",
+  "statement": "A weather app needs to convert temperatures. Complete the function `celsiusToFahrenheit` so that it returns the Fahrenheit value for a temperature in Celsius.\n\nMultiply by nine fifths, then add 32. Submit **only the function**. Our `main()` reads a temperature, calls your function, and prints the result with two decimal places.",
+  "input": "One decimal number: the temperature in Celsius. Our `main()` reads it for you.",
+  "output": "Return the Fahrenheit value. Do not print it.",
+  "constraints": ["The temperature is between -273.15 and 1000.", "Do not write your own `main()`."],
+  "samples": [{ "input": "37\n", "output": "98.60\n" }, { "input": "100\n", "output": "212.00\n" }],
+  "hints": ["The function must use `return` to send the answer back.", "`9 / 5` divides two integers, which gives 1 in C.", "Write `9.0 / 5.0` so that the division keeps its decimal part."]
+}

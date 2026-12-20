@@ -1,0 +1,65 @@
+// Compiles every reference solution with real GCC (in Docker, offline) and checks it against the samples and
+// hidden tests. Also proves that each starter does NOT already pass. Needs data/private/ and Docker.
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { loadBlueprint } from './blueprint.mjs'
+import { loadProblemContent, STUDENT_CODE } from './problem-content.mjs'
+import { COMPILER_FLAGS } from '../supabase/functions/_shared/compiler.ts'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const problems = []
+const fail = (message) => problems.push(message)
+const { blueprint, languageOf } = loadBlueprint(root)
+const { items, hasPrivate } = loadProblemContent(root, blueprint, languageOf, fail)
+if (!hasPrivate) { console.error('data/private/ is missing, so there is nothing to verify.'); process.exit(1) }
+
+const dir = mkdtempSync(path.join(tmpdir(), 'csandbox-'))
+const script = ['cd /tmp && mkdir -p out']
+const cases = []
+const wrap = (p, code) => (p.secret.harness ? p.secret.harness.replace(STUDENT_CODE, () => code) : code)
+for (const p of items) {
+  const ext = p.language === 'cpp' ? 'cpp' : 'c'
+  const compiler = p.language === 'cpp' ? 'g++' : 'gcc'
+  const variants = p.mode === 'trace'
+    ? [['solution', p.starter, [{ input: '', output: p.secret.answer }]]]
+    : [['solution', wrap(p, p.secret.solution), [...p.samples, ...p.secret.tests]], ['starter', wrap(p, p.starter), p.secret.tests]]
+  for (const [kind, code, tests] of variants) {
+    const base = `${p.id}-${kind}`
+    writeFileSync(path.join(dir, `${base}.${ext}`), code)
+    script.push(`${compiler} ${COMPILER_FLAGS[p.language]} -o out/${base} /src/${base}.${ext} 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
+    tests.forEach((t, i) => {
+      writeFileSync(path.join(dir, `${base}.${i}.in`), t.input)
+      script.push(`echo "@@case ${base} ${i} $([ -x out/${base} ] && timeout 5 out/${base} </src/${base}.${i}.in 2>/dev/null | base64 -w0)"`)
+      cases.push({ base, i, kind, id: p.id, expected: t.output })
+    })
+  }
+}
+writeFileSync(path.join(dir, 'run.sh'), script.join('\n'))
+const result = spawnSync('docker', ['run', '--rm', '--network', 'none', '--memory', '512m', '-v', `${dir}:/src:ro`, 'gcc:14', 'sh', '/src/run.sh'], { encoding: 'utf8', maxBuffer: 1e8 })
+rmSync(dir, { recursive: true, force: true })
+if (result.status !== 0) { console.error(result.stderr || result.error); process.exit(1) }
+
+const lines = result.stdout.split('\n')
+for (const line of lines.filter((l) => l.startsWith('@@compile') && l.includes('-solution'))) {
+  const [, base, code, warnings] = line.split(' ')
+  if (code !== '0') fail(`${base}: does not compile`)
+  else if (warnings !== '0') fail(`${base}: compiles with warnings`)
+}
+const outputs = new Map(lines.filter((l) => l.startsWith('@@case')).map((l) => {
+  const [, base, i, data = ''] = l.split(' ')
+  return [`${base} ${i}`, Buffer.from(data, 'base64').toString()]
+}))
+const starterPassed = new Map()
+for (const c of cases) {
+  const actual = outputs.get(`${c.base} ${c.i}`)
+  if (c.kind === 'solution' && actual !== c.expected)
+    fail(`${c.id} case ${c.i}: expected ${JSON.stringify(c.expected)}, got ${JSON.stringify(actual)}`)
+  if (c.kind === 'starter') starterPassed.set(c.id, (starterPassed.get(c.id) ?? true) && actual === c.expected)
+}
+for (const [id, passed] of starterPassed) if (passed) fail(`${id}: the starter code already passes every test`)
+
+if (problems.length) { console.error(`- ${problems.join('\n- ')}`); process.exit(1) }
+console.log(`Verified ${items.length} problems, ${cases.filter((c) => c.kind === 'solution').length} solution runs, with GCC 14.`)

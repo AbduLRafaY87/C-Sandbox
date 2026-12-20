@@ -1,0 +1,11 @@
+{
+  "objective": "Read compiler errors and repair the structure of a small program.",
+  "minutes": 8,
+  "difficultyReason": "The program is short, but it has several small mistakes to find.",
+  "statement": "A classmate typed their first program in a hurry and it does not compile. Find and fix every mistake so that it prints the two lines shown.\n\nRun it first and read the compiler's messages. The line number points at the mistake, or just after it.",
+  "input": "There is no input.",
+  "output": "Print the two lines exactly as shown in the sample.",
+  "constraints": ["Repair the program. You do not need to rewrite it."],
+  "samples": [{ "input": "", "output": "My first C program\nIt compiles!\n" }],
+  "hints": ["Fix the first error in the list, then run again. One mistake can cause several messages.", "Every statement ends with a semicolon, and every opening quote needs a closing one.", "Check that the function name is spelled correctly and that the header providing it is included."]
+}
