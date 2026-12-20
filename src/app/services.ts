@@ -1,0 +1,18 @@
+import { createContext, useContext } from 'react'
+import type { LoadTopics } from '@/features/learning/topics'
+import type { Judge } from '@/features/playground/judge'
+import type { ProblemStore } from '@/features/playground/problems'
+
+export interface Services {
+  loadTopics: LoadTopics
+  problems: ProblemStore
+  judge: Judge
+}
+
+export const ServicesContext = createContext<Services | null>(null)
+
+export function useServices(): Services {
+  const services = useContext(ServicesContext)
+  if (!services) throw new Error('useServices must be used inside ServicesContext')
+  return services
+}

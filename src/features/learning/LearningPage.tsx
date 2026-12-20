@@ -1,26 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Button } from '@/components/Button'
+import { useServices } from '@/app/services'
+import { LoadStatus } from '@/components/LoadStatus'
 import { Notice } from '@/components/Notice'
-import { describeError } from '@/features/session/profile-service'
 import { describeSource } from '@/lib/sources'
-import type { Lab, LoadTopics } from './topics'
+import { useLoad } from '@/lib/use-load'
+import type { Lab } from './topics'
 
-type State = { status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; labs: Lab[] }
-
-export function LearningPage({ loadTopics }: { loadTopics: LoadTopics }) {
-  const [state, setState] = useState<State>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
-
-  useEffect(() => {
-    let active = true
-    loadTopics().then(
-      (labs) => active && setState({ status: 'ready', labs }),
-      (error: unknown) => active && setState({ status: 'error', message: describeError(error) }),
-    )
-    return () => {
-      active = false
-    }
-  }, [loadTopics, attempt])
+export function LearningPage() {
+  const [state, retry] = useLoad(useServices().loadTopics)
 
   return (
     <>
@@ -30,26 +16,19 @@ export function LearningPage({ loadTopics }: { loadTopics: LoadTopics }) {
         the first page of the PDF file. Written lessons are still being prepared.
       </p>
       <div className="mt-10">
-        {state.status === 'loading' && <p role="status">Loading topics…</p>}
-        {state.status === 'error' && (
-          <Notice tone="error" title={state.message}>
-            <Button
-              variant="quiet"
-              onClick={() => {
-                setState({ status: 'loading' })
-                setAttempt((n) => n + 1)
-              }}
-            >
-              Try again
-            </Button>
-          </Notice>
+        {state.status !== 'ready' && (
+          <LoadStatus
+            label="Loading topics…"
+            message={state.status === 'error' ? state.message : undefined}
+            onRetry={retry}
+          />
         )}
-        {state.status === 'ready' && state.labs.length === 0 && (
+        {state.status === 'ready' && state.data.length === 0 && (
           <Notice title="No topics have been loaded yet.">
             <p>The site owner needs to load the curriculum data into the database.</p>
           </Notice>
         )}
-        {state.status === 'ready' && state.labs.map((lab) => <LabSection key={lab.number} lab={lab} />)}
+        {state.status === 'ready' && state.data.map((lab) => <LabSection key={lab.number} lab={lab} />)}
       </div>
     </>
   )

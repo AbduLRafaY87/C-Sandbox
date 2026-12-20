@@ -13,6 +13,8 @@ const TABS = [
 export function Shell() {
   const profile = useProfile()
   const { pathname } = useLocation()
+  // The workspace fills the window; every other page has a readable width and a footer.
+  const wide = /^\/playground\/./.test(pathname)
   const main = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
 
@@ -63,11 +65,11 @@ export function Shell() {
         id="main"
         ref={main}
         tabIndex={-1}
-        className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 outline-none sm:px-6 sm:py-12"
+        className={`w-full flex-1 outline-none ${wide ? '' : 'mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12'}`}
       >
         <Outlet />
       </main>
-      <footer className="border-t border-line">
+      <footer className={`border-t border-line ${wide ? 'lg:hidden' : ''}`}>
         <div className="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-1 px-4 py-5 text-sm text-muted sm:px-6">
           <p>C-Sandbox · GU Tech</p>
           <p>

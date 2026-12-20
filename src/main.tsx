@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from '@/app/App'
 import { SetupScreen } from '@/app/StatusScreens'
+import { ServicesContext } from '@/app/services'
 import { createTopicLoader } from '@/features/learning/topics'
+import { createJudge } from '@/features/playground/judge'
+import { createProblemStore } from '@/features/playground/problems'
 import { createProfileService } from '@/features/session/profile-service'
 import { SessionProvider } from '@/features/session/SessionProvider'
 import { config, supabase } from '@/lib/supabase'
@@ -13,14 +16,21 @@ const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 
 // Created once, outside render, so effects that depend on them run only once.
-const services = supabase && { profiles: createProfileService(supabase), loadTopics: createTopicLoader(supabase) }
+const profiles = supabase && createProfileService(supabase)
+const services = supabase && {
+  loadTopics: createTopicLoader(supabase),
+  problems: createProblemStore(supabase),
+  judge: createJudge(supabase),
+}
 
 createRoot(root).render(
   <StrictMode>
-    {services ? (
+    {profiles && services ? (
       <BrowserRouter>
-        <SessionProvider service={services.profiles}>
-          <App loadTopics={services.loadTopics} />
+        <SessionProvider service={profiles}>
+          <ServicesContext value={services}>
+            <App />
+          </ServicesContext>
         </SessionProvider>
       </BrowserRouter>
     ) : (
