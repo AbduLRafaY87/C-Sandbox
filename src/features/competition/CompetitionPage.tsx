@@ -2,7 +2,7 @@ const AWARDS = [
   { label: 'Easy problem', xp: '50 XP' },
   { label: 'Intermediate problem', xp: '100 XP' },
   { label: 'Advanced problem', xp: '150 XP' },
-  { label: 'Big challenge', xp: 'up to 300 XP' },
+  { label: 'Big challenge', xp: '300 XP' },
 ]
 
 export function CompetitionPage() {
@@ -10,7 +10,8 @@ export function CompetitionPage() {
     <>
       <h1 className="text-4xl font-bold tracking-tight">How the competition will work</h1>
       <p className="mt-3 max-w-prose text-muted">
-        The leaderboard opens once solutions can be submitted. Nobody has any XP yet, so there are no ranks to show.
+        The leaderboard isn't open yet. The XP you earn in the Playground is already being saved, and it will count from
+        the first day.
       </p>
       <div className="mt-10 grid gap-10 md:grid-cols-2">
         <section aria-labelledby="xp">

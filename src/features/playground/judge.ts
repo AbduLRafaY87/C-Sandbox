@@ -21,6 +21,12 @@ export interface SubmitResult {
   unit: 'tests' | 'lines'
   compilerOutput?: string
   editorial?: string
+  /** Big challenges only: how each part of the rubric went. */
+  parts?: { title: string; points: number; passed: number; total: number }[]
+  /** False when the result is right but could not be stored. */
+  saved: boolean
+  xpAwarded?: number
+  firstSolve?: boolean
 }
 export interface Judge {
   run(input: { problemId?: string; language: Language; source: string; stdin: string }): Promise<RunResult>

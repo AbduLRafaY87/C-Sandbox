@@ -19,6 +19,7 @@ function setup(overrides: Partial<ProfileService> = {}, path = '/', loadTopics =
   const services: Services = {
     loadTopics,
     problems: { list: () => Promise.resolve([]), get: () => Promise.resolve(null) },
+    progress: { load: () => Promise.resolve({ byProblem: {}, xp: 0 }), explanation: () => Promise.resolve(null) },
     judge: { run: vi.fn(), submit: vi.fn() },
   }
   const service = {
@@ -46,7 +47,7 @@ describe('first visit', () => {
     const { service, user } = setup()
     await user.type(await screen.findByLabelText('What should I call you?'), '  Abdul   Rafay ')
     await user.click(screen.getByRole('button', { name: "Let's start" }))
-    expect(await screen.findByRole('heading', { name: /What will you solve, Abdul Rafay/ })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /write some C, Abdul Rafay/ })).toBeVisible()
     expect(service.create).toHaveBeenCalledExactlyOnceWith('Abdul Rafay')
   })
 
@@ -72,7 +73,7 @@ describe('first visit', () => {
 describe('returning student', () => {
   it('is not asked for a name again', async () => {
     setup({ restore: () => Promise.resolve(profile('Rafay')) })
-    expect(await screen.findByRole('heading', { name: /What will you solve, Rafay/ })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /write some C, Rafay/ })).toBeVisible()
     expect(screen.queryByLabelText('What should I call you?')).toBeNull()
     expect(screen.getByRole('navigation', { name: 'Main' }).querySelectorAll('a')).toHaveLength(3)
   })
@@ -81,7 +82,7 @@ describe('returning student', () => {
     const restore = vi.fn<ProfileService['restore']>().mockRejectedValueOnce(new Error()).mockResolvedValue(profile('Rafay'))
     const { user } = setup({ restore })
     await user.click(await screen.findByRole('button', { name: 'Try again' }))
-    expect(await screen.findByRole('heading', { name: /What will you solve, Rafay/ })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: /write some C, Rafay/ })).toBeVisible()
   })
 
   it('can change their name', async () => {

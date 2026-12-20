@@ -1,4 +1,5 @@
-import { CircleAlert, CircleCheck, Terminal } from 'lucide-react'
+import { CircleAlert, CircleCheck, Star, Terminal } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Prose } from '@/components/Prose'
 import { describeRun, describeSubmit, type Feedback } from './feedback'
 import type { RunResult, SubmitResult } from './judge'
@@ -17,7 +18,7 @@ const TONES = {
   neutral: { icon: Terminal, className: 'text-info' },
 }
 
-export function ResultPanel({ activity, idleText }: { activity: Activity; idleText: string }) {
+export function ResultPanel({ activity, idleText, next }: { activity: Activity; idleText: string; next?: ReactNode }) {
   switch (activity.kind) {
     case 'idle':
       return <p className="text-muted">{idleText}</p>
@@ -32,6 +33,8 @@ export function ResultPanel({ activity, idleText }: { activity: Activity; idleTe
       return (
         <div className="space-y-4">
           <Headline feedback={describeSubmit(result)} />
+          <Reward result={result} />
+          {result.parts && <RubricReport parts={result.parts} />}
           {result.compilerOutput && <Output label="Compiler messages" text={result.compilerOutput} />}
           {result.editorial && (
             <section>
@@ -39,10 +42,50 @@ export function ResultPanel({ activity, idleText }: { activity: Activity; idleTe
               <Prose text={result.editorial} />
             </section>
           )}
+          {result.verdict === 'accepted' && next}
         </div>
       )
     }
   }
+}
+
+function Reward({ result }: { result: SubmitResult }) {
+  if (!result.saved)
+    return <p className="max-w-prose font-medium">We couldn't save this result. Submit again to record it.</p>
+  if (result.verdict !== 'accepted') return null
+  if (!result.firstSolve) return <p className="text-muted">You had already solved this one, so it adds no more XP.</p>
+  return (
+    <p className="inline-flex animate-award items-center gap-2 rounded-lg border border-gold bg-gold-tint px-3.5 py-2 font-semibold">
+      <Star aria-hidden="true" className="size-5 fill-gold text-gold" /> You earned {result.xpAwarded} XP
+    </p>
+  )
+}
+
+function RubricReport({ parts }: { parts: NonNullable<SubmitResult['parts']> }) {
+  return (
+    <table className="w-full max-w-prose text-left">
+      <caption className="mb-1 text-left text-sm font-semibold">Results by part</caption>
+      <tbody className="divide-y divide-line border-y border-line">
+        {parts.map((part) => {
+          const done = part.passed === part.total
+          const Icon = done ? CircleCheck : CircleAlert
+          return (
+            <tr key={part.title}>
+              <th scope="row" className="py-2 font-normal">
+                <span className="flex items-center gap-2">
+                  <Icon aria-hidden="true" className={`size-4 shrink-0 ${done ? 'text-success' : 'text-danger'}`} />
+                  {part.title}
+                </span>
+              </th>
+              <td className="py-2 text-right whitespace-nowrap">
+                {part.passed} of {part.total} tests
+              </td>
+            </tr>
+          )
+        })}
+      </tbody>
+    </table>
+  )
 }
 
 function RunReport({ result, sample }: { result: RunResult; sample: Sample | undefined }) {

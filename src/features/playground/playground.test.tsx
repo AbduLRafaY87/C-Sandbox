@@ -9,6 +9,7 @@ import { JudgeError, type Judge, type RunResult, type SubmitResult } from './jud
 import { PlaygroundPage } from './PlaygroundPage'
 import { ProblemPage } from './ProblemPage'
 import type { Problem } from './problems'
+import type { Progress } from './progress'
 
 // CodeMirror needs real layout, so tests use a plain text area with the same contract.
 vi.mock('./CodeEditor', async () => {
@@ -30,18 +31,22 @@ const problem = (over: Partial<Problem> = {}): Problem => ({
   id: 'C003', title: 'Rectangle', mode: 'program', difficulty: 'easy', language: 'c', minutes: 8,
   topic: { slug: 'input-output', name: 'Input and output', position: 5 },
   objective: '', statement: 'Use `%lf` here.', inputFormat: 'Two numbers.', outputFormat: 'The area.', constraints: [],
-  samples: [{ input: '5 4\n', output: 'Area: 20.00\n' }], starterCode: 'START', hints: ['Small hint', 'Big hint'], sources: ['L03:26'], ...over,
+  samples: [{ input: '5 4\n', output: 'Area: 20.00\n' }], starterCode: 'START', hints: ['Small hint', 'Big hint'], sources: ['L03:26'],
+  milestones: [], rubric: [], ...over,
 })
 const ran = (over: Partial<RunResult> = {}): RunResult => ({
   outcome: 'ok', stdout: 'Area: 20.00\n', stderr: '', compilerOutput: '', clipped: false, exitCode: 0, signal: null, timeMs: 2, ...over,
 })
-const ALL = [problem(), problem({ id: 'C010', title: 'Trace it', mode: 'trace', difficulty: 'intermediate', samples: [], starterCode: 'printf("3");' })]
+const ALL = [problem(), problem({ id: 'C010', title: 'Trace it', mode: 'trace', difficulty: 'intermediate', samples: [], starterCode: 'printf("3");' }),
+  problem({ id: 'B001', title: 'Planner', difficulty: 'advanced', milestones: ['Step one'], rubric: [{ title: 'Ordinary weeks', points: 300 }] })]
+const SAVED = { saved: true, xpAwarded: 0, firstSolve: false }
 
-function open(path: string, judge: Partial<Judge> = {}, student = 'student-a') {
+function open(path: string, judge: Partial<Judge> = {}, student = 'student-a', progress: Progress = { byProblem: {}, xp: 0 }) {
   const mocks = { run: vi.fn<Judge['run']>(() => Promise.resolve(ran())), submit: vi.fn<Judge['submit']>(), ...judge }
   const services = {
     loadTopics: () => Promise.resolve([]),
     problems: { list: () => Promise.resolve(ALL), get: (id: string) => Promise.resolve(ALL.find((p) => p.id === id) ?? null) },
+    progress: { load: () => Promise.resolve(progress), explanation: () => Promise.resolve('Saved explanation.') },
     judge: mocks,
   }
   const profile = { displayName: 'Rafay', avatarSeed: student, createdAt: '', isGuest: true }
@@ -68,12 +73,23 @@ beforeEach(() => localStorage.clear())
 describe('library', () => {
   it('searches and filters, and can be cleared', async () => {
     const { user } = open('/playground')
-    expect(await screen.findByText('2 of 100 problems are ready', { exact: false })).toBeVisible()
-    await user.type(screen.getByLabelText('Search'), 'trace')
+    await user.type(await screen.findByLabelText('Search'), 'trace')
     expect(screen.queryByText('Rectangle')).toBeNull()
     await user.selectOptions(screen.getByLabelText('Difficulty'), 'easy')
     await user.click(screen.getByRole('button', { name: 'Clear search and filters' }))
     expect(screen.getByText('Rectangle')).toBeVisible()
+  })
+
+  it('counts practice problems and challenges separately, from saved progress', async () => {
+    const progress = { byProblem: { C003: { solved: true, attempts: 2 }, C010: { solved: false, attempts: 1 } }, xp: 50 }
+    const { user } = open('/playground', {}, 'student-a', progress)
+    expect(await screen.findByRole('progressbar')).toHaveAttribute('aria-valuenow', '1')
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '2')
+    expect(screen.getByText('0 of 1 big challenges · 50 XP')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Continue C010' })).toBeVisible()
+    await user.selectOptions(screen.getByLabelText('Progress'), 'solved')
+    expect(screen.getByText('Rectangle')).toBeVisible()
+    expect(screen.queryByText('Trace it')).toBeNull()
   })
 })
 
@@ -87,13 +103,47 @@ describe('workspace', () => {
   })
 
   it('shows the editorial only when it arrives with an accepted answer', async () => {
-    const accepted: SubmitResult = { verdict: 'accepted', passed: 6, total: 6, unit: 'tests', editorial: 'Because **maths**.' }
+    const accepted: SubmitResult = { verdict: 'accepted', passed: 6, total: 6, unit: 'tests', editorial: 'Because **maths**.', saved: true, xpAwarded: 50, firstSolve: true }
     const { user } = open('/playground/C003', { submit: () => Promise.resolve(accepted) })
     await editor()
     expect(screen.queryByText('How it works')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText('Accepted: all 6 hidden tests passed')).toBeVisible()
     expect(screen.getByText('How it works')).toBeVisible()
+    expect(screen.getByText('You earned 50 XP')).toBeVisible()
+    expect(within(result()).getByRole('link', { name: 'Next: Trace it' })).toBeVisible()
+  })
+
+  it('does not claim XP for a repeat, and admits when a result was not saved', async () => {
+    const replies: SubmitResult[] = [
+      { verdict: 'accepted', passed: 1, total: 1, unit: 'tests', ...SAVED },
+      { verdict: 'accepted', passed: 1, total: 1, unit: 'tests', saved: false },
+    ]
+    const { user } = open('/playground/C003', { submit: () => Promise.resolve(replies.shift()!) })
+    await editor()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByText(/adds no more XP/)).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByText(/couldn't save this result/)).toBeVisible()
+    expect(screen.queryByText(/You earned/)).toBeNull()
+  })
+
+  it('lets a student reread the explanation of a solved problem only', async () => {
+    const first = open('/playground/C003')
+    await editor()
+    expect(screen.queryByRole('button', { name: 'Show the explanation' })).toBeNull()
+    first.view.unmount()
+    const { user } = open('/playground/C003', {}, 'student-a', { byProblem: { C003: { solved: true, attempts: 1 } }, xp: 50 })
+    await user.click(await screen.findByRole('button', { name: 'Show the explanation' }))
+    expect(await screen.findByText('Saved explanation.')).toBeVisible()
+  })
+
+  it('shows the steps, marking and results by part for a challenge', async () => {
+    const parts = [{ title: 'Ordinary weeks', points: 300, passed: 1, total: 2 }]
+    const { user } = open('/playground/B001', { submit: () => Promise.resolve({ verdict: 'wrong_answer', passed: 1, total: 2, unit: 'tests', parts, ...SAVED }) })
+    expect(await screen.findByText('Step one')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Submit' }))
+    expect(await screen.findByRole('row', { name: /Ordinary weeks 1 of 2 tests/ })).toBeVisible()
   })
 
   it('never shows success when the runner fails, and allows another try', async () => {
@@ -132,7 +182,7 @@ describe('workspace', () => {
   })
 
   it('asks for a prediction in a trace problem and never offers to run it', async () => {
-    const submit = vi.fn<Judge['submit']>(() => Promise.resolve({ verdict: 'wrong_answer', passed: 2, total: 5, unit: 'lines' }))
+    const submit = vi.fn<Judge['submit']>(() => Promise.resolve({ verdict: 'wrong_answer', passed: 2, total: 5, unit: 'lines', ...SAVED }))
     const { user } = open('/playground/C010', { submit })
     await user.type(await screen.findByLabelText('What does it print?'), '3')
     expect(screen.queryByRole('button', { name: 'Run' })).toBeNull()
@@ -161,7 +211,7 @@ describe('feedback', () => {
     expect(describeRun(ran({ outcome: 'runtime_error', exitCode: 3 }), undefined).title).toContain('exit code 3')
   })
   it('is encouraging only when the student really is close', () => {
-    const wrong = (passed: number) => describeSubmit({ verdict: 'wrong_answer', passed, total: 10, unit: 'tests' }).title
+    const wrong = (passed: number) => describeSubmit({ verdict: 'wrong_answer', passed, total: 10, unit: 'tests', ...SAVED }).title
     expect(wrong(7)).toBe("You're close: 7 of 10 tests passed")
     expect(wrong(1)).toBe('Not yet: 1 of 10 tests passed')
   })

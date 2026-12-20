@@ -5,7 +5,7 @@ import { Button } from '@/components/Button'
 import { useProfile } from '@/features/session/session-context'
 import type { EditorHandle } from './CodeEditor'
 import { readDraft, writeDraft } from './drafts'
-import { JudgeError } from './judge'
+import { JudgeError, type SubmitResult } from './judge'
 import { LANGUAGE_LABEL, type Language, type Mode, type Sample } from './problems'
 import { ResultPanel, type Activity } from './ResultPanel'
 
@@ -23,10 +23,13 @@ interface Props {
   starterCode: string
   samples: Sample[]
   languagePicker?: ReactNode
+  onGraded?: (result: SubmitResult) => void
+  /** Shown under an accepted result, such as a link to the next problem. */
+  next?: ReactNode
 }
 
 /** The editor, its controls and its results. Mount it with a new key for each task. */
-export function Workspace({ taskId, problemId, mode, language, starterCode, samples, languagePicker }: Props) {
+export function Workspace({ taskId, problemId, mode, language, starterCode, samples, languagePicker, onGraded, next }: Props) {
   const { judge } = useServices()
   const student = useProfile().avatarSeed
   const ids = useId()
@@ -64,16 +67,16 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
   async function perform(action: 'run' | 'submit', work: () => Promise<Activity>) {
     if (busy) return
     setActivity({ kind: 'busy', action })
-    let next: Activity
+    let outcome: Activity
     try {
-      next = await work()
+      outcome = await work()
     } catch (error) {
       const message =
         error instanceof JudgeError ? error.message : 'Something went wrong. Nothing was checked. Please try again.'
-      next = { kind: 'failed', message }
+      outcome = { kind: 'failed', message }
     }
     // The student may have opened another problem while waiting.
-    if (mounted.current) setActivity(next)
+    if (mounted.current) setActivity(outcome)
   }
 
   function run() {
@@ -84,7 +87,11 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
   }
   function submit() {
     if (!problemId) return
-    void perform('submit', async () => ({ kind: 'graded', result: await judge.submit({ problemId, source: code }) }))
+    void perform('submit', async () => {
+      const result = await judge.submit({ problemId, source: code })
+      if (mounted.current) onGraded?.(result)
+      return { kind: 'graded', result }
+    })
   }
   function reset() {
     const previous = code
@@ -195,7 +202,7 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
             <textarea
               id={`${ids}-stdin`}
               value={stdin}
-              rows={2}
+              rows={Math.min(6, Math.max(2, stdin.trimEnd().split('\n').length))}
               spellCheck={false}
               autoCapitalize="off"
               placeholder="Leave empty if your program reads nothing"
@@ -210,7 +217,7 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
           aria-label="Result"
           className="min-w-0 scroll-mt-16 border-t border-line pt-5 lg:scroll-mt-0"
         >
-          <ResultPanel activity={activity} idleText={idleText} />
+          <ResultPanel activity={activity} idleText={idleText} next={next} />
         </div>
       </div>
     </section>

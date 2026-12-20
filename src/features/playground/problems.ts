@@ -17,6 +17,10 @@ export interface Sample {
   input: string
   output: string
 }
+export interface RubricPart {
+  title: string
+  points: number
+}
 export interface Problem extends ProblemSummary {
   objective: string
   statement: string
@@ -27,6 +31,9 @@ export interface Problem extends ProblemSummary {
   starterCode: string
   hints: string[]
   sources: string[]
+  /** Big challenges only; empty for practice problems. */
+  milestones: string[]
+  rubric: RubricPart[]
 }
 export interface ProblemStore {
   list(): Promise<ProblemSummary[]>
@@ -45,7 +52,7 @@ export const LANGUAGE_LABEL: Record<Language, string> = { c: 'C17', cpp: 'C++17'
 
 const SUMMARY = 'id, title, mode, difficulty, language, estimated_minutes, topics!inner(slug, name, position)' as const
 const DETAIL =
-  `${SUMMARY}, objective, statement, input_format, output_format, constraints, samples, starter_code, hints, source_refs` as const
+  `${SUMMARY}, objective, statement, input_format, output_format, constraints, samples, starter_code, hints, source_refs, milestones, rubric` as const
 
 interface SummaryRow {
   id: string
@@ -71,7 +78,7 @@ const toSummary = (row: SummaryRow): ProblemSummary => ({
 export function createProblemStore(client: Client): ProblemStore {
   return {
     async list() {
-      const { data, error } = await client.from('problems').select(SUMMARY).order('id')
+      const { data, error } = await client.from('problems').select(SUMMARY).order('position')
       if (error) throw error
       return data.map(toSummary)
     },
@@ -90,6 +97,8 @@ export function createProblemStore(client: Client): ProblemStore {
         starterCode: data.starter_code,
         hints: data.hints,
         sources: data.source_refs,
+        milestones: data.milestones,
+        rubric: data.rubric as unknown as RubricPart[],
       }
     },
   }

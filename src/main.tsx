@@ -6,6 +6,7 @@ import { SetupScreen } from '@/app/StatusScreens'
 import { ServicesContext } from '@/app/services'
 import { createTopicLoader } from '@/features/learning/topics'
 import { createJudge } from '@/features/playground/judge'
+import { createProgressStore } from '@/features/playground/progress'
 import { createProblemStore } from '@/features/playground/problems'
 import { createProfileService } from '@/features/session/profile-service'
 import { SessionProvider } from '@/features/session/SessionProvider'
@@ -20,6 +21,7 @@ const profiles = supabase && createProfileService(supabase)
 const services = supabase && {
   loadTopics: createTopicLoader(supabase),
   problems: createProblemStore(supabase),
+  progress: createProgressStore(supabase),
   judge: createJudge(supabase),
 }
 
