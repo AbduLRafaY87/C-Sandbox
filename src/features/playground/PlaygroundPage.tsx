@@ -176,8 +176,8 @@ function Library({ problems, progress }: { problems: ProblemSummary[]; progress:
     <div className="mt-9 lg:grid lg:grid-cols-[15rem_1fr] lg:gap-10">
       <TopicRail topics={topics} progress={progress} value={topic} onChange={(v) => set('topic', v)} />
       <div className="min-w-0">
-        <search className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_11rem_11rem]">
-          <label className="relative col-span-2 sm:col-span-1">
+        <search className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[1fr_11rem_11rem]">
+          <label className="relative col-span-2 sm:col-span-3 lg:col-span-1">
             <span className="sr-only">Search</span>
             <Search aria-hidden="true" className="absolute top-3.5 left-3.5 size-4.5 text-muted" />
             <input
@@ -190,7 +190,7 @@ function Library({ problems, progress }: { problems: ProblemSummary[]; progress:
           </label>
           <Filter
             label="Topic"
-            className="col-span-2 sm:col-span-3 lg:hidden"
+            className="col-span-2 sm:col-span-1 lg:hidden"
             value={topic}
             onChange={(v) => set('topic', v)}
           >
@@ -279,7 +279,7 @@ function TopicRail({ topics, progress, value, onChange }: RailProps) {
       <div
         role="group"
         aria-label="Topics"
-        className="sticky top-22 -ml-3 max-h-[calc(100dvh-7rem)] space-y-0.5 overflow-y-auto pb-6"
+        className="sticky top-22 -ml-3 max-h-[calc(100dvh-7rem)] space-y-0.5 overflow-y-auto pb-6 [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin]"
       >
         <button type="button" aria-pressed={value === ''} onClick={() => onChange('')} className={row}>
           All topics

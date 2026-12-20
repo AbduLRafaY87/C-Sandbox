@@ -13,7 +13,7 @@ export function AIChatTrigger() {
       type="button"
       aria-label="Open the AI coding companion"
       onClick={() => setOpen(true)}
-      className="group fixed right-4 bottom-21 z-10 flex h-14 items-center rounded-full bg-linear-to-br from-brand to-brand-deep px-4 font-semibold text-white shadow-float transition duration-300 ease-out-soft hover:-translate-y-1 active:scale-95 md:right-7 md:bottom-7"
+      className="group fixed right-4 bottom-21 z-10 flex h-13 items-center rounded-full bg-linear-to-br from-brand to-brand-deep px-3.5 font-semibold sm:h-14 sm:px-4 text-white shadow-float transition duration-300 ease-out-soft hover:-translate-y-1 active:scale-95 lg:right-7 lg:bottom-7"
     >
       <Sparkles aria-hidden="true" className="size-6 transition-transform duration-500 ease-spring group-hover:rotate-12" />
       {/* Opens to the left on hover and keyboard focus. */}

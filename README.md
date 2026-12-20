@@ -13,7 +13,7 @@ manuals. Built by **Abdul Rafay**.
 | 3. 100 problems, 3 big challenges, saved progress and XP | Done |
 | 4. Leaderboard, weekly ranking and badges | Done |
 | 5. 25 lessons, topic status and suggestions | Done |
-| 6. AI tutor with the student's own key (OpenAI or Google Gemini) | Done, but not yet tried with a real key |
+| 6. AI companion with the student's own key (OpenAI or Google Gemini) | Done, but not yet tried with a real key |
 | 7. Email recovery, accessibility, hosting setup and release checks | Done locally; not deployed yet |
 
 The app says plainly where a feature is not ready. It contains no fake data.
@@ -63,7 +63,7 @@ Create `supabase/functions/.env` (git-ignored), then restart with `supabase stop
 `https://ce.judge0.com` answered without a key in December 2026 and is handy for light local testing. Do not point a live
 class at it: nothing promises it will stay open, and it is not yours. Each Submit uses one Judge0 submission per hidden test.
 
-## Turn on the AI tutor
+## Turn on the AI companion
 
 Optional. Students connect their own OpenAI or Google Gemini key on their profile page, and their provider bills them. Your
 part is one encryption secret, which protects the stored keys. Create it once:
@@ -165,4 +165,4 @@ See the [manual index](docs/curriculum/manual-index.md) and [coverage matrix](do
 
 ## More
 
-[Going live](docs/deployment.md) · [Acceptance checklist](docs/acceptance.md) · [Architecture decisions](docs/architecture/decisions.md) · [Security](docs/architecture/security.md)
+[Going live](docs/deployment.md) · [Acceptance checklist](docs/acceptance.md) · [Architecture decisions](docs/architecture/decisions.md) · [Security](docs/architecture/security.md) · [Developer Info sources](docs/developer-page.md)

@@ -68,7 +68,7 @@ function Connected({ connection, onChange }: { connection: Connection; onChange:
   }
 
   return (
-    <div className="rounded-lg border border-line-strong bg-surface p-5">
+    <div className="card p-5">
       <p className="text-lg font-semibold">{PROVIDERS[connection.provider].name} is connected</p>
       <p className="mt-1 text-muted">
         Key ending in <span className="font-mono text-ink">{connection.hint}</span>, saved{' '}
@@ -148,7 +148,7 @@ function ConnectForm({ onSaved }: { onSaved: () => void }) {
           {(Object.keys(PROVIDERS) as ProviderName[]).map((name) => (
             <label
               key={name}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-line-strong bg-surface px-4 font-semibold has-checked:border-brand has-checked:bg-brand-tint"
+              className="flex min-h-12 cursor-pointer items-center gap-3 field px-4 font-semibold has-checked:border-brand has-checked:bg-brand-tint"
             >
               <input
                 type="radio"
@@ -192,7 +192,7 @@ function ConnectForm({ onSaved }: { onSaved: () => void }) {
             setApiKey(event.target.value)
             setOutcome(null)
           }}
-          className="mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-surface px-4 font-mono"
+          className="mt-2 block min-h-12 w-full field px-4 font-mono"
         />
       </div>
       <ul className="list-disc space-y-1.5 pl-5 text-muted marker:text-brand">

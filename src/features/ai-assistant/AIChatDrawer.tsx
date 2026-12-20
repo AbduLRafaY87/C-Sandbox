@@ -70,7 +70,7 @@ function Panel({ visits, onClose }: { visits: number; onClose: () => void }) {
         <CompanionMark />
         <div className="min-w-0 flex-1">
           <h2 className="font-display font-bold">Coding companion</h2>
-          <p className="flex items-center gap-1.5 text-sm text-muted">
+          <p className="flex items-center gap-1.5 text-sm whitespace-nowrap text-muted">
             <span
               aria-hidden="true"
               className={`size-2 rounded-full ${connection ? 'bg-success' : 'bg-line-strong'}`}
@@ -78,6 +78,7 @@ function Panel({ visits, onClose }: { visits: number; onClose: () => void }) {
             {connection ? `Connected to ${PROVIDERS[connection.provider].name}` : 'Not connected'}
           </p>
         </div>
+        <div className="flex">
         {connection && (
           <HeaderButton label="New conversation" onClick={() => setChat(chat + 1)}>
             <Plus aria-hidden="true" className="size-5" />
@@ -95,6 +96,7 @@ function Panel({ visits, onClose }: { visits: number; onClose: () => void }) {
         <HeaderButton label="Close" onClick={onClose}>
           <X aria-hidden="true" className="size-5" />
         </HeaderButton>
+        </div>
       </header>
       {connection ? (
         // Another page, or the "new" button, starts a new conversation, so old code never mixes with new questions.

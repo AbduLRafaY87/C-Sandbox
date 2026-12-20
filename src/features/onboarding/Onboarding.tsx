@@ -35,7 +35,7 @@ export function Onboarding() {
             <>
           <NameForm
             label="What should I call you?"
-            labelClassName="mt-3 font-display text-4xl leading-tight font-bold tracking-tight sm:text-5xl"
+            labelClassName="mt-3 font-display text-4xl leading-tight font-extrabold sm:text-5xl"
             submitLabel="Let's start"
             onChange={setTyped}
             onSubmit={start}
@@ -64,7 +64,7 @@ export function Onboarding() {
 function SignIn({ email, onBack }: { email: EmailActions; onBack: () => void }) {
   return (
     <div className="mt-3">
-      <h2 className="mb-5 text-4xl font-bold tracking-tight">Welcome back</h2>
+      <h2 className="mb-5 text-4xl font-extrabold">Welcome back</h2>
       <EmailCodeForm
         onRequest={email.requestSignIn}
         onConfirm={email.confirmSignIn}

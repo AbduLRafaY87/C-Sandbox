@@ -7,7 +7,7 @@ export function Notice({ tone = 'info', title, children }: { tone?: 'info' | 'er
   return (
     <div
       role={error ? 'alert' : undefined}
-      className={`flex gap-3 rounded-lg border p-4 ${error ? 'border-danger bg-danger-tint' : 'border-line bg-surface'}`}
+      className={`flex gap-3 rounded-control border p-4 ${error ? 'border-danger bg-danger-tint' : 'border-line bg-surface'}`}
     >
       <Icon aria-hidden="true" className={`mt-0.5 size-5 shrink-0 ${error ? 'text-danger' : 'text-info'}`} />
       <div className="min-w-0 space-y-2">

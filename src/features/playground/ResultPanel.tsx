@@ -40,7 +40,7 @@ export function ResultPanel({ activity, idleText, next }: { activity: Activity; 
             <ProgressBar value={result.passed} max={result.total} label={`Passed ${result.unit}`} tone="success" className="max-w-md" />
           )}
           <Reward result={result} />
-          {result.verdict === 'accepted' && next}
+          {result.verdict === 'accepted' && next && <div>{next}</div>}
           {result.parts && <RubricReport parts={result.parts} />}
           {result.compilerOutput && <Output label="Compiler messages" text={result.compilerOutput} />}
           {result.editorial && (
@@ -70,7 +70,7 @@ function Reward({ result }: { result: SubmitResult }) {
   if (result.verdict !== 'accepted') return null
   if (!result.firstSolve) return <p className="text-muted">You had already solved this one, so it adds no more XP.</p>
   return (
-    <p className="inline-flex animate-award items-center gap-2.5 rounded-control border border-gold bg-gold-tint px-4 py-2.5 font-display text-lg font-bold">
+    <p className="flex w-fit animate-award items-center gap-2.5 rounded-control border border-gold bg-gold-tint px-4 py-2.5 font-display text-lg font-bold">
       <Star aria-hidden="true" className="size-5 fill-gold text-gold" /> You earned <CountUp to={result.xpAwarded ?? 0} /> XP
     </p>
   )

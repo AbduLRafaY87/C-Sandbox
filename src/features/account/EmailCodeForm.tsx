@@ -47,7 +47,7 @@ export function EmailCodeForm({ onRequest, onConfirm, sentNote, confirmLabel }: 
     void perform(() => onConfirm(sentTo, digits))
   }
 
-  const field = 'mt-2 block min-h-12 w-full rounded-lg border border-line-strong bg-surface px-4 text-lg'
+  const field = 'mt-2 block min-h-12 w-full field px-4 text-lg'
   return (
     <form
       noValidate

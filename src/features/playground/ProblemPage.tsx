@@ -149,7 +149,7 @@ function Brief({ problem, all, solved, revisiting }: BriefProps) {
   return (
     <section
       aria-label="Problem"
-      className="bg-surface lg:h-full lg:overflow-y-auto lg:rounded-card lg:border lg:border-line lg:shadow-card"
+      className="bg-surface [scrollbar-color:var(--color-line)_transparent] [scrollbar-width:thin] lg:h-full lg:overflow-y-auto lg:rounded-card lg:border lg:border-line lg:shadow-card"
     >
       <nav
         aria-label="Problems"

@@ -60,7 +60,7 @@ const WORDING = {
     ai_blocked: 'The AI provider declined to answer that. Try asking in a different way.',
     ai_model_missing: 'The AI model this site uses is not available to your account. Please tell the site owner.',
     ai_unavailable: 'The AI provider is not answering right now. Please try again in a moment.',
-    ai_not_configured: "The AI tutor isn't set up on this site yet.",
+    ai_not_configured: "The AI companion isn't set up on this site yet.",
     ai_no_key: 'Connect an API key first.',
     ai_key_unreadable: 'Your saved key can no longer be read. Please enter it again in your profile.',
   } as Record<string, string>,

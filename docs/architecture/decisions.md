@@ -41,6 +41,12 @@
 | D37 | Email confirmation must stay on | With it off, Supabase links any typed address without proof. Found in testing |
 | D38 | Sign-in gives the same answer for unknown addresses | Otherwise anyone could check who is registered |
 | D39 | Pages and the editor load on demand | The first visit downloads about 155 kB of script, compressed. React and the Supabase client make up most of it, so Vite's size warning for that file is expected |
+| D40 | There are four main areas: Playground, Competition, Learning and Developer Info | Owner's decision in the redesign. It replaces the "exactly three" rule in `CLAUDE.md` |
+| D41 | Motion uses CSS, not an animation library | Native `<dialog>`, `popover`, `@starting-style` and scroll-driven animation cover what the design needs, with no extra download and with focus and Escape handled by the browser. One rule turns all of it off for reduced motion |
+| D42 | The suggested palette was darkened where it carries text | Several suggested values miss WCAG AA as text. Gold is only for things a student has earned |
+| D43 | Levels are names for ranges of total XP, worked out in the browser | There is nothing to store or to cheat: the XP itself still comes from the database |
+| D44 | Movement on the leaderboard is compared with this browser's last visit, and only a climb is mentioned | Needs no table of past places, and follows the brief's rule against shaming |
+| D45 | The bottom navigation is used below 1024 px | Four labelled items, the name and the account menu do not fit in one row on a tablet |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

@@ -65,7 +65,7 @@ export function NameForm({ label, labelClassName = 'font-semibold', submitLabel,
             setError(null)
             onChange?.(event.target.value)
           }}
-          className="min-h-12 w-full min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-4 text-lg placeholder:text-muted aria-invalid:border-danger"
+          className="min-h-12 w-full min-w-0 flex-1 field px-4 text-lg placeholder:text-muted aria-invalid:border-danger"
         />
         <Button type="submit" disabled={busy} className="min-h-12 px-7">
           {busy ? 'Saving…' : submitLabel}

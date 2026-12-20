@@ -175,7 +175,7 @@ export function Workspace({
       </div>
 
       <div className="flex flex-col bg-surface lg:min-h-0 lg:flex-1 lg:overflow-hidden lg:rounded-card lg:border lg:border-line lg:shadow-card">
-        <div className="sticky bottom-16 z-5 order-last flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2.5 md:bottom-0 lg:static lg:order-none lg:border-t-0 lg:border-b">
+        <div className="sticky bottom-16 z-5 order-last flex shrink-0 flex-wrap items-center gap-2 border-t border-line bg-surface px-3 py-2.5 lg:static lg:order-none lg:border-t-0 lg:border-b">
           {!isTrace && (
             <Button
               variant={problemId ? 'quiet' : 'primary'}

@@ -19,7 +19,7 @@ export function ProfilePage() {
       <div className="flex items-center gap-4">
         <Avatar seed={profile.avatarSeed} name={profile.displayName} size={64} />
         <div className="min-w-0">
-          <h1 className="truncate text-3xl font-bold tracking-tight">{profile.displayName}</h1>
+          <h1 className="truncate text-3xl font-extrabold">{profile.displayName}</h1>
           <p className="text-muted">Joined {joined}</p>
         </div>
       </div>

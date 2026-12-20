@@ -32,7 +32,7 @@ export function CodeBlock({ code, plain = false, copy = false }: Props) {
         // Focusable so that keyboard users can scroll it.
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className={`overflow-x-auto rounded-control bg-editor px-4 py-3.5 font-mono text-sm leading-relaxed text-editor-text ${copy ? 'pr-24' : ''}`}
+        className={`overflow-x-auto rounded-control bg-editor [scrollbar-color:var(--color-night-line)_transparent] [scrollbar-width:thin] px-4 py-3.5 font-mono text-sm leading-relaxed text-editor-text ${copy ? 'pr-24' : ''}`}
       >
         {coloured?.text === text
           ? coloured.tokens.map((token, i) =>
