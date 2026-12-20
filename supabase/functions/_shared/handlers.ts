@@ -1,4 +1,4 @@
-import { assemble, type Grade, gradeTests, gradeTrace } from './grading.ts'
+import { assemble, type Grade, gradeTests, gradeTrace, type HiddenTest, type RubricPart } from './grading.ts'
 import { type CodeRunner, type JobResult, type Language, RunnerError, type RunnerErrorKind } from './runner.ts'
 
 /** Request handling with every outside dependency passed in, so it can be tested without a network or database. */
@@ -6,12 +6,19 @@ export interface Problem {
   id: string
   mode: 'program' | 'function' | 'bugfix' | 'trace'
   language: Language
+  rubric: RubricPart[]
 }
 export interface AnswerKey {
   harness: string | null
   traceAnswer: string | null
   editorial: string
-  tests: { stdin: string; expected: string }[]
+  tests: HiddenTest[]
+}
+/** What saving a submission changed. */
+export interface Reward {
+  xpAwarded: number
+  firstSolve: boolean
+  attempts: number
 }
 export interface Dependencies {
   /** Returns the caller's user id, or null when the token is missing or invalid. */
@@ -20,6 +27,8 @@ export interface Dependencies {
   allow: (key: string, limit: number, windowSeconds: number) => Promise<boolean>
   findProblem: (id: string) => Promise<Problem | null>
   findKey: (id: string) => Promise<AnswerKey | null>
+  /** Saves the result, and awards XP for a first solve, in one transaction. */
+  record: (userId: string, problemId: string, grade: Grade) => Promise<Reward>
   /** Null until a provider is configured. */
   runner: CodeRunner | null
   clientIp: (request: Request) => Promise<string | null>
@@ -95,13 +104,14 @@ function readText(body: Record<string, unknown>, field: string, max: number, req
   return value
 }
 
-async function admit(deps: Dependencies, request: Request, action: 'run' | 'submit', perMinute: number) {
+async function admit(deps: Dependencies, request: Request, action: 'run' | 'submit', perMinute: number): Promise<string> {
   const user = await deps.authenticate(request)
   if (!user) throw new HttpError(401, 'not_signed_in')
   if (!(await deps.allow(`${action}:user:${user}`, perMinute, 60))) throw new HttpError(429, 'rate_limited')
   // A whole lab can share one address, so this only stops one machine cycling through guest accounts.
   const ip = await deps.clientIp(request)
   if (ip && !(await deps.allow(`${action}:ip:${ip}`, perMinute * 40, 60))) throw new HttpError(429, 'rate_limited')
+  return user
 }
 
 async function getProblem(deps: Dependencies, id: unknown): Promise<Problem> {
@@ -159,12 +169,13 @@ export const createRunHandler = (deps: Dependencies) =>
 /** Submit: grades against hidden tests and returns totals only. */
 export const createSubmitHandler = (deps: Dependencies) =>
   handler(deps, async (body, request) => {
-    await admit(deps, request, 'submit', 10)
+    const user = await admit(deps, request, 'submit', 10)
     const source = readText(body, 'source', MAX_SOURCE, true)
     const problem = await getProblem(deps, body.problemId)
     const key = await deps.findKey(problem.id)
 
     let grade: Grade
+    let compilerOutput: string | undefined
     if (problem.mode === 'trace') {
       if (!key?.traceAnswer) throw new HttpError(503, 'problem_not_ready')
       grade = gradeTrace(source, key.traceAnswer)
@@ -173,13 +184,23 @@ export const createSubmitHandler = (deps: Dependencies) =>
       if (!deps.runner) throw new HttpError(503, 'runner_not_configured')
       const program = assemble(key.harness, source)
       const results = await deps.runner.run(key.tests.map((t) => ({ language: problem.language, source: program, stdin: t.stdin })))
-      grade = gradeTests(results, key.tests.map((t) => t.expected))
+      grade = gradeTests(results, key.tests, problem.rubric)
       if (grade.verdict === 'compile_error') {
         // Code can pull a test's input into a compiler message, for example with #include "/dev/stdin".
         // So the messages shown to the student come from a separate compile that has no test data at all.
         const [clean] = await deps.runner.run([{ language: problem.language, source: program, stdin: '' }])
-        return { ...grade, compilerOutput: clip(clean?.compilerOutput ?? '').text }
+        compilerOutput = clip(clean?.compilerOutput ?? '').text
       }
     }
-    return grade.verdict === 'accepted' ? { ...grade, editorial: key.editorial } : grade
+    // The grade is already decided, so a saving problem must not hide it. It is reported instead.
+    const reward = await deps.record(user, problem.id, grade).catch((error: unknown) => {
+      deps.log(`record: ${error instanceof Error ? error.message : 'unknown error'}`)
+      return null
+    })
+    return {
+      ...grade,
+      ...(compilerOutput !== undefined && { compilerOutput }),
+      ...(grade.verdict === 'accepted' && { editorial: key.editorial }),
+      ...(reward ? { saved: true, ...reward } : { saved: false }),
+    }
   })

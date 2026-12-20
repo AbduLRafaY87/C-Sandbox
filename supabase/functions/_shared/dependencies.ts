@@ -37,14 +37,14 @@ export function createDependencies(): Dependencies {
       return data === true
     },
     async findProblem(problemId) {
-      const { data, error } = await admin.from('problems').select('id, mode, language').eq('id', problemId).eq('published', true).maybeSingle()
+      const { data, error } = await admin.from('problems').select('id, mode, language, rubric').eq('id', problemId).eq('published', true).maybeSingle()
       if (error) throw new Error(`problem: ${error.message}`)
       return data
     },
     async findKey(problemId) {
       const [key, tests] = await Promise.all([
         admin.from('problem_keys').select('harness, trace_answer, editorial').eq('problem_id', problemId).maybeSingle(),
-        admin.from('problem_tests').select('stdin, expected_output').eq('problem_id', problemId).order('position'),
+        admin.from('problem_tests').select('stdin, expected_output, part').eq('problem_id', problemId).order('position'),
       ])
       if (key.error ?? tests.error) throw new Error(`answer key: ${(key.error ?? tests.error)!.message}`)
       if (!key.data) return null
@@ -52,8 +52,22 @@ export function createDependencies(): Dependencies {
         harness: key.data.harness,
         traceAnswer: key.data.trace_answer,
         editorial: key.data.editorial,
-        tests: tests.data!.map((t) => ({ stdin: t.stdin, expected: t.expected_output })),
+        tests: tests.data!.map((t) => ({ stdin: t.stdin, expected: t.expected_output, part: t.part })),
       }
+    },
+    async record(userId, problemId, grade) {
+      const { data, error } = await admin
+        .rpc('record_submission', {
+          p_user: userId,
+          p_problem: problemId,
+          p_verdict: grade.verdict,
+          p_passed: grade.passed,
+          p_total: grade.total,
+        })
+        .single()
+      if (error) throw new Error(error.message)
+      const row = data as { xp_awarded: number; first_solve: boolean; attempts: number }
+      return { xpAwarded: row.xp_awarded, firstSolve: row.first_solve, attempts: row.attempts }
     },
     runner: url
       ? createJudge0Runner({

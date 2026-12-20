@@ -104,7 +104,7 @@ describe('curriculum reference data', () => {
 describe('problems and answer keys', () => {
   beforeAll(async () => {
     await db.exec(`
-      insert into public.problem_keys (problem_id, editorial, trace_answer) values ('C003', 'E', 'SECRET');
+      insert into public.problem_keys (problem_id, editorial, trace_answer) values ('C003', 'Why C003 works', 'SECRET');
       insert into public.problem_tests values ('C003', 1, 'in', 'out');`)
   })
   it('lets students read published problems only', async () => {
@@ -134,6 +134,77 @@ describe('problems and answer keys', () => {
     expect([await use(), await use(), await use()]).toEqual([true, true, false])
     await db.exec(`update public.rate_limits set window_start = now() - interval '61 seconds' where key = 'k'`)
     expect(await use()).toBe(true)
+  })
+})
+
+describe('progress and XP', () => {
+  type Result = { xp_awarded: number; first_solve: boolean; attempts: number }
+  const record = async (user: string, problem: string, verdict: string, passed: number, total = 5) =>
+    (await db.query<Result>('select * from public.record_submission($1, $2, $3, $4, $5)', [user, problem, verdict, passed, total])).rows[0]
+  beforeEach(() => db.exec('truncate public.submissions, public.problem_progress, public.xp_ledger'))
+
+  it('awards XP for the first accepted solve only', async () => {
+    expect(await record(ALI, 'C003', 'wrong_answer', 3)).toEqual({ xp_awarded: 0, first_solve: false, attempts: 1 })
+    expect(await record(ALI, 'C003', 'accepted', 5)).toEqual({ xp_awarded: 50, first_solve: true, attempts: 2 })
+    expect(await record(ALI, 'C003', 'accepted', 5)).toEqual({ xp_awarded: 0, first_solve: false, attempts: 3 })
+    expect(await as('authenticated', ALI, 'select problem_id, amount from public.xp_ledger')).toEqual([{ problem_id: 'C003', amount: 50 }])
+  })
+  it('pays by difficulty, and by rubric for a challenge', async () => {
+    const amounts = []
+    for (const id of ['C001', 'C022', 'C033', 'B001']) amounts.push((await record(ALI, id, 'accepted', 5))!.xp_awarded)
+    expect(amounts).toEqual([50, 100, 150, 300])
+  })
+  it('stays solved, and keeps the best result, after a later wrong attempt', async () => {
+    await record(ALI, 'C003', 'accepted', 5)
+    await record(ALI, 'C003', 'compile_error', 0)
+    const [row] = await as('authenticated', ALI, 'select best_passed, last_verdict, first_solved_at is not null as solved from public.problem_progress')
+    expect(row).toEqual({ best_passed: 5, last_verdict: 'compile_error', solved: true })
+  })
+  it('refuses an accepted result that did not pass everything', async () => {
+    await expect(record(ALI, 'C003', 'accepted', 4)).rejects.toThrow(/must pass every test/)
+    expect((await db.query('select 1 from public.submissions')).rows).toEqual([])
+  })
+  it('cannot store a second award even when the function is bypassed', async () => {
+    await record(ALI, 'C003', 'accepted', 5)
+    await expect(db.query(`insert into public.xp_ledger (user_id, problem_id, amount) values ($1, 'C003', 50)`, [ALI])).rejects.toThrow(/xp_once_per_problem/)
+    await expect(db.exec('update public.xp_ledger set amount = 9999')).rejects.toThrow(/cannot be changed/)
+  })
+  it('shows each student only their own results', async () => {
+    await record(ALI, 'C003', 'accepted', 5)
+    for (const table of ['submissions', 'problem_progress', 'xp_ledger'])
+      expect(await as('authenticated', SARA, `select * from public.${table}`)).toEqual([])
+  })
+  it.each([
+    `insert into public.xp_ledger (user_id, problem_id, amount) values ('${ALI}', 'C001', 300)`,
+    `insert into public.problem_progress (user_id, problem_id, last_verdict, first_solved_at) values ('${ALI}', 'C001', 'accepted', now())`,
+    `insert into public.submissions (user_id, problem_id, verdict, passed, total) values ('${ALI}', 'C001', 'accepted', 1, 1)`,
+    `update public.problem_progress set first_solved_at = now()`,
+    'delete from public.xp_ledger',
+    `select * from public.record_submission('${ALI}', 'C001', 'accepted', 1, 1)`,
+  ])('does not let a browser cheat: %s', async (sql) => {
+    await expect(as('authenticated', ALI, sql)).rejects.toThrow(/permission denied/)
+  })
+  it('gives an explanation only to a student who solved the problem', async () => {
+    await record(ALI, 'C003', 'accepted', 5)
+    await record(SARA, 'C003', 'wrong_answer', 4)
+    const read = `select public.my_editorial('C003') as text`
+    expect(await as('authenticated', ALI, read)).toEqual([{ text: 'Why C003 works' }])
+    expect(await as('authenticated', SARA, read)).toEqual([{ text: null }])
+    await expect(as('anon', null, read)).rejects.toThrow(/permission denied/)
+  })
+  it('starts the week on Monday in Pakistan time', async () => {
+    await record(ALI, 'C003', 'accepted', 5)
+    const { rows } = await db.query(`select extract(isodow from week_start)::int as day,
+      week_start = date_trunc('week', awarded_at at time zone 'Asia/Karachi')::date as right_week from public.xp_ledger`)
+    expect(rows).toEqual([{ day: 1, right_week: true }])
+  })
+})
+
+describe('question bank', () => {
+  it('has exactly 100 practice problems and 3 challenges, all published', async () => {
+    const ids = (await as<{ id: string }>('authenticated', ALI, 'select id from public.problems order by position')).map((r) => r.id)
+    const expected = Array.from({ length: 100 }, (_, i) => `C${String(i + 1).padStart(3, '0')}`)
+    expect(ids).toEqual([...expected, 'B001', 'B002', 'B003'])
   })
 })
 

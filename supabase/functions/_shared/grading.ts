@@ -21,18 +21,35 @@ export interface Grade {
   passed: number
   total: number
   unit: 'tests' | 'lines'
+  /** Big challenges only: how each part of the rubric went. */
+  parts?: { title: string; points: number; passed: number; total: number }[]
+}
+
+export interface RubricPart {
+  title: string
+  points: number
+}
+export interface HiddenTest {
+  stdin: string
+  expected: string
+  /** 1-based rubric part, for big challenges. */
+  part: number | null
 }
 
 /** Turns per-test results into the only facts a student may see about hidden tests. */
-export function gradeTests(results: JobResult[], expected: string[]): Grade {
+export function gradeTests(results: JobResult[], tests: HiddenTest[], rubric: RubricPart[] = []): Grade {
   const verdicts = results.map((r, i): Verdict => {
     if (r.outcome !== 'ok') return r.outcome
-    return normalizeOutput(r.stdout) === normalizeOutput(expected[i] ?? '') ? 'accepted' : 'wrong_answer'
+    return normalizeOutput(r.stdout) === normalizeOutput(tests[i]?.expected ?? '') ? 'accepted' : 'wrong_answer'
   })
   const passed = verdicts.filter((v) => v === 'accepted').length
-  const total = expected.length
+  const total = tests.length
   if (verdicts.includes('compile_error')) return { verdict: 'compile_error', passed: 0, total, unit: 'tests' }
-  return { verdict: verdicts.find((v) => v !== 'accepted') ?? 'accepted', passed, total, unit: 'tests' }
+  const parts = rubric.map((part, p) => {
+    const own = verdicts.filter((_, i) => tests[i]?.part === p + 1)
+    return { title: part.title, points: part.points, passed: own.filter((v) => v === 'accepted').length, total: own.length }
+  })
+  return { verdict: verdicts.find((v) => v !== 'accepted') ?? 'accepted', passed, total, unit: 'tests', ...(rubric.length > 0 && { parts }) }
 }
 
 /** Compares a typed prediction with a trace problem's output, line by line. */

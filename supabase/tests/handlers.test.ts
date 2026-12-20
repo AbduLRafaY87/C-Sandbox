@@ -7,9 +7,10 @@ import { type Job, type JobResult, RunnerError } from '../functions/_shared/runn
 const result = (over: Partial<JobResult> = {}): JobResult => ({ outcome: 'ok', stdout: '', stderr: '', compilerOutput: '', exitCode: 0, signal: null, timeMs: 5, ...over })
 const key: AnswerKey = {
   harness: null, traceAnswer: null, editorial: 'EDITORIAL',
-  tests: [{ stdin: 'HIDDEN_IN_1', expected: 'HIDDEN_OUT_1\n' }, { stdin: 'HIDDEN_IN_2', expected: 'HIDDEN_OUT_2\n' }],
+  tests: [{ stdin: 'HIDDEN_IN_1', expected: 'HIDDEN_OUT_1\n', part: null }, { stdin: 'HIDDEN_IN_2', expected: 'HIDDEN_OUT_2\n', part: null }],
 }
-const program: Problem = { id: 'C003', mode: 'program', language: 'c' }
+const program: Problem = { id: 'C003', mode: 'program', language: 'c', rubric: [] }
+const SAVED = { saved: true, xpAwarded: 0, firstSolve: false, attempts: 1 }
 
 function setup(run: (job: Job) => JobResult, over: Partial<Dependencies> = {}) {
   const jobs: Job[] = []
@@ -19,6 +20,7 @@ function setup(run: (job: Job) => JobResult, over: Partial<Dependencies> = {}) {
     findProblem: () => Promise.resolve(program),
     findKey: () => Promise.resolve(key),
     runner: { run: (batch) => { jobs.push(...batch); return Promise.resolve(batch.map(run)) } },
+    record: vi.fn(() => Promise.resolve({ xpAwarded: 0, firstSolve: false, attempts: 1 })),
     clientIp: () => Promise.resolve('ip'),
     log: vi.fn(),
     ...over,
@@ -35,7 +37,7 @@ const solve = (job: Job) => result({ stdout: job.stdin.replace('IN', 'OUT') + '\
 describe('submit', () => {
   it('accepts a correct solution and only then shows the editorial', async () => {
     const { submit } = setup(solve)
-    expect((await submit({ problemId: 'C003', source: 'x' })).body).toEqual({ verdict: 'accepted', passed: 2, total: 2, unit: 'tests', editorial: 'EDITORIAL' })
+    expect((await submit({ problemId: 'C003', source: 'x' })).body).toEqual({ verdict: 'accepted', passed: 2, total: 2, unit: 'tests', editorial: 'EDITORIAL', ...SAVED })
   })
 
   it.each([
@@ -44,7 +46,7 @@ describe('submit', () => {
     ['a timeout', () => result({ outcome: 'time_limit', stdout: 'HIDDEN_IN_1' }), 'time_limit'],
   ])('reveals nothing about hidden tests after %s', async (_, run, verdict) => {
     const reply = await setup(run).submit({ problemId: 'C003', source: 'x' })
-    expect(reply.body).toEqual({ verdict, passed: 0, total: 2, unit: 'tests' })
+    expect(reply.body).toEqual({ verdict, passed: 0, total: 2, unit: 'tests', ...SAVED })
     expect(reply.text).not.toMatch(/HIDDEN|EDITORIAL/)
   })
 
@@ -61,9 +63,35 @@ describe('submit', () => {
     expect((await submit({ problemId: 'C003', source: 'x' })).body).toMatchObject({ verdict: 'wrong_answer', passed: 1, total: 2 })
   })
 
+  it('records the verified grade for the signed-in user, not anything the browser claims', async () => {
+    const { submit, deps } = setup(solve)
+    await submit({ problemId: 'C003', source: 'x', verdict: 'accepted', xpAwarded: 9999, userId: 'someone-else' })
+    expect(deps.record).toHaveBeenCalledExactlyOnceWith('user-1', 'C003', { verdict: 'accepted', passed: 2, total: 2, unit: 'tests' })
+  })
+
+  it('still shows the grade when saving fails, and says it was not saved', async () => {
+    const reply = await setup(solve, { record: () => Promise.reject(new Error('db password')) }).submit({ problemId: 'C003', source: 'x' })
+    expect(reply.body).toMatchObject({ verdict: 'accepted', saved: false })
+    expect(reply.text).not.toContain('db password')
+  })
+
+  it('reports a challenge by rubric part without naming its tests', async () => {
+    const rubric = [{ title: 'Basics', points: 100 }, { title: 'Ties', points: 200 }]
+    const tests = [1, 1, 2].map((part, i) => ({ stdin: `HIDDEN_IN_${i}`, expected: i === 1 ? 'x' : `HIDDEN_OUT_${i}`, part }))
+    const over = { findProblem: () => Promise.resolve({ ...program, id: 'B001', rubric }), findKey: () => Promise.resolve({ ...key, tests }) }
+    const reply = await setup(solve, over).submit({ problemId: 'B001', source: 'x' })
+    expect(reply.body).toMatchObject({
+      verdict: 'wrong_answer', passed: 2, total: 3,
+      parts: [{ title: 'Basics', points: 100, passed: 1, total: 2 }, { title: 'Ties', points: 200, passed: 1, total: 1 }],
+    })
+    expect(reply.text).not.toContain('HIDDEN')
+  })
+
   it('never reports success when the provider fails', async () => {
     const failing = { run: () => Promise.reject(new RunnerError('unavailable', 'secret host')) }
-    const reply = await setup(solve, { runner: failing }).submit({ problemId: 'C003', source: 'x' })
+    const { submit, deps } = setup(solve, { runner: failing })
+    const reply = await submit({ problemId: 'C003', source: 'x' })
+    expect(deps.record).not.toHaveBeenCalled()
     expect(reply).toMatchObject({ status: 503, body: { error: 'runner_unavailable' } })
     expect(reply.text).not.toContain('secret host')
   })
@@ -79,7 +107,7 @@ describe('submit', () => {
   it('grades a trace answer without running any code', async () => {
     const over = { findProblem: () => Promise.resolve({ ...program, mode: 'trace' as const }), findKey: () => Promise.resolve({ ...key, traceAnswer: '3\n3.40\n', tests: [] }) }
     const { submit, jobs } = setup(solve, over)
-    expect((await submit({ problemId: 'C010', source: '3\n3.4' })).body).toEqual({ verdict: 'wrong_answer', passed: 1, total: 2, unit: 'lines' })
+    expect((await submit({ problemId: 'C010', source: '3\n3.4' })).body).toEqual({ verdict: 'wrong_answer', passed: 1, total: 2, unit: 'lines', ...SAVED })
     expect((await submit({ problemId: 'C010', source: '3 \r\n3.40\r\n\r\n' })).body).toMatchObject({ verdict: 'accepted' })
     expect(jobs).toEqual([])
   })

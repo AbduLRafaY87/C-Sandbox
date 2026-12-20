@@ -39,16 +39,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"problem_tests": {
+                },"problem_progress": {
                   Row: {
-                    "expected_output": string,"position": number,"problem_id": string,"stdin": string
+                    "attempts": number,"best_passed": number,"first_solved_at": string | null,"last_verdict": string,"problem_id": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "expected_output": string,"position": number,"problem_id": string,"stdin": string
+                    "attempts"?: number,"best_passed"?: number,"first_solved_at"?: string | null,"last_verdict": string,"problem_id": string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "expected_output"?: string,"position"?: number,"problem_id"?: string,"stdin"?: string
+                    "attempts"?: number,"best_passed"?: number,"first_solved_at"?: string | null,"last_verdict"?: string,"problem_id"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "problem_progress_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"problem_tests": {
+                  Row: {
+                    "expected_output": string,"part": number | null,"position": number,"problem_id": string,"stdin": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "expected_output": string,"part"?: number | null,"position": number,"problem_id": string,"stdin": string
+                  }
+                  Update: {
+                    "expected_output"?: string,"part"?: number | null,"position"?: number,"problem_id"?: string,"stdin"?: string
                   }
                   Relationships: [
                     {
@@ -61,14 +81,14 @@ isOneToOne: false
                   ]
                 },"problems": {
                   Row: {
-                    "constraints": (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"mode": string,"objective": string,"output_format": string,"position": number,"published": boolean,"samples": NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                    "constraints": (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones": (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published": boolean,"rubric": NonNullable<Json>,"samples": NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "constraints"?: (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"mode": string,"objective": string,"output_format": string,"position": number,"published"?: boolean,"samples"?: NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                    "constraints"?: (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones"?: (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published"?: boolean,"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
                   }
                   Update: {
-                    "constraints"?: (string)[],"difficulty"?: string,"difficulty_reason"?: string,"estimated_minutes"?: number,"hints"?: (string)[],"id"?: string,"input_format"?: string,"language"?: string,"mode"?: string,"objective"?: string,"output_format"?: string,"position"?: number,"published"?: boolean,"samples"?: NonNullable<Json>,"slug"?: string,"source_refs"?: (string)[],"starter_code"?: string,"statement"?: string,"title"?: string,"topic_slug"?: string
+                    "constraints"?: (string)[],"difficulty"?: string,"difficulty_reason"?: string,"estimated_minutes"?: number,"hints"?: (string)[],"id"?: string,"input_format"?: string,"language"?: string,"milestones"?: (string)[],"mode"?: string,"objective"?: string,"output_format"?: string,"position"?: number,"published"?: boolean,"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug"?: string,"source_refs"?: (string)[],"starter_code"?: string,"statement"?: string,"title"?: string,"topic_slug"?: string
                   }
                   Relationships: [
                     {
@@ -107,6 +127,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"submissions": {
+                  Row: {
+                    "created_at": string,"id": number,"passed": number,"problem_id": string,"total": number,"user_id": string,"verdict": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"passed": number,"problem_id": string,"total": number,"user_id": string,"verdict": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"passed"?: number,"problem_id"?: string,"total"?: number,"user_id"?: string,"verdict"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "submissions_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"topics": {
                   Row: {
                     "language": string,"name": string,"position": number,"slug": string,"source_refs": (string)[],"summary": string
@@ -121,6 +161,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"xp_ledger": {
+                  Row: {
+                    "amount": number,"awarded_at": string,"id": number,"problem_id": string,"user_id": string,"week_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"awarded_at"?: string,"id"?: never,"problem_id": string,"user_id": string,"week_start"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"awarded_at"?: string,"id"?: never,"problem_id"?: string,"user_id"?: string,"week_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "xp_ledger_problem_id_fkey"
+      columns: ["problem_id"]
+isOneToOne: false
+      referencedRelation: "problems"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -129,6 +189,14 @@ isOneToOne: false
           Functions: {
             "consume_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"my_editorial":
+{ Args: { "p_problem": string }; Returns: string
+                           },
+"record_submission":
+{ Args: { "p_passed": number,"p_problem": string,"p_total": number,"p_user": string,"p_verdict": string }; Returns: {
+              "attempts": number,"first_solve": boolean,"xp_awarded": number
+            }[]
                            }
           }
           Enums: {
