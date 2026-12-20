@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Avatar } from '@/components/Avatar'
 import { NameForm } from '@/components/NameForm'
 import { Notice } from '@/components/Notice'
+import { PageTitle } from '@/components/PageTitle'
+import { AccountSection } from '@/features/account/AccountSection'
 import { AiSettings } from '@/features/ai-assistant/AiSettings'
 import { useProfile, useSession } from '@/features/session/session-context'
 
@@ -13,6 +15,7 @@ export function ProfilePage() {
 
   return (
     <div className="max-w-xl">
+      <PageTitle>Your profile</PageTitle>
       <div className="flex items-center gap-4">
         <Avatar seed={profile.avatarSeed} name={profile.displayName} size={64} />
         <div className="min-w-0">
@@ -45,16 +48,9 @@ export function ProfilePage() {
           </Notice>
         </div>
       )}
-      {profile.isGuest && (
-        <div className="mt-6">
-          <Notice title="You're using a guest account">
-            <p className="text-muted">
-              It lives in this browser. If you clear site data or move to another device, it can't be recovered.
-              Linking an email so you can sign back in is planned, but not available yet.
-            </p>
-          </Notice>
-        </div>
-      )}
+      <div className="mt-8">
+        <AccountSection />
+      </div>
       <AiSettings />
     </div>
   )

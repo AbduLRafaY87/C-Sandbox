@@ -258,7 +258,8 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      "enable_confirmations": false,
+      // Must stay on: otherwise a guest account is linked to any address that is typed, without proof.
+      "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
       // If enabled, users will need to provide their current password to change their password, unless
@@ -283,12 +284,17 @@
       // },
 
       // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Both emails carry a code, so they work in whichever browser the student is using.
+      "template": {
+        "email_change": {
+          "subject": "Your C-Sandbox code",
+          "content_path": "./supabase/templates/link-email.html"
+        },
+        "magic_link": {
+          "subject": "Your C-Sandbox sign-in code",
+          "content_path": "./supabase/templates/sign-in.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

@@ -57,8 +57,8 @@ function open(path: string, judge: Partial<Judge> = {}, student = 'student-a', p
     },
     judge: mocks,
   }
-  const profile = { displayName: 'Rafay', avatarSeed: student, createdAt: '', isGuest: true, nameHidden: false }
-  const session = { state: { status: 'ready' as const, profile }, retry: vi.fn(), start: vi.fn(), rename: vi.fn() }
+  const profile = { displayName: 'Rafay', avatarSeed: student, createdAt: '', isGuest: true, email: null, nameHidden: false }
+  const session = { state: { status: 'ready' as const, profile }, retry: vi.fn(), start: vi.fn(), rename: vi.fn(), email: null }
   const view = render(
     <MemoryRouter initialEntries={[path]}>
       <SessionContext value={session}>

@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Profile } from './profile-service'
+import type { Profile, ProfileService } from './profile-service'
 
 export type SessionState =
   | { status: 'loading' }
@@ -7,11 +7,19 @@ export type SessionState =
   | { status: 'ready'; profile: Profile }
   | { status: 'error'; message: string }
 
+/** Each step that changes who is signed in also reloads the profile. */
+export type EmailActions = Pick<
+  ProfileService,
+  'requestLink' | 'confirmLink' | 'requestSignIn' | 'confirmSignIn' | 'signOut'
+>
+
 export interface Session {
   state: SessionState
   retry: () => void
   start: (displayName: string) => Promise<void>
   rename: (displayName: string) => Promise<void>
+  /** Email linking and sign-in. Null when this site has no email service. */
+  email: EmailActions | null
 }
 
 export const SessionContext = createContext<Session | null>(null)

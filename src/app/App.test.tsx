@@ -13,12 +13,13 @@ const profile = (displayName: string): Profile => ({
   avatarSeed: 'abcdef0123',
   createdAt: '2026-12-20T09:00:00Z',
   isGuest: true,
+  email: null,
   nameHidden: false,
 })
 
-function setup(overrides: Partial<ProfileService> = {}, path = '/', labs = () => Promise.resolve<Lab[]>([])) {
+function setup(overrides: Partial<ProfileService> = {}, path = '/', emailEnabled = false) {
   const services: Services = {
-    learning: { labs, lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
+    learning: { labs: () => Promise.resolve<Lab[]>([]), lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
     problems: { list: () => Promise.resolve([]), get: () => Promise.resolve(null) },
     progress: { load: () => Promise.resolve({ byProblem: {}, xp: 0 }), explanation: () => Promise.resolve(null) },
     ai: { connection: () => Promise.resolve(null), test: vi.fn(), save: vi.fn(), disconnect: vi.fn(), ask: vi.fn() },
@@ -34,11 +35,16 @@ function setup(overrides: Partial<ProfileService> = {}, path = '/', labs = () =>
     restore: vi.fn(() => Promise.resolve<Profile | null>(null)),
     create: vi.fn((name: string) => Promise.resolve(profile(name))),
     rename: vi.fn((name: string) => Promise.resolve(profile(name))),
+    requestLink: vi.fn<ProfileService['requestLink']>(() => Promise.resolve()),
+    confirmLink: vi.fn<ProfileService['confirmLink']>(() => Promise.resolve()),
+    requestSignIn: vi.fn<ProfileService['requestSignIn']>(() => Promise.resolve()),
+    confirmSignIn: vi.fn<ProfileService['confirmSignIn']>(() => Promise.resolve()),
+    signOut: vi.fn<ProfileService['signOut']>(() => Promise.resolve()),
     ...overrides,
   }
   render(
     <MemoryRouter initialEntries={[path]}>
-      <SessionProvider service={service}>
+      <SessionProvider service={service} emailEnabled={emailEnabled}>
         <ServicesContext value={services}>
           <App />
         </ServicesContext>
@@ -102,5 +108,46 @@ describe('returning student', () => {
     expect(await screen.findByText('Name saved.')).toBeVisible()
     expect(service.rename).toHaveBeenCalledWith('Ayesha')
     expect(screen.getByRole('heading', { name: 'Ayesha' })).toBeVisible()
+  })
+})
+
+describe('email recovery', () => {
+  const linked = { ...profile('Rafay'), isGuest: false, email: 'rafay@example.com' }
+
+  it('is not offered when the site cannot send email', async () => {
+    setup()
+    await screen.findByLabelText('What should I call you?')
+    expect(screen.queryByText('I already linked an email')).toBeNull()
+  })
+
+  it('links an email with a code, then shows the account as recoverable', async () => {
+    const restore = vi.fn<ProfileService['restore']>().mockResolvedValueOnce(profile('Rafay')).mockResolvedValue(linked)
+    const { service, user } = setup({ restore }, '/profile', true)
+    await user.type(await screen.findByLabelText('Email address'), 'not an email')
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }))
+    expect(screen.getByText(/complete email address/)).toBeVisible()
+    expect(service.requestLink).not.toHaveBeenCalled()
+
+    await user.clear(screen.getByLabelText('Email address'))
+    await user.type(screen.getByLabelText('Email address'), 'rafay@example.com')
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }))
+    await user.type(await screen.findByLabelText(/Code sent to/), '123 456')
+    await user.click(screen.getByRole('button', { name: 'Link this email' }))
+    expect(service.confirmLink).toHaveBeenCalledWith('rafay@example.com', '123456')
+    expect(await screen.findByRole('button', { name: 'Sign out on this device' })).toBeVisible()
+  })
+
+  it('brings a returning student back to their own profile', async () => {
+    const restore = vi.fn<ProfileService['restore']>().mockResolvedValueOnce(null).mockResolvedValue(linked)
+    const { service, user } = setup({ restore }, '/', true)
+    await user.click(await screen.findByRole('button', { name: 'I already linked an email' }))
+    await user.type(screen.getByLabelText('Email address'), 'rafay@example.com')
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }))
+    // The same words are shown whether or not the account exists.
+    expect(await screen.findByText(/If this address is linked to an account/)).toBeVisible()
+    await user.type(screen.getByLabelText(/Code sent to/), '654321')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('heading', { name: /write some C, Rafay/ })).toBeVisible()
+    expect(service.create).not.toHaveBeenCalled()
   })
 })

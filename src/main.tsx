@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { App } from '@/app/App'
+import { ErrorBoundary } from '@/app/ErrorBoundary'
 import { SetupScreen } from '@/app/StatusScreens'
 import { ServicesContext } from '@/app/services'
 import { createAiStore } from '@/features/ai-assistant/ai'
@@ -31,9 +32,10 @@ const services = supabase && {
 
 createRoot(root).render(
   <StrictMode>
+    <ErrorBoundary>
     {profiles && services ? (
       <BrowserRouter>
-        <SessionProvider service={profiles}>
+        <SessionProvider service={profiles} emailEnabled={import.meta.env.VITE_EMAIL_RECOVERY === 'on'}>
           <ServicesContext value={services}>
             <App />
           </ServicesContext>
@@ -42,5 +44,6 @@ createRoot(root).render(
     ) : (
       <SetupScreen reason={config.ok ? 'Supabase could not start.' : config.reason} />
     )}
+    </ErrorBoundary>
   </StrictMode>,
 )

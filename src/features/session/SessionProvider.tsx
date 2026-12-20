@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { describeError, type ProfileService } from './profile-service'
-import { SessionContext, type SessionState } from './session-context'
+import { SessionContext, type EmailActions, type SessionState } from './session-context'
 
-export function SessionProvider({ service, children }: { service: ProfileService; children: ReactNode }) {
+interface Props {
+  service: ProfileService
+  /** Set only when the site can send emails; see docs/deployment.md. */
+  emailEnabled?: boolean
+  children: ReactNode
+}
+
+export function SessionProvider({ service, emailEnabled = false, children }: Props) {
   const [state, setState] = useState<SessionState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
@@ -30,6 +37,21 @@ export function SessionProvider({ service, children }: { service: ProfileService
     [service],
   )
 
-  const value = useMemo(() => ({ state, retry, start, rename }), [state, retry, start, rename])
+  const email = useMemo<EmailActions | null>(() => {
+    if (!emailEnabled) return null
+    const reload = async () => {
+      const profile = await service.restore()
+      setState(profile ? { status: 'ready', profile } : { status: 'new' })
+    }
+    return {
+      requestLink: service.requestLink,
+      requestSignIn: service.requestSignIn,
+      confirmLink: (address, code) => service.confirmLink(address, code).then(reload),
+      confirmSignIn: (address, code) => service.confirmSignIn(address, code).then(reload),
+      signOut: () => service.signOut().then(reload),
+    }
+  }, [service, emailEnabled])
+
+  const value = useMemo(() => ({ state, retry, start, rename, email }), [state, retry, start, rename, email])
   return <SessionContext value={value}>{children}</SessionContext>
 }
