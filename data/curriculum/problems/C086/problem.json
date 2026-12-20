@@ -1,0 +1,26 @@
+{
+  "objective": "Implement binary search with the right limits.",
+  "minutes": 20,
+  "difficultyReason": "Two index limits, and half of the array is discarded each time.",
+  "statement": "In a **sorted** array you can search much faster than one element at a time. Compare the key with the middle element. If they are equal, you are done. If the key is smaller, search only the left half. Otherwise search only the right half.\n\nComplete `binarySearch` with **recursion**. It searches from index `low` to index `high`, both included, and returns the index of `key`, or -1 if it is not there. Submit **only the function**.",
+  "input": "Our `main()` reads the number of elements, the sorted elements, and the key.",
+  "output": "Return the index, counting from 0, or -1. Our `main()` prints it.",
+  "constraints": [
+    "There are 1 to 1000 elements in ascending order, and all are different."
+  ],
+  "samples": [
+    {
+      "input": "10\n2 5 8 12 16 23 38 56 72 91\n23\n",
+      "output": "5\n"
+    },
+    {
+      "input": "10\n2 5 8 12 16 23 38 56 72 91\n40\n",
+      "output": "-1\n"
+    }
+  ],
+  "hints": [
+    "When `low` is greater than `high`, there is nothing left to search.",
+    "The middle index is `(low + high) / 2`.",
+    "Leave the middle element out of the next search: use `mid - 1` or `mid + 1`."
+  ]
+}

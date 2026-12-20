@@ -1,0 +1,22 @@
+{
+  "objective": "Swap rows and columns when printing or storing a table.",
+  "minutes": 12,
+  "difficultyReason": "Simple once rows and columns are kept apart.",
+  "statement": "Read a table of integers and print its **transpose**: the first row becomes the first column, the second row becomes the second column, and so on.",
+  "input": "The first line has the number of rows and columns. The table follows, one row per line.",
+  "output": "Print the transposed table, with single spaces between the values of a row.",
+  "constraints": [
+    "There are 1 to 10 rows and 1 to 10 columns."
+  ],
+  "samples": [
+    {
+      "input": "2 3\n1 2 3\n4 5 6\n",
+      "output": "1 4\n2 5\n3 6\n"
+    }
+  ],
+  "hints": [
+    "A table with 2 rows and 3 columns becomes one with 3 rows and 2 columns.",
+    "The element in row `i`, column `j` moves to row `j`, column `i`.",
+    "When printing, the outer loop runs over the **original columns**."
+  ]
+}

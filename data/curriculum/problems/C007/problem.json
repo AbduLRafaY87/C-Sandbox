@@ -1,0 +1,22 @@
+{
+  "objective": "Apply a percentage discount and print both parts of the result.",
+  "minutes": 7,
+  "difficultyReason": "One percentage and one subtraction.",
+  "statement": "A university event gives registered students a **30% discount**. Read the original fee and print the discount and the final fee, each with **two decimal places**.",
+  "input": "One decimal number: the original fee in rupees.",
+  "output": "Print `Discount: ` with the discount, then `Final fee: ` with the amount to pay.",
+  "constraints": [
+    "The fee is between 0 and 100000."
+  ],
+  "samples": [
+    {
+      "input": "1500\n",
+      "output": "Discount: 450.00\nFinal fee: 1050.00\n"
+    }
+  ],
+  "hints": [
+    "30% of a value is the value multiplied by 0.30.",
+    "The final fee is the original fee minus the discount.",
+    "Writing `30 / 100` gives 0, because both numbers are integers."
+  ]
+}

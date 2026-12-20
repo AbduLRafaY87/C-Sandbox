@@ -1,0 +1,22 @@
+{
+  "objective": "Add up the rows and columns of a 2D array.",
+  "minutes": 12,
+  "difficultyReason": "The standard two passes over a table.",
+  "statement": "Three students take four subjects. Each row of the table holds one student's marks. Print the total for each student, then the total for each subject.",
+  "input": "Three lines with four whole numbers each.",
+  "output": "Print `Student N: total` three times, then `Subject N: total` four times.",
+  "constraints": [
+    "Marks are between 0 and 100."
+  ],
+  "samples": [
+    {
+      "input": "70 80 90 60\n85 75 65 95\n50 60 70 80\n",
+      "output": "Student 1: 300\nStudent 2: 320\nStudent 3: 260\nSubject 1: 205\nSubject 2: 215\nSubject 3: 225\nSubject 4: 235\n"
+    }
+  ],
+  "hints": [
+    "Declare `int marks[3][4];`, which means 3 rows and 4 columns.",
+    "For the students, the outer loop goes over rows. For the subjects, it goes over columns.",
+    "Set the sum back to 0 at the start of every row or column."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Order the conditions of a ladder from highest to lowest.",
+  "minutes": 7,
+  "difficultyReason": "A four-way ladder with clear limits.",
+  "statement": "Read a student's GPA and print their academic standing:\n\n3.50 and above is `Excellent`, 3.00 and above is `Good`, 2.00 and above is `Satisfactory`, and anything lower is `Academic Warning`.",
+  "input": "One decimal number: the GPA.",
+  "output": "Print the standing on one line.",
+  "constraints": [
+    "The GPA is between 0.00 and 4.00."
+  ],
+  "samples": [
+    {
+      "input": "3.2\n",
+      "output": "Good\n"
+    },
+    {
+      "input": "1.95\n",
+      "output": "Academic Warning\n"
+    }
+  ],
+  "hints": [
+    "Start with the highest limit and work down.",
+    "If you test `gpa >= 2.0` first, a GPA of 3.9 would also match it.",
+    "Use `double` for the GPA."
+  ]
+}

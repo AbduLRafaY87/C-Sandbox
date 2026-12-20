@@ -1,0 +1,26 @@
+{
+  "objective": "Combine several conditions to validate and classify three values.",
+  "minutes": 15,
+  "difficultyReason": "Validation, classification and one more property.",
+  "statement": "Read three integer side lengths. They form a triangle only if every side is greater than 0 and the sum of any two sides is **greater than** the third.\n\nIf they do not, print `Not a triangle`. Otherwise print `Equilateral`, `Isosceles` or `Scalene`. Then, on the next line, print `Right-angled` or `Not right-angled`.",
+  "input": "One line with three integers.",
+  "output": "Print one line for an invalid triangle and two lines for a valid one.",
+  "constraints": [
+    "Each value is between -1000 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "3 4 5\n",
+      "output": "Scalene\nRight-angled\n"
+    },
+    {
+      "input": "1 2 3\n",
+      "output": "Not a triangle\n"
+    }
+  ],
+  "hints": [
+    "Check whether the triangle is valid before anything else.",
+    "Equilateral means all three are equal. Isosceles means exactly two are equal.",
+    "A right angle can be opposite any side, so test all three: is `a*a + b*b == c*c`, or one of the other two combinations, true?"
+  ]
+}

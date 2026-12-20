@@ -1,0 +1,22 @@
+{
+  "objective": "Stop at a sentinel value without counting it.",
+  "minutes": 8,
+  "difficultyReason": "A sentinel loop with two counters.",
+  "statement": "Attendance is entered as a list of numbers: **1** for present and **0** for absent. The value **-1** marks the end of the list. Count the students who are present and absent.",
+  "input": "Integers separated by spaces, ending with -1.",
+  "output": "Print `Present: ` and `Absent: `, each followed by its count, on two lines.",
+  "constraints": [
+    "Every value before the end is 0 or 1."
+  ],
+  "samples": [
+    {
+      "input": "1 0 1 1 -1\n",
+      "output": "Present: 3\nAbsent: 1\n"
+    }
+  ],
+  "hints": [
+    "You need two counters, both starting at 0.",
+    "Read a value first, then loop while it is not -1.",
+    "Read the next value at the **end** of the loop body, so that -1 is never counted."
+  ]
+}

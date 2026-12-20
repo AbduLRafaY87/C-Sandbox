@@ -1,0 +1,22 @@
+{
+  "objective": "Compare neighbouring characters without leaving the string.",
+  "minutes": 11,
+  "difficultyReason": "One loop that looks at two neighbours.",
+  "statement": "Complete `vowelPairs` so that it returns how many times **two vowels stand next to each other**. Upper and lower case both count. Submit **only the function**.\n\nOverlapping pairs count separately, so `queue` has three: `ue`, `eu` and `ue`.",
+  "input": "One line of text. Our `main()` reads it for you.",
+  "output": "Return the number of pairs. Our `main()` prints it.",
+  "constraints": [
+    "The text has at most 200 characters."
+  ],
+  "samples": [
+    {
+      "input": "The queen sees a moon\n",
+      "output": "4\n"
+    }
+  ],
+  "hints": [
+    "Compare `s[i]` with `s[i + 1]` at every position.",
+    "Stop when you reach `'\\0'`. Is `s[i + 1]` still safe to read when `s[i]` is the last letter?",
+    "A helper function `isVowel(char c)` makes the condition short."
+  ]
+}

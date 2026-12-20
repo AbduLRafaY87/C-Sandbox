@@ -1,0 +1,26 @@
+{
+  "objective": "Group cases with fall-through.",
+  "minutes": 8,
+  "difficultyReason": "Twelve values fall into four groups.",
+  "statement": "Read a month number and print its season. Months 12, 1 and 2 are `Winter`, 3 to 5 are `Spring`, 6 to 8 are `Summer`, and 9 to 11 are `Autumn`. For any other number, print `Invalid month`.\n\nTry it with a `switch` and stacked cases.",
+  "input": "One integer.",
+  "output": "Print the season on one line.",
+  "constraints": [
+    "The number may be outside 1 to 12."
+  ],
+  "samples": [
+    {
+      "input": "4\n",
+      "output": "Spring\n"
+    },
+    {
+      "input": "13\n",
+      "output": "Invalid month\n"
+    }
+  ],
+  "hints": [
+    "Cases can be stacked: `case 12: case 1: case 2:` share one block.",
+    "End each group with a `break`.",
+    "Use `default` for everything that did not match."
+  ]
+}

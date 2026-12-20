@@ -1,0 +1,26 @@
+{
+  "objective": "Read a character safely and handle both letter cases.",
+  "minutes": 8,
+  "difficultyReason": "Four modes, each in upper and lower case.",
+  "statement": "A smart room responds to one letter, in upper or lower case. Print the action for each mode:\n\n`S` prints `Study: lights 100%`, `M` prints `Movie: lights 10%`, `G` prints `Gaming: lights RGB`, and `O` prints `Out: lights off`.\n\nFor any other character, print `Unknown mode`.",
+  "input": "One character.",
+  "output": "Print one line.",
+  "constraints": [
+    "The input is a single visible character."
+  ],
+  "samples": [
+    {
+      "input": "S\n",
+      "output": "Study: lights 100%\n"
+    },
+    {
+      "input": "m\n",
+      "output": "Movie: lights 10%\n"
+    }
+  ],
+  "hints": [
+    "Stack two cases for each mode: `case 'S': case 's':`.",
+    "To print a percent sign, write `%%`.",
+    "`default` handles every other character."
+  ]
+}

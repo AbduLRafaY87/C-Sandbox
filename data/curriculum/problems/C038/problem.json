@@ -1,0 +1,22 @@
+{
+  "objective": "Keep asking until the input is correct.",
+  "minutes": 6,
+  "difficultyReason": "One input loop with one condition.",
+  "statement": "A phone unlocks with the PIN **2580**. Read PINs one at a time. Print `Wrong PIN` for each incorrect one. When the correct PIN arrives, print `Access granted` and stop.",
+  "input": "Several integers separated by spaces or new lines.",
+  "output": "Print one line for each PIN you read.",
+  "constraints": [
+    "The correct PIN always appears."
+  ],
+  "samples": [
+    {
+      "input": "1234\n2580\n",
+      "output": "Wrong PIN\nAccess granted\n"
+    }
+  ],
+  "hints": [
+    "Read the first PIN before the loop.",
+    "Repeat while the PIN is not 2580.",
+    "Inside the loop, print the message and then read the next PIN."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "objective": "Track the largest value seen so far.",
+  "minutes": 9,
+  "difficultyReason": "A sentinel loop that remembers one value.",
+  "statement": "Read positive integers until **-1** is entered, then print the largest one. If no numbers were entered before -1, print `No numbers`.",
+  "input": "Integers separated by spaces, ending with -1.",
+  "output": "Print `Largest: ` followed by the number, or `No numbers`.",
+  "constraints": [
+    "Every number before the end is between 1 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "12 45 7 -1\n",
+      "output": "Largest: 45\n"
+    }
+  ],
+  "hints": [
+    "Remember the largest value so far in a variable.",
+    "Every real number is at least 1, so starting the largest at 0 is safe here.",
+    "If the largest is still 0 after the loop, nothing was entered."
+  ]
+}

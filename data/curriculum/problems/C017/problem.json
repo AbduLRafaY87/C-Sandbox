@@ -1,0 +1,26 @@
+{
+  "objective": "Calculate a fee that changes after a limit.",
+  "minutes": 7,
+  "difficultyReason": "Two cases, and the second reuses the first.",
+  "statement": "A car park charges **Rs. 50 per hour for the first 2 hours** and **Rs. 20 for every hour after that**. Read the number of hours and print the fee.",
+  "input": "One whole number: the hours parked.",
+  "output": "Print `Parking fee: Rs. ` followed by the fee.",
+  "constraints": [
+    "The number of hours is between 1 and 100."
+  ],
+  "samples": [
+    {
+      "input": "2\n",
+      "output": "Parking fee: Rs. 100\n"
+    },
+    {
+      "input": "5\n",
+      "output": "Parking fee: Rs. 160\n"
+    }
+  ],
+  "hints": [
+    "Handle \"2 hours or fewer\" first, then everything else.",
+    "After 2 hours, the first part always costs 2 × 50.",
+    "The extra hours are `hours - 2`."
+  ]
+}

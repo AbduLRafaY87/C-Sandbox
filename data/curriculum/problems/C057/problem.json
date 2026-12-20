@@ -1,0 +1,15 @@
+{
+  "objective": "Count how many times a nested loop runs.",
+  "minutes": 7,
+  "difficultyReason": "Count carefully, because the inner loop length changes.",
+  "statement": "Work out what this program prints. The second pair of loops does not run the same number of times in every row.",
+  "input": "The program reads no input.",
+  "output": "Type all three lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "For the first pair, multiply the number of rows by the number of turns in each row.",
+    "In the second pair, the inner loop runs `i` times, so add 1 + 2 + 3 + 4.",
+    "The last line prints the values that `i * j` has on the diagonal, where `i` equals `j`."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Give input, calculation and output their own functions.",
+  "minutes": 16,
+  "difficultyReason": "Four functions and four price bands.",
+  "statement": "An electricity company charges a **fixed Rs. 1500 for the first 100 units**, even if fewer are used. After that it charges Rs. 18 per unit from 101 to 200, Rs. 25 per unit from 201 to 300, and Rs. 35 per unit above 300.\n\nWrite `inputUnits`, `calculateBill` and `displayBill`, and call them from `main()`. If the units are negative, print `Error: units cannot be negative` and nothing else.",
+  "input": "One integer: the units used.",
+  "output": "Print `Units: ` and the units, then `Bill: Rs. ` and the bill with two decimal places.",
+  "constraints": [
+    "The units are at most 100000."
+  ],
+  "samples": [
+    {
+      "input": "250\n",
+      "output": "Units: 250\nBill: Rs. 4550.00\n"
+    },
+    {
+      "input": "-20\n",
+      "output": "Error: units cannot be negative\n"
+    }
+  ],
+  "hints": [
+    "0 to 100 units all cost the same fixed amount.",
+    "For 250 units: 1500 for the first 100, then 100 × 18, then 50 × 25.",
+    "`calculateBill` should only calculate and return. Leave the printing to `displayBill`."
+  ]
+}

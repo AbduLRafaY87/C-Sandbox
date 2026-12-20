@@ -1,0 +1,26 @@
+{
+  "objective": "Use switch on a character, with a default case.",
+  "minutes": 12,
+  "difficultyReason": "A switch with one nested check.",
+  "statement": "Build a small calculator. Read a number, an operator and another number, such as `12.5 / 5`. Use a `switch` to support `+`, `-`, `*` and `/`.\n\nPrint the full calculation with every number shown to **two decimal places**. If the second number is 0 in a division, print `Cannot divide by zero`. For any other operator, print `Invalid operator`.",
+  "input": "One line: a decimal number, one character and a decimal number, separated by spaces.",
+  "output": "Print one line.",
+  "constraints": [
+    "The numbers are between -10000 and 10000."
+  ],
+  "samples": [
+    {
+      "input": "12.5 / 5\n",
+      "output": "12.50 / 5.00 = 2.50\n"
+    },
+    {
+      "input": "7 ^ 2\n",
+      "output": "Invalid operator\n"
+    }
+  ],
+  "hints": [
+    "Read the operator with `\" %c\"`.",
+    "Each `case` compares with a character in single quotes, such as `case '+':`.",
+    "Put an if-else inside `case '/'`, and remember `break` after every case."
+  ]
+}

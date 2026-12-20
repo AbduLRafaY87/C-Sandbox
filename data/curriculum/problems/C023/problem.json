@@ -1,0 +1,26 @@
+{
+  "objective": "Use nested if statements to avoid repeating checks.",
+  "minutes": 10,
+  "difficultyReason": "Seven outcomes that need nested decisions.",
+  "statement": "Read the coordinates of a point and print where it lies: `Origin`, `On the X-axis`, `On the Y-axis`, or `Quadrant I`, `Quadrant II`, `Quadrant III` or `Quadrant IV`.\n\nQuadrant I has positive x and y, and the numbers go anticlockwise from there.",
+  "input": "One line with two integers: x and y.",
+  "output": "Print the location on one line.",
+  "constraints": [
+    "Both values are between -1000 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "3 -7\n",
+      "output": "Quadrant IV\n"
+    },
+    {
+      "input": "0 12\n",
+      "output": "On the Y-axis\n"
+    }
+  ],
+  "hints": [
+    "Check the special cases first: the origin, then the two axes.",
+    "A point is on the X-axis when its **y** is 0.",
+    "Once neither value is 0, test the sign of x, and inside each branch the sign of y."
+  ]
+}

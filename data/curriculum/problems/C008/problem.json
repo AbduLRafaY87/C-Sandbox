@@ -1,0 +1,22 @@
+{
+  "objective": "Combine an integer and a decimal value, and print money with two decimals.",
+  "minutes": 8,
+  "difficultyReason": "Three related calculations with formatted output.",
+  "statement": "A coffee shop adds **8% tax** to every order. Read the price of one item and how many were ordered. Print the subtotal, the tax and the total, each with **two decimal places**.",
+  "input": "One line with the price (a decimal number) and the quantity (a whole number).",
+  "output": "Print three lines: `Subtotal: `, `Tax (8%): ` and `Total: `, each followed by its amount.",
+  "constraints": [
+    "The price is greater than 0, and the quantity is at least 1."
+  ],
+  "samples": [
+    {
+      "input": "350.00 2\n",
+      "output": "Subtotal: 700.00\nTax (8%): 56.00\nTotal: 756.00\n"
+    }
+  ],
+  "hints": [
+    "The price needs `%lf` and the quantity needs `%d`.",
+    "The tax is the subtotal multiplied by 0.08.",
+    "To print one percent sign, write `%%` in the format string."
+  ]
+}

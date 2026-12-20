@@ -1,0 +1,53 @@
+{
+  "objective": "Use dynamic memory and multi-level sorting in one program.",
+  "minutes": 45,
+  "difficultyReason": "A heap matrix, derived statistics and a sort with several levels of comparison.",
+  "statement": "In a league, every team plays every other team once. You receive the number of teams and a square table of scores. The entry in row i, column j is what team i **scored against** team j. So the match between teams i and j has its two scores in row i, column j and in row j, column i. Entries on the diagonal have no meaning.\n\nIf either of the two scores of a match is **-1**, the match has not been played, and it counts for nothing.\n\nA win gives **3 points**, a draw gives **1 point** to each team, and a loss gives 0. The **difference** of a team is everything it scored minus everything its opponents scored against it.\n\nRank the teams by points. If the points are equal, the higher difference comes first, then the higher number of scored goals, and finally the lower team number. Print:\n\n1. One line per team in ranking order: `P. Team T: X points, difference D, scored S`\n2. `Matches played: N`\n3. `Draws: N`\n4. `Champion: Team T`. If the first two teams are equal in points, difference **and** scored goals, print `Shared title` instead.\n\nThe number of teams is known only at run time, so store the table in **dynamically allocated memory** and free all of it.",
+  "input": "The first line has the number of teams n. Then follow n lines with n integers each.",
+  "output": "Print the report described above.",
+  "constraints": [
+    "n is between 2 and 30.",
+    "Scores are between 0 and 100, or -1. Diagonal entries can be any integer.",
+    "The checker cannot see a missing `free`, but you should always write it."
+  ],
+  "samples": [
+    {
+      "input": "3\n0 2 1\n1 0 3\n1 0 0\n",
+      "output": "1. Team 1: 4 points, difference 1, scored 3\n2. Team 2: 3 points, difference 2, scored 4\n3. Team 3: 1 points, difference -3, scored 1\nMatches played: 3\nDraws: 1\nChampion: Team 1\n"
+    },
+    {
+      "input": "2\n0 -1\n3 0\n",
+      "output": "1. Team 1: 0 points, difference 0, scored 0\n2. Team 2: 0 points, difference 0, scored 0\nMatches played: 0\nDraws: 0\nShared title\n"
+    }
+  ],
+  "hints": [
+    "To visit each match once, let `i` run over all teams and let `j` start at `i + 1`. The two scores are `m[i][j]` and `m[j][i]`.",
+    "Keep one array each for points, scored and conceded goals, and an array `order` that holds the team numbers. Sort only `order`.",
+    "Write `int ranksAbove(...)` that compares one level at a time: if the points differ, return the result at once, otherwise go on to the difference, and so on."
+  ],
+  "rubric": [
+    {
+      "points": 90,
+      "title": "Points and differences"
+    },
+    {
+      "points": 70,
+      "title": "Matches not played"
+    },
+    {
+      "points": 80,
+      "title": "Tie-breaks and shared titles"
+    },
+    {
+      "points": 60,
+      "title": "Small and large leagues"
+    }
+  ],
+  "milestones": [
+    "Allocate the matrix, read it, print it back to check it, and free it.",
+    "Visit every match exactly once, and skip the matches that were not played.",
+    "Collect points, scored and conceded goals for each team.",
+    "Write a function that decides whether one team ranks above another.",
+    "Sort the team numbers with that function, then print the table and the summary."
+  ]
+}

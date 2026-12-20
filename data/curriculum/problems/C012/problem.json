@@ -1,0 +1,22 @@
+{
+  "objective": "Use escape sequences for tabs, quotes and backslashes.",
+  "minutes": 7,
+  "difficultyReason": "No input, but three escape sequences to get right.",
+  "statement": "Print the receipt below exactly. There is a **tab** between each item and its price, the shop's motto is in double quotes, and the last line contains backslashes.",
+  "input": "There is no input.",
+  "output": "Print the five lines exactly as shown in the sample.",
+  "constraints": [
+    "Use a tab character between an item and its price, not spaces."
+  ],
+  "samples": [
+    {
+      "input": "",
+      "output": "CAMPUS CAFE\n\"Fresh every day\"\nTea\t60\nSamosa\t40\nSaved to C:\\receipts\\today\n"
+    }
+  ],
+  "hints": [
+    "`\\t` prints a tab.",
+    "Inside a string, write `\\\"` for a double quote.",
+    "A backslash starts an escape sequence, so one real backslash is written `\\\\`."
+  ]
+}

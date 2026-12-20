@@ -1,0 +1,22 @@
+{
+  "objective": "Split a program into functions that each do one job.",
+  "minutes": 14,
+  "difficultyReason": "Three functions that pass results to each other.",
+  "statement": "Write a program with three functions:\n\n1. `computeAverage` takes three marks and returns their average.\n2. `getGrade` takes an average and returns a letter: `A` for 90 and above, `B` for 80 and above, `C` for 70 and above, `D` for 60 and above, otherwise `F`.\n3. `printReport` prints the average with one decimal place, and the grade.\n\nCall them from `main()`.",
+  "input": "One line with three whole-number marks.",
+  "output": "Print one line such as `Average: 81.0 | Grade: B`.",
+  "constraints": [
+    "Marks are between 0 and 100."
+  ],
+  "samples": [
+    {
+      "input": "85 90 68\n",
+      "output": "Average: 81.0 | Grade: B\n"
+    }
+  ],
+  "hints": [
+    "`computeAverage` should return a `float` or `double`. Divide by `3.0`.",
+    "`getGrade` returns a `char`, such as `'A'`.",
+    "Decide the grade from the exact average, not from the rounded one that you print."
+  ]
+}

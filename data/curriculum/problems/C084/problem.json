@@ -1,0 +1,22 @@
+{
+  "objective": "Combine one element with the answer for a smaller array.",
+  "minutes": 13,
+  "difficultyReason": "Recursion on a shrinking array length.",
+  "statement": "Complete `recursiveMinimum` so that it returns the smallest element of an array, using **recursion** and no loop. Submit **only the function**.",
+  "input": "Our `main()` reads the number of elements and the elements.",
+  "output": "Return the smallest value. Our `main()` prints it.",
+  "constraints": [
+    "The array has 1 to 1000 elements."
+  ],
+  "samples": [
+    {
+      "input": "6\n12 45 7 89 23 56\n",
+      "output": "7\n"
+    }
+  ],
+  "hints": [
+    "An array with one element is the base case. What is its minimum?",
+    "Ask for the minimum of the first `size - 1` elements, and compare it with the last element.",
+    "Store the recursive result in a variable. Calling the function twice makes the program extremely slow."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Calculate a banded bill, then apply a conditional surcharge.",
+  "minutes": 14,
+  "difficultyReason": "Three price bands, then a second decision on the result.",
+  "statement": "An electricity bill is calculated in bands. The first 100 units cost **Rs. 15** each, the next 200 units cost **Rs. 20** each, and every unit above 300 costs **Rs. 30**.\n\nIf this base bill is **more than Rs. 5000**, a 15% surcharge is added. Print the base bill, the surcharge and the total with **two decimal places**.",
+  "input": "One whole number: the units used.",
+  "output": "Print `Base bill: `, `Surcharge: ` and `Total: `, each followed by its amount. Print 0.00 when there is no surcharge.",
+  "constraints": [
+    "The units are between 0 and 10000."
+  ],
+  "samples": [
+    {
+      "input": "250\n",
+      "output": "Base bill: 4500.00\nSurcharge: 0.00\nTotal: 4500.00\n"
+    },
+    {
+      "input": "400\n",
+      "output": "Base bill: 8500.00\nSurcharge: 1275.00\nTotal: 9775.00\n"
+    }
+  ],
+  "hints": [
+    "Calculate the base bill first and ignore the surcharge until it is done.",
+    "For 101 to 300 units, the first 100 always cost 1500. Only the units above 100 cost Rs. 20.",
+    "For more than 300 units, the first two bands together cost 100 × 15 + 200 × 20 = 5500."
+  ]
+}

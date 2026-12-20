@@ -1,0 +1,22 @@
+{
+  "objective": "Change several variables of the caller through pointers.",
+  "minutes": 13,
+  "difficultyReason": "Swaps through pointers, in the right order.",
+  "statement": "Complete `reorder` so that the three variables it points to end up in **ascending order**: the smallest in `*a`, the middle one in `*b` and the largest in `*c`. Submit **only the function**.",
+  "input": "One line with three integers. Our `main()` reads them for you.",
+  "output": "Do not print anything. Our `main()` prints the three variables after your function has changed them.",
+  "constraints": [
+    "Do not write your own `main()`."
+  ],
+  "samples": [
+    {
+      "input": "9 2 5\n",
+      "output": "2 5 9\n"
+    }
+  ],
+  "hints": [
+    "`*a` is the value, and `a` is only its address. Compare and swap the values.",
+    "Swapping needs a temporary `int`. A helper function `swap(int *x, int *y)` keeps the code short.",
+    "Three steps are enough: put `*a` and `*b` in order, then `*b` and `*c`, then `*a` and `*b` again."
+  ]
+}

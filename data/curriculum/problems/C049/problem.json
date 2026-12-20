@@ -1,0 +1,22 @@
+{
+  "objective": "Find out why a loop never ends and repair it.",
+  "minutes": 8,
+  "difficultyReason": "A short program with two loop mistakes.",
+  "statement": "This program should print a countdown from a number to 1, then `Go!`. Instead it runs until it is stopped. Find and fix the mistakes.\n\nIf you run it as it is, you will see a \"ran for too long\" or \"printed too much\" message.",
+  "input": "One integer: the starting number.",
+  "output": "Print the countdown, one number per line, then `Go!`.",
+  "constraints": [
+    "The number is between 1 and 100."
+  ],
+  "samples": [
+    {
+      "input": "3\n",
+      "output": "3\n2\n1\nGo!\n"
+    }
+  ],
+  "hints": [
+    "A `while` loop ends only when its condition becomes false. What changes `n`?",
+    "Look closely at the end of the `while` line.",
+    "After that, check that the loop includes 1 but not 0."
+  ]
+}

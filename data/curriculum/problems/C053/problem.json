@@ -1,0 +1,22 @@
+{
+  "objective": "Link the inner loop's length to the row number.",
+  "minutes": 9,
+  "difficultyReason": "Two small patterns with the same loop structure.",
+  "statement": "Read the number of rows and print two triangles, one after the other. The first is made of stars. In the second, each row repeats its own row number.",
+  "input": "One integer: the number of rows.",
+  "output": "Print the star triangle, then the number triangle, with nothing between them.",
+  "constraints": [
+    "The number of rows is between 1 and 9."
+  ],
+  "samples": [
+    {
+      "input": "4\n",
+      "output": "*\n**\n***\n****\n1\n22\n333\n4444\n"
+    }
+  ],
+  "hints": [
+    "Row 1 has 1 character, row 2 has 2, and so on.",
+    "The inner loop runs `row` times, and then one `printf(\"\\n\")` ends the line.",
+    "For the second triangle, change only what the inner loop prints."
+  ]
+}

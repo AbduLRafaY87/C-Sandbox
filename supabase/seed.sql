@@ -42,7 +42,68 @@ insert into public.topics (slug, position, name, summary, language, source_refs)
 on conflict (slug) do update set
   position = excluded.position, name = excluded.name, summary = excluded.summary, language = excluded.language, source_refs = excluded.source_refs;
 
-insert into public.problems (id, position, slug, title, topic_slug, mode, difficulty, difficulty_reason, language, estimated_minutes, objective, statement, input_format, output_format, constraints, samples, starter_code, hints, source_refs, published) values
+insert into public.problems (id, position, slug, title, topic_slug, mode, difficulty, difficulty_reason, language, estimated_minutes, objective, statement, input_format, output_format, constraints, samples, starter_code, hints, source_refs, milestones, rubric, published) values
+  ('B001', 101, 'canteen-week-planner', 'Canteen Week Planner', 'arrays-2d', 'program', 'advanced', 'Combines tables, totals, percentages and rounding, with several special cases.', 'c', 35, 'Plan a complete report from a table of raw data.', 'The canteen wants to plan next week. You receive the stock of every item and a table of the units sold, with one row for each day. Some entries were typed wrongly and are negative. Treat a negative entry as **0**, and count how many there were.
+
+Print these parts, in this order:
+
+1. The total units sold on each day: `Day N: total`
+2. For each item, the units sold and its share of all sales in percent, with one decimal place, in the form `Item 1: 30 units (54.5%)`. If nothing was sold at all, every share is 0.0.
+3. `Best day: N`, the day with the highest total. The earlier day wins a tie. If nothing was sold at all, print `Best day: none`.
+4. `Invalid entries: N`
+5. A stock forecast for each item. It assumes that next week sells at the same average number of units per day as this table.
+
+For the forecast, print `Item N runs out on day D`, where D is the stock divided by the average per day, **rounded up**. If the item has no stock, print `Item N has no stock`. If it has stock but was never sold, print `Item N was not sold`.', 'The first line has the number of days and items. The second line has the stock of each item. Then there is one line of sales for each day.', 'Print the report described above, one entry per line.', array['There are 1 to 7 days and 1 to 8 items.', 'Stock is between 0 and 10000. Sales entries are between -1000 and 1000.']::text[], '[{"input":"3 2\n40 30\n10 5\n-2 15\n20 5\n","output":"Day 1: 15\nDay 2: 15\nDay 3: 25\nItem 1: 30 units (54.5%)\nItem 2: 25 units (45.5%)\nBest day: 3\nInvalid entries: 1\nItem 1 runs out on day 4\nItem 2 runs out on day 4\n"},{"input":"2 2\n0 20\n4 0\n6 0\n","output":"Day 1: 4\nDay 2: 6\nItem 1: 10 units (100.0%)\nItem 2: 0 units (0.0%)\nBest day: 2\nInvalid entries: 0\nItem 1 has no stock\nItem 2 was not sold\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Use a 2D array for the sales and one array each for the stock, the day totals and the item totals. Clean the table while you read it, so that no later step has to think about negative numbers.', 'For the share, calculate `100.0 * itemTotal / allSales`. Check that `allSales` is not 0 first. In `printf`, write `%%` for the percent sign.', 'The average per day is `itemTotal / days`, so the days of stock are `stock * days / itemTotal`. To round up with integers, add `itemTotal - 1` before dividing.']::text[], array['L05:14', 'L06:11-12', 'L07:14-15', 'L08:20-23', 'L08:31']::text[], array['Read the stock and the table, and replace negative entries while you count them.', 'Calculate and print the day totals and the item totals.', 'Add the percentages, and deal with the case where nothing was sold.', 'Find the best day, including ties.', 'Work out the forecast. Try it on paper with one exact and one inexact division.']::text[], '[{"points":90,"title":"Ordinary weeks"},{"points":60,"title":"Invalid entries"},{"points":80,"title":"Ties, empty days and no sales"},{"points":70,"title":"Stock forecast"}]', true),
+  ('B002', 102, 'access-code-auditor', 'Access Code Auditor', 'recursion', 'program', 'advanced', 'Four number properties feed one scoring rule, a ranking and several special cases.', 'c', 40, 'Combine small number functions into a scoring system.', 'A security team checks numeric access codes against a **master key**. For each code, follow these steps:
+
+1. If the code and the master key share a common factor greater than 1, the code is **rejected** and gets no score.
+2. Otherwise start with 0 points. Add **50** if the code is prime.
+3. Add **30** if the code is a palindrome with **at least two digits**.
+4. Add its **digital root**: add up the digits, and repeat with the result until one digit is left. For 987 this gives 9 + 8 + 7 = 24, then 2 + 4 = 6.
+
+A score of 50 or more is `Strong`, 30 or more is `Medium`, and anything lower is `Weak`.
+
+First print one line for each code in the order given: `Code C: score level` or `Code C: rejected`. Then print a summary:
+
+`Accepted: N`, then `Ranking: ` with the accepted codes from the highest score to the lowest, then `Average score: X` with two decimal places. Codes with equal scores keep their original order. If every code is rejected, print only `Accepted: 0`.', 'The first line has the number of codes and the master key. The second line has the codes.', 'Print the report described above.', array['There are 1 to 50 codes.', 'Codes and the master key are between 1 and 1000000.']::text[], '[{"input":"5 6\n7 35 11 22 101\n","output":"Code 7: 57 Strong\nCode 35: 8 Weak\nCode 11: 82 Strong\nCode 22: rejected\nCode 101: 82 Strong\nAccepted: 4\nRanking: 11 101 7 35\nAverage score: 57.25\n"},{"input":"2 10\n4 25\n","output":"Code 4: rejected\nCode 25: rejected\nAccepted: 0\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Give every property its own function that returns a number. `main` should read like the list of steps in the problem.', 'The digital root can be written as: if `n < 10`, return `n`. Otherwise return the digital root of the digit sum of `n`.', 'For the ranking, use bubble sort on two arrays at once, or on an array of positions. Swap only when the right score is **greater than** the left one, so that equal scores stay in order.']::text[], array['L04:9-10', 'L06:14-16', 'L08:7-9', 'L08:29-32']::text[], array['Write and test `gcd`, `isPrime` and `isPalindrome` on their own.', 'Write the digital root. Recursion fits well: the digit sum of a number, then the root of that sum.', 'Combine them into one function that returns the score, or -1 for a rejected code.', 'Print the line for each code and keep the scores in an array.', 'Add the ranking. Make sure that equal scores do not change places.']::text[], '[{"points":100,"title":"Scoring codes"},{"points":70,"title":"Master key checks"},{"points":70,"title":"Ranking and equal scores"},{"points":60,"title":"Special cases and large codes"}]', true),
+  ('B003', 103, 'league-table-on-the-heap', 'League Table on the Heap', 'dynamic-memory', 'program', 'advanced', 'A heap matrix, derived statistics and a sort with several levels of comparison.', 'c', 45, 'Use dynamic memory and multi-level sorting in one program.', 'In a league, every team plays every other team once. You receive the number of teams and a square table of scores. The entry in row i, column j is what team i **scored against** team j. So the match between teams i and j has its two scores in row i, column j and in row j, column i. Entries on the diagonal have no meaning.
+
+If either of the two scores of a match is **-1**, the match has not been played, and it counts for nothing.
+
+A win gives **3 points**, a draw gives **1 point** to each team, and a loss gives 0. The **difference** of a team is everything it scored minus everything its opponents scored against it.
+
+Rank the teams by points. If the points are equal, the higher difference comes first, then the higher number of scored goals, and finally the lower team number. Print:
+
+1. One line per team in ranking order: `P. Team T: X points, difference D, scored S`
+2. `Matches played: N`
+3. `Draws: N`
+4. `Champion: Team T`. If the first two teams are equal in points, difference **and** scored goals, print `Shared title` instead.
+
+The number of teams is known only at run time, so store the table in **dynamically allocated memory** and free all of it.', 'The first line has the number of teams n. Then follow n lines with n integers each.', 'Print the report described above.', array['n is between 2 and 30.', 'Scores are between 0 and 100, or -1. Diagonal entries can be any integer.', 'The checker cannot see a missing `free`, but you should always write it.']::text[], '[{"input":"3\n0 2 1\n1 0 3\n1 0 0\n","output":"1. Team 1: 4 points, difference 1, scored 3\n2. Team 2: 3 points, difference 2, scored 4\n3. Team 3: 1 points, difference -3, scored 1\nMatches played: 3\nDraws: 1\nChampion: Team 1\n"},{"input":"2\n0 -1\n3 0\n","output":"1. Team 1: 0 points, difference 0, scored 0\n2. Team 2: 0 points, difference 0, scored 0\nMatches played: 0\nDraws: 0\nShared title\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['To visit each match once, let `i` run over all teams and let `j` start at `i + 1`. The two scores are `m[i][j]` and `m[j][i]`.', 'Keep one array each for points, scored and conceded goals, and an array `order` that holds the team numbers. Sort only `order`.', 'Write `int ranksAbove(...)` that compares one level at a time: if the points differ, return the result at once, otherwise go on to the difference, and so on.']::text[], array['L08:20-23', 'L09:7-12', 'L09:15-21']::text[], array['Allocate the matrix, read it, print it back to check it, and free it.', 'Visit every match exactly once, and skip the matches that were not played.', 'Collect points, scored and conceded goals for each team.', 'Write a function that decides whether one team ranks above another.', 'Sort the team numbers with that function, then print the table and the summary.']::text[], '[{"points":90,"title":"Points and differences"},{"points":70,"title":"Matches not played"},{"points":80,"title":"Tie-breaks and shared titles"},{"points":60,"title":"Small and large leagues"}]', true),
   ('C001', 1, 'print-a-welcome-banner', 'Print a Welcome Banner', 'program-structure', 'program', 'easy', 'One statement type and no input.', 'c', 5, 'Use printf and \n to produce exact output over several lines.', 'The lab computers show a short banner when a student logs in. Write a complete C program that prints the four lines below.
 
 The border is made of **20** equals signs. Spelling, capital letters and the apostrophe all matter.', 'There is no input.', 'Print the four lines exactly as shown in the sample.', array['Every line ends with a newline.']::text[], '[{"input":"","output":"====================\nWelcome to GU Tech\nLet''s learn C\n====================\n"}]', '#include <stdio.h>
@@ -53,7 +114,7 @@ int main()
 
     return 0;
 }
-', array['Text goes inside double quotes in `printf`.', '`\n` starts a new line. Put one at the end of every line you print.', 'Use four `printf` statements, one per line. Count the equals signs carefully.']::text[], array['L03:5']::text[], true),
+', array['Text goes inside double quotes in `printf`.', '`\n` starts a new line. Put one at the end of every line you print.', 'Use four `printf` statements, one per line. Count the equals signs carefully.']::text[], array['L03:5']::text[], array[]::text[], '[]', true),
   ('C002', 2, 'repair-the-first-program', 'Repair the First Program', 'program-structure', 'bugfix', 'easy', 'The program is short, but it has several small mistakes to find.', 'c', 8, 'Read compiler errors and repair the structure of a small program.', 'A classmate typed their first program in a hurry and it does not compile. Find and fix every mistake so that it prints the two lines shown.
 
 Run it first and read the compiler''s messages. The line number points at the mistake, or just after it.', 'There is no input.', 'Print the two lines exactly as shown in the sample.', array['Repair the program. You do not need to rewrite it.']::text[], '[{"input":"","output":"My first C program\nIt compiles!\n"}]', 'int main()
@@ -62,7 +123,7 @@ Run it first and read the compiler''s messages. The line number points at the mi
     print("It compiles!\n);
     return 0;
 }
-', array['Fix the first error in the list, then run again. One mistake can cause several messages.', 'Every statement ends with a semicolon, and every opening quote needs a closing one.', 'Check that the function name is spelled correctly and that the header providing it is included.']::text[], array['L03:6', 'L03:7']::text[], true),
+', array['Fix the first error in the list, then run again. One mistake can cause several messages.', 'Every statement ends with a semicolon, and every opening quote needs a closing one.', 'Check that the function name is spelled correctly and that the header providing it is included.']::text[], array['L03:6', 'L03:7']::text[], array[]::text[], '[]', true),
   ('C003', 3, 'rectangle-area-and-perimeter', 'Rectangle Area and Perimeter', 'input-output', 'program', 'easy', 'Two inputs and two direct formulas.', 'c', 8, 'Read decimal values, calculate with them, and print two decimal places.', 'A carpenter needs the area and perimeter of a rectangular table top. Read its length and width, then print both results with **two decimal places**.', 'One line with two decimal numbers: the length and the width.', 'Print `Area: ` followed by the area, then `Perimeter: ` followed by the perimeter on the next line.', array['Both numbers are greater than 0 and at most 10000.']::text[], '[{"input":"5 4\n","output":"Area: 20.00\nPerimeter: 18.00\n"},{"input":"2.5 3.5\n","output":"Area: 8.75\nPerimeter: 12.00\n"}]', '#include <stdio.h>
 
 int main()
@@ -73,7 +134,65 @@ int main()
 
     return 0;
 }
-', array['The values can have a decimal part, so `int` will not work.', 'With `double`, read using `%lf`, and remember the `&` before each variable.', '`%.2f` prints two decimal places. The perimeter is `2 * (length + width)`.']::text[], array['L03:26']::text[], true),
+', array['The values can have a decimal part, so `int` will not work.', 'With `double`, read using `%lf`, and remember the `&` before each variable.', '`%.2f` prints two decimal places. The perimeter is `2 * (length + width)`.']::text[], array['L03:26']::text[], array[]::text[], '[]', true),
+  ('C004', 4, 'mobile-data-usage-cost', 'Mobile Data Usage Cost', 'variables-types', 'program', 'easy', 'One input, one multiplication.', 'c', 6, 'Store a value in a variable and use a constant rate to calculate a cost.', 'A mobile network charges **Rs. 12** for every gigabyte of data. Read how many whole gigabytes a student used this month and print the total cost.
+
+Keep the rate in a constant, so that it is easy to change later.', 'One whole number: the data used, in GB.', 'Print `Total cost: Rs. ` followed by the cost.', array['The usage is between 0 and 100000.']::text[], '[{"input":"45\n","output":"Total cost: Rs. 540\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['You need one `int` for the usage and one for the cost.', 'Declare the rate with `const int RATE = 12;` or `#define RATE 12`.', 'The cost is the usage multiplied by the rate. Print it with `%d`.']::text[], array['L02:4']::text[], array[]::text[], '[]', true),
+  ('C005', 5, 'semester-gpa-average', 'Semester GPA Average', 'variables-types', 'program', 'easy', 'Four inputs and one average.', 'c', 6, 'Calculate an average of decimal values with correct brackets.', 'A student took four courses this semester, all with equal credit hours. Read the four grade points and print the semester GPA, which is their average, with **two decimal places**.', 'One line with four decimal numbers.', 'Print `GPA: ` followed by the average.', array['Each grade point is between 0.0 and 4.0.']::text[], '[{"input":"3.0 4.0 2.5 3.5\n","output":"GPA: 3.25\n"},{"input":"4 4 4 4\n","output":"GPA: 4.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Grade points can have decimals, so use `double` with `%lf`.', 'Add the four values first, then divide by 4.', 'Division happens before addition, so put the sum in brackets.']::text[], array['L02:4']::text[], array[]::text[], '[]', true),
+  ('C006', 6, 'fuel-cost-estimator', 'Fuel Cost Estimator', 'operators', 'program', 'easy', 'Three inputs and two steps that depend on each other.', 'c', 8, 'Break a calculation into two steps using arithmetic operators.', 'You are planning a road trip. Read the distance in kilometres, the car''s mileage in kilometres per litre, and the price of one litre of fuel. Work out how much fuel the trip needs and what it will cost.
+
+Print both values with **two decimal places**.', 'One line with three decimal numbers: distance, mileage and price per litre.', 'Print `Fuel needed: ` with the litres, then `Total cost: Rs. ` with the cost on the next line.', array['All three numbers are greater than 0.']::text[], '[{"input":"300 15 280\n","output":"Fuel needed: 20.00\nTotal cost: Rs. 5600.00\n"},{"input":"100 12.5 300\n","output":"Fuel needed: 8.00\nTotal cost: Rs. 2400.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Fuel needed is the distance divided by the mileage.', 'Save the fuel in its own variable, then use it in the second step.', 'Do not round the fuel before you calculate the cost. Only the printed value is rounded.']::text[], array['L02:5']::text[], array[]::text[], '[]', true),
+  ('C007', 7, 'event-registration-fee', 'Event Registration Fee', 'variables-types', 'program', 'easy', 'One percentage and one subtraction.', 'c', 7, 'Apply a percentage discount and print both parts of the result.', 'A university event gives registered students a **30% discount**. Read the original fee and print the discount and the final fee, each with **two decimal places**.', 'One decimal number: the original fee in rupees.', 'Print `Discount: ` with the discount, then `Final fee: ` with the amount to pay.', array['The fee is between 0 and 100000.']::text[], '[{"input":"1500\n","output":"Discount: 450.00\nFinal fee: 1050.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['30% of a value is the value multiplied by 0.30.', 'The final fee is the original fee minus the discount.', 'Writing `30 / 100` gives 0, because both numbers are integers.']::text[], array['L02:7']::text[], array[]::text[], '[]', true),
+  ('C008', 8, 'coffee-shop-bill', 'Coffee Shop Bill', 'variables-types', 'program', 'easy', 'Three related calculations with formatted output.', 'c', 8, 'Combine an integer and a decimal value, and print money with two decimals.', 'A coffee shop adds **8% tax** to every order. Read the price of one item and how many were ordered. Print the subtotal, the tax and the total, each with **two decimal places**.', 'One line with the price (a decimal number) and the quantity (a whole number).', 'Print three lines: `Subtotal: `, `Tax (8%): ` and `Total: `, each followed by its amount.', array['The price is greater than 0, and the quantity is at least 1.']::text[], '[{"input":"350.00 2\n","output":"Subtotal: 700.00\nTax (8%): 56.00\nTotal: 756.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['The price needs `%lf` and the quantity needs `%d`.', 'The tax is the subtotal multiplied by 0.08.', 'To print one percent sign, write `%%` in the format string.']::text[], array['L03:26']::text[], array[]::text[], '[]', true),
+  ('C009', 9, 'student-report-card', 'Student Report Card', 'input-output', 'program', 'easy', 'Several data types must be read in the right order.', 'c', 10, 'Read a word, a character and numbers with the right format specifiers.', 'Create a short report card. Read a student''s first name, age, height in metres, gender letter and three subject marks, then print them in the layout shown. The average has **two decimal places**, and so does the height.', 'Seven values separated by spaces: name (one word), age, height, gender (`M` or `F`), and three whole-number marks.', 'Print five lines, exactly as in the sample.', array['The name has at most 40 letters.', 'Marks are between 0 and 100.']::text[], '[{"input":"Sara 19 1.62 F 85 90 78\n","output":"Name: Sara\nAge: 19\nHeight: 1.62 m\nGender: F\nAverage: 84.33\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['A word goes into a `char` array with `%s`, and it needs no `&`.', 'Put a space before `%c`, as in `" %c"`, so that it skips the space before the letter.', 'The marks are `int`, so cast the sum to `float` or `double` before dividing by 3.']::text[], array['L03:26']::text[], array[]::text[], '[]', true),
   ('C010', 10, 'trace-integer-division-and-casting', 'Trace: Integer Division and Casting', 'variables-types', 'trace', 'easy', 'Five independent lines, each testing one rule.', 'c', 6, 'Predict when division drops the decimal part and when a cast keeps it.', 'Read the program and work out what it prints. Type the output exactly as it would appear, one line per `printf`.
 
 Try it on paper first. The position of the cast makes a difference.', 'The program reads no input.', 'Type all five lines of output.', array[]::text[], '[]', '#include <stdio.h>
@@ -90,7 +209,620 @@ int main()
     printf("%.1f\n", (float)a / b);
     return 0;
 }
-', array['When both sides of `/` are `int`, the result is an `int` and the decimal part is dropped.', 'If either side is a `float`, the division keeps its decimal part.', 'Brackets go first. In `(float)(a / b)` the division has already happened before the cast.']::text[], array['L03:11']::text[], true),
+', array['When both sides of `/` are `int`, the result is an `int` and the decimal part is dropped.', 'If either side is a `float`, the division keeps its decimal part.', 'Brackets go first. In `(float)(a / b)` the division has already happened before the cast.']::text[], array['L03:11']::text[], array[]::text[], '[]', true),
+  ('C011', 11, 'fix-the-format-specifiers', 'Fix the Format Specifiers', 'input-output', 'bugfix', 'easy', 'Four small mistakes, each with a rule from the manual.', 'c', 10, 'Match every variable with the right format specifier.', 'This program should read a quantity and a price, then print a short bill. It compiles with warnings and prints nonsense. Find and fix the mistakes.
+
+Run it and read the compiler warnings. They point at the lines with problems.', 'One line with a quantity (whole number) and a price (decimal number).', 'Print the quantity, the price and the total. Money has two decimal places.', array['Repair the program. The labels are already correct.']::text[], '[{"input":"3 49.5\n","output":"Quantity: 3\nPrice: 49.50\nTotal: 148.50\n"}]', '#include <stdio.h>
+
+int main()
+{
+    int quantity;
+    double price;
+
+    scanf("%d %f", &quantity, &price);
+
+    printf("Quantity: %f\n", quantity);
+    printf("Price: %d\n", price);
+    printf("Total: %d\n", quantity * price);
+    return 0;
+}
+', array['Each `%` specifier must match the type of its variable.', 'In `scanf`, a `double` needs `%lf`, and every number variable needs `&`.', '`quantity * price` is a `double`, so it cannot be printed with `%d`.']::text[], array['L03:12', 'L03:13', 'L03:14']::text[], array[]::text[], '[]', true),
+  ('C012', 12, 'receipt-with-escape-sequences', 'Receipt with Escape Sequences', 'input-output', 'program', 'easy', 'No input, but three escape sequences to get right.', 'c', 7, 'Use escape sequences for tabs, quotes and backslashes.', 'Print the receipt below exactly. There is a **tab** between each item and its price, the shop''s motto is in double quotes, and the last line contains backslashes.', 'There is no input.', 'Print the five lines exactly as shown in the sample.', array['Use a tab character between an item and its price, not spaces.']::text[], '[{"input":"","output":"CAMPUS CAFE\n\"Fresh every day\"\nTea\t60\nSamosa\t40\nSaved to C:\\receipts\\today\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['`\t` prints a tab.', 'Inside a string, write `\"` for a double quote.', 'A backslash starts an escape sequence, so one real backslash is written `\\`.']::text[], array['L03:13']::text[], array[]::text[], '[]', true),
+  ('C013', 13, 'trace-compound-assignment', 'Trace: Compound Assignment', 'operators', 'trace', 'easy', 'One variable changes step by step.', 'c', 6, 'Follow how assignment operators change a variable.', 'Work out what this program prints. Keep a note of the value of `x` after each line.', 'The program reads no input.', 'Type all five lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    int x = 10;
+    x += 5;
+    printf("%d\n", x);
+    x *= 2;
+    printf("%d\n", x);
+    x /= 4;
+    printf("%d\n", x);
+    x++;
+    x -= 3;
+    printf("%d\n", x);
+    printf("%d\n", x % 3);
+    return 0;
+}
+', array['`x += 5` means `x = x + 5`. The other operators work the same way.', '`x /= 4` divides two integers, so the decimal part is dropped.', '`x++` adds 1. On a line of its own it behaves exactly like `x += 1`.']::text[], array['L03:15', 'L03:16']::text[], array[]::text[], '[]', true),
+  ('C014', 14, 'split-a-three-digit-number', 'Split a Three-Digit Number', 'operators', 'program', 'easy', 'Uses only / and %, but the digits need care.', 'c', 8, 'Use / and % to take a number apart.', 'Read a three-digit number and print its digits on separate lines, then their sum.', 'One whole number with exactly three digits.', 'Print `Hundreds: `, `Tens: `, `Units: ` and `Sum: `, each followed by its value, on four lines.', array['The number is between 100 and 999.']::text[], '[{"input":"472\n","output":"Hundreds: 4\nTens: 7\nUnits: 2\nSum: 13\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['`n % 10` gives the last digit.', '`n / 10` removes the last digit, because integer division drops the rest.', 'The tens digit is `n / 10 % 10`.']::text[], array['L03:15', 'L04:10']::text[], array[]::text[], '[]', true),
+  ('C015', 15, 'number-analyzer', 'Number Analyzer', 'conditionals', 'program', 'easy', 'Three independent checks on one number.', 'c', 8, 'Use if-else and the modulo operator to classify a number.', 'Read an integer and print three facts about it:
+
+1. `Positive`, `Negative` or `Zero`
+2. `Even` or `Odd`
+3. `Multiple of 3 and 5` if it is a multiple of both, otherwise `Not a multiple of both`', 'One integer.', 'Print the three facts on three lines, in that order.', array['The number is between -1000000 and 1000000.']::text[], '[{"input":"45\n","output":"Positive\nOdd\nMultiple of 3 and 5\n"},{"input":"-8\n","output":"Negative\nEven\nNot a multiple of both\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['These are three separate questions, so use three separate if statements.', 'A number is even when `n % 2 == 0`. This works for negative numbers too.', 'Use `&&` to ask whether both remainders are 0.']::text[], array['L03:27']::text[], array[]::text[], '[]', true),
+  ('C016', 16, 'hostel-eligibility', 'Hostel Eligibility', 'conditionals', 'program', 'easy', 'One condition with one boundary.', 'c', 5, 'Turn a decision rule into an if-else statement.', 'A hostel accepts students who live **at least 100 km** from campus. Read the distance and print `Eligible for hostel` or `Not eligible for hostel`.', 'One decimal number: the distance in kilometres.', 'Print one line with the decision.', array['The distance is 0 or more.']::text[], '[{"input":"145.5\n","output":"Eligible for hostel\n"},{"input":"60\n","output":"Not eligible for hostel\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['"At least 100" includes 100 itself.', 'Which operator means "greater than or equal to"?', 'The distance can have decimals, so read it into a `double`.']::text[], array['L02:6']::text[], array[]::text[], '[]', true),
+  ('C017', 17, 'parking-fee', 'Parking Fee', 'conditionals', 'program', 'easy', 'Two cases, and the second reuses the first.', 'c', 7, 'Calculate a fee that changes after a limit.', 'A car park charges **Rs. 50 per hour for the first 2 hours** and **Rs. 20 for every hour after that**. Read the number of hours and print the fee.', 'One whole number: the hours parked.', 'Print `Parking fee: Rs. ` followed by the fee.', array['The number of hours is between 1 and 100.']::text[], '[{"input":"2\n","output":"Parking fee: Rs. 100\n"},{"input":"5\n","output":"Parking fee: Rs. 160\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Handle "2 hours or fewer" first, then everything else.', 'After 2 hours, the first part always costs 2 × 50.', 'The extra hours are `hours - 2`.']::text[], array['L03:20', 'L03:21']::text[], array[]::text[], '[]', true),
+  ('C018', 18, 'blood-donation-eligibility', 'Blood Donation Eligibility', 'conditionals', 'program', 'intermediate', 'Two ranges combine into four different messages.', 'c', 10, 'Combine conditions with && and || and report the exact reason.', 'A person can donate blood if they are **18 to 60 years old** and weigh **at least 50 kg**. Read an age and a weight, then print exactly one of these lines:
+
+1. `Eligible`
+2. `Not eligible: age`
+3. `Not eligible: weight`
+4. `Not eligible: age and weight`', 'One line with the age (a whole number) and the weight in kg (a decimal number).', 'Print the one line that applies.', array['Both limits include their boundary values.']::text[], '[{"input":"25 62.5\n","output":"Eligible\n"},{"input":"16 45\n","output":"Not eligible: age and weight\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Work out two facts first: is the age fine, and is the weight fine?', 'The age is fine when `age >= 18 && age <= 60`.', 'Store each fact in an `int`. A condition gives 1 for true and 0 for false.']::text[], array['L03:27']::text[], array[]::text[], '[]', true),
+  ('C019', 19, 'trace-logical-conditions', 'Trace: Logical Conditions', 'operators', 'trace', 'easy', 'Five short conditions, each testing one rule.', 'c', 7, 'Predict the value of logical expressions.', 'In C, a true condition has the value 1 and a false one has the value 0. Work out what this program prints.', 'The program reads no input.', 'Type all five lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    int a = 5, b = 3, c = 0;
+
+    printf("%d\n", a > b && b > c);
+    printf("%d\n", a < b || c);
+    printf("%d\n", !c);
+    printf("%d\n", !(a == 5) || b != 3);
+    printf("%d\n", a > b > c);
+    return 0;
+}
+', array['`&&` needs both sides to be true. `||` needs at least one.', '`!` turns true into 0 and false into 1. Any number except 0 counts as true.', 'In the last line, work out `a > b` first. It gives 0 or 1, which is then compared with `c`.']::text[], array['L03:16', 'L03:17', 'L03:18']::text[], array[]::text[], '[]', true),
+  ('C020', 20, 'internet-package-recommendation', 'Internet Package Recommendation', 'conditionals', 'program', 'easy', 'A three-way ladder with two boundaries.', 'c', 7, 'Build an else-if ladder that handles boundary values correctly.', 'A telecom company suggests a package based on monthly data usage:
+
+Less than 50 GB is `Basic`, from 50 to 150 GB (both included) is `Standard`, and above 150 GB is `Premium`.
+
+Read the usage and print the suggestion.', 'One decimal number: the usage in GB.', 'Print `Recommended package: ` followed by the package name.', array['The usage is 0 or more.']::text[], '[{"input":"80\n","output":"Recommended package: Standard\n"},{"input":"150.5\n","output":"Recommended package: Premium\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Check the conditions from smallest to largest.', 'Once `usage < 50` has failed, you already know that the usage is 50 or more.', '150 belongs to Standard, so the second condition needs `<=`.']::text[], array['L02:7']::text[], array[]::text[], '[]', true),
+  ('C021', 21, 'academic-standing', 'Academic Standing', 'conditionals', 'program', 'easy', 'A four-way ladder with clear limits.', 'c', 7, 'Order the conditions of a ladder from highest to lowest.', 'Read a student''s GPA and print their academic standing:
+
+3.50 and above is `Excellent`, 3.00 and above is `Good`, 2.00 and above is `Satisfactory`, and anything lower is `Academic Warning`.', 'One decimal number: the GPA.', 'Print the standing on one line.', array['The GPA is between 0.00 and 4.00.']::text[], '[{"input":"3.2\n","output":"Good\n"},{"input":"1.95\n","output":"Academic Warning\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Start with the highest limit and work down.', 'If you test `gpa >= 2.0` first, a GPA of 3.9 would also match it.', 'Use `double` for the GPA.']::text[], array['L02:8']::text[], array[]::text[], '[]', true),
+  ('C022', 22, 'electricity-bill-with-surcharge', 'Electricity Bill with Surcharge', 'conditionals', 'program', 'intermediate', 'Three price bands, then a second decision on the result.', 'c', 14, 'Calculate a banded bill, then apply a conditional surcharge.', 'An electricity bill is calculated in bands. The first 100 units cost **Rs. 15** each, the next 200 units cost **Rs. 20** each, and every unit above 300 costs **Rs. 30**.
+
+If this base bill is **more than Rs. 5000**, a 15% surcharge is added. Print the base bill, the surcharge and the total with **two decimal places**.', 'One whole number: the units used.', 'Print `Base bill: `, `Surcharge: ` and `Total: `, each followed by its amount. Print 0.00 when there is no surcharge.', array['The units are between 0 and 10000.']::text[], '[{"input":"250\n","output":"Base bill: 4500.00\nSurcharge: 0.00\nTotal: 4500.00\n"},{"input":"400\n","output":"Base bill: 8500.00\nSurcharge: 1275.00\nTotal: 9775.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Calculate the base bill first and ignore the surcharge until it is done.', 'For 101 to 300 units, the first 100 always cost 1500. Only the units above 100 cost Rs. 20.', 'For more than 300 units, the first two bands together cost 100 × 15 + 200 × 20 = 5500.']::text[], array['L03:27', 'L03:28']::text[], array[]::text[], '[]', true),
+  ('C023', 23, 'coordinate-locator', 'Coordinate Locator', 'conditionals', 'program', 'intermediate', 'Seven outcomes that need nested decisions.', 'c', 10, 'Use nested if statements to avoid repeating checks.', 'Read the coordinates of a point and print where it lies: `Origin`, `On the X-axis`, `On the Y-axis`, or `Quadrant I`, `Quadrant II`, `Quadrant III` or `Quadrant IV`.
+
+Quadrant I has positive x and y, and the numbers go anticlockwise from there.', 'One line with two integers: x and y.', 'Print the location on one line.', array['Both values are between -1000 and 1000.']::text[], '[{"input":"3 -7\n","output":"Quadrant IV\n"},{"input":"0 12\n","output":"On the Y-axis\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Check the special cases first: the origin, then the two axes.', 'A point is on the X-axis when its **y** is 0.', 'Once neither value is 0, test the sign of x, and inside each branch the sign of y.']::text[], array['L03:29']::text[], array[]::text[], '[]', true),
+  ('C024', 24, 'fix-the-grade-ladder', 'Fix the Grade Ladder', 'conditionals', 'bugfix', 'easy', 'Three classic if-statement mistakes to find.', 'c', 9, 'Find logic errors that the compiler does not stop.', 'This program should turn marks into a grade: 80 and above is `A`, 70 and above is `B`, 60 and above is `C`, 50 and above is `D`, and anything lower is `F`.
+
+It compiles, but many students get the wrong grade. Find and fix the mistakes.', 'One whole number: the marks, from 0 to 100.', 'Print `Grade: ` followed by the letter.', array['Repair the program. You do not need to rewrite it.']::text[], '[{"input":"85\n","output":"Grade: A\n"},{"input":"64\n","output":"Grade: C\n"}]', '#include <stdio.h>
+
+int main()
+{
+    int marks;
+    char grade;
+    scanf("%d", &marks);
+
+    if (marks >= 80) grade = ''A'';
+    else if (marks >= 60) grade = ''C'';
+    else if (marks >= 70) grade = ''B'';
+    else if (marks = 50) grade = ''D'';
+    else grade = ''F'';
+
+    printf("Grade: %c\n", grade);
+    return 0;
+}
+', array['Test it with 85, 75, 64, 50 and 10, and note which grades are wrong.', 'A single `=` stores a value. Comparing needs `==`, `>=` and so on.', 'Look at the order of the limits, and at what happens exactly at 50.']::text[], array['L02:14', 'L03:15']::text[], array[]::text[], '[]', true),
+  ('C025', 25, 'atm-withdrawal-checks', 'ATM Withdrawal Checks', 'conditionals', 'program', 'intermediate', 'Three checks that must happen in the right order.', 'c', 12, 'Use nested decisions so that only the first problem is reported.', 'Simulate a cash machine. The correct PIN is **4321** and the account holds **Rs. 20000**. Read the PIN and the amount, then check in this order:
+
+1. If the PIN is wrong, print `Invalid PIN`.
+2. If the amount is not a multiple of 500, print `Invalid amount`.
+3. If the amount is more than the balance, print `Insufficient funds`.
+
+If everything is fine, print `Remaining balance: Rs. ` and the new balance. Print only the first problem you find.', 'One line with two integers: the PIN and the amount.', 'Print one line.', array['The amount is at least 1.']::text[], '[{"input":"4321 5000\n","output":"Remaining balance: Rs. 15000\n"},{"input":"1111 5000\n","output":"Invalid PIN\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Check the PIN first. Nothing else matters if it is wrong.', 'A multiple of 500 leaves a remainder of 0.', 'Taking out the whole balance is allowed.']::text[], array['L03:28', 'L03:29']::text[], array[]::text[], '[]', true),
+  ('C026', 26, 'vending-machine', 'Vending Machine', 'conditionals', 'program', 'intermediate', 'Several outcomes, and the order of the checks matters.', 'c', 14, 'Plan a decision with invalid input, limits and change.', 'A vending machine sells three items:
+
+Code 1 is `Water` for Rs. 50, code 2 is `Juice` for Rs. 120, and code 3 is `Chips` for Rs. 80.
+
+Read the item code and the money inserted, then check in this order:
+
+1. More than Rs. 500 inserted: print `Maximum is Rs. 500`
+2. An unknown code: print `Invalid item`
+3. Not enough money: print `Insert Rs. N more`, where N is the missing amount
+4. Otherwise print the item''s name, then `Change: Rs. ` and the change on the next line', 'One line with two integers: the item code and the money.', 'Print the one or two lines that apply.', array['The money is 0 or more.']::text[], '[{"input":"2 200\n","output":"Juice\nChange: Rs. 80\n"},{"input":"3 50\n","output":"Insert Rs. 30 more\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Handle the two error cases first.', 'Once the code is known to be valid, store the price in a variable, so that the money check is written only once.', 'When the money equals the price exactly, the change is 0 and the item is still sold.']::text[], array['L03:30', 'L03:31']::text[], array[]::text[], '[]', true),
+  ('C027', 27, 'triangle-validator-and-classifier', 'Triangle Validator and Classifier', 'conditionals', 'program', 'intermediate', 'Validation, classification and one more property.', 'c', 15, 'Combine several conditions to validate and classify three values.', 'Read three integer side lengths. They form a triangle only if every side is greater than 0 and the sum of any two sides is **greater than** the third.
+
+If they do not, print `Not a triangle`. Otherwise print `Equilateral`, `Isosceles` or `Scalene`. Then, on the next line, print `Right-angled` or `Not right-angled`.', 'One line with three integers.', 'Print one line for an invalid triangle and two lines for a valid one.', array['Each value is between -1000 and 1000.']::text[], '[{"input":"3 4 5\n","output":"Scalene\nRight-angled\n"},{"input":"1 2 3\n","output":"Not a triangle\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Check whether the triangle is valid before anything else.', 'Equilateral means all three are equal. Isosceles means exactly two are equal.', 'A right angle can be opposite any side, so test all three: is `a*a + b*b == c*c`, or one of the other two combinations, true?']::text[], array['L03:32', 'L03:33']::text[], array[]::text[], '[]', true),
+  ('C028', 28, 'menu-driven-calculator', 'Menu-Driven Calculator', 'switch', 'program', 'easy', 'A switch with one nested check.', 'c', 12, 'Use switch on a character, with a default case.', 'Build a small calculator. Read a number, an operator and another number, such as `12.5 / 5`. Use a `switch` to support `+`, `-`, `*` and `/`.
+
+Print the full calculation with every number shown to **two decimal places**. If the second number is 0 in a division, print `Cannot divide by zero`. For any other operator, print `Invalid operator`.', 'One line: a decimal number, one character and a decimal number, separated by spaces.', 'Print one line.', array['The numbers are between -10000 and 10000.']::text[], '[{"input":"12.5 / 5\n","output":"12.50 / 5.00 = 2.50\n"},{"input":"7 ^ 2\n","output":"Invalid operator\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Read the operator with `" %c"`.', 'Each `case` compares with a character in single quotes, such as `case ''+'':`.', 'Put an if-else inside `case ''/''`, and remember `break` after every case.']::text[], array['L03:28']::text[], array[]::text[], '[]', true),
+  ('C029', 29, 'season-identifier', 'Season Identifier', 'switch', 'program', 'easy', 'Twelve values fall into four groups.', 'c', 8, 'Group cases with fall-through.', 'Read a month number and print its season. Months 12, 1 and 2 are `Winter`, 3 to 5 are `Spring`, 6 to 8 are `Summer`, and 9 to 11 are `Autumn`. For any other number, print `Invalid month`.
+
+Try it with a `switch` and stacked cases.', 'One integer.', 'Print the season on one line.', array['The number may be outside 1 to 12.']::text[], '[{"input":"4\n","output":"Spring\n"},{"input":"13\n","output":"Invalid month\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Cases can be stacked: `case 12: case 1: case 2:` share one block.', 'End each group with a `break`.', 'Use `default` for everything that did not match.']::text[], array['L03:23', 'L03:29']::text[], array[]::text[], '[]', true),
+  ('C030', 30, 'smart-home-scene-controller', 'Smart Home Scene Controller', 'switch', 'program', 'easy', 'Four modes, each in upper and lower case.', 'c', 8, 'Read a character safely and handle both letter cases.', 'A smart room responds to one letter, in upper or lower case. Print the action for each mode:
+
+`S` prints `Study: lights 100%`, `M` prints `Movie: lights 10%`, `G` prints `Gaming: lights RGB`, and `O` prints `Out: lights off`.
+
+For any other character, print `Unknown mode`.', 'One character.', 'Print one line.', array['The input is a single visible character.']::text[], '[{"input":"S\n","output":"Study: lights 100%\n"},{"input":"m\n","output":"Movie: lights 10%\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Stack two cases for each mode: `case ''S'': case ''s'':`.', 'To print a percent sign, write `%%`.', '`default` handles every other character.']::text[], array['L03:29', 'L03:30']::text[], array[]::text[], '[]', true),
+  ('C031', 31, 'trace-fall-through-and-nested-switch', 'Trace: Fall-through and Nested switch', 'switch', 'trace', 'intermediate', 'Needs care with missing break statements.', 'c', 8, 'Trace fall-through and a nested switch.', 'Some cases here have no `break`. Work out exactly which lines are printed.', 'The program reads no input.', 'Type every line of output. There are six.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    int a = 2, b = 1;
+
+    switch (a)
+    {
+        case 1: printf("one\n");
+        case 2: printf("two\n");
+        case 3: printf("three\n"); break;
+        default: printf("other\n");
+    }
+
+    switch (a)
+    {
+        case 2:
+            switch (b)
+            {
+                case 1: printf("inner one\n"); break;
+                case 2: printf("inner two\n"); break;
+            }
+            printf("after inner\n");
+        case 4:
+            printf("four\n");
+            break;
+        default:
+            printf("none\n");
+    }
+    printf("done\n");
+    return 0;
+}
+', array['Start at the matching case, then keep going until you meet a `break` or the end of the switch.', 'The first switch starts at `case 2` and has no `break` there.', 'A `break` inside the inner switch leaves only the inner switch.']::text[], array['L03:23']::text[], array[]::text[], '[]', true),
+  ('C032', 32, 'next-date-finder', 'Next Date Finder', 'switch', 'program', 'advanced', 'Combines validation, month lengths, leap years and two roll-overs.', 'c', 20, 'Use fall-through and leap-year logic to handle calendar rules.', 'Read a date and print the date of the **next day** in the same `day/month/year` form. If the date does not exist, print `Invalid date`.
+
+A leap year can be divided by 4, but not by 100 unless it can also be divided by 400.', 'One line with three integers: day, month and year.', 'Print the next date without leading zeros, or `Invalid date`.', array['The year is between 1 and 9999. The day and month can be any integers.']::text[], '[{"input":"28 2 2023\n","output":"1/3/2023\n"},{"input":"31 4 2024\n","output":"Invalid date\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['First find how many days the month has. Stack the 30-day months in one group and the 31-day months in another.', 'If the month is not 1 to 12, or the day is not 1 to the month''s length, the date is invalid.', 'Add 1 to the day. If it passes the end of the month, go to day 1 of the next month. If the month passes 12, go to month 1 of the next year.']::text[], array['L03:33']::text[], array[]::text[], '[]', true),
+  ('C033', 33, 'quadratic-equation-solver', 'Quadratic Equation Solver', 'conditionals', 'program', 'advanced', 'Five outcomes, plus careful formula work.', 'c', 20, 'Turn a mathematical method into complete decisions.', 'Read the coefficients of `ax² + bx + c = 0` and describe its solution, with every number shown to **two decimal places**:
+
+1. If `a` and `b` are both 0, print `No valid equation`.
+2. If only `a` is 0, print `Linear root: ` and the single root, −c/b.
+3. If the discriminant D = b² − 4ac is positive, print `Two roots: ` with the **larger root first**, then `and` and the smaller root.
+4. If D is 0, print `One root: ` and the root.
+5. If D is negative, print `Complex roots: R +/- Ii`, where R is the real part and I is the positive imaginary part.', 'One line with three decimal numbers: a, b and c.', 'Print one line, in the form shown in the samples.', array['No root in the tests is 0.']::text[], '[{"input":"1 -3 2\n","output":"Two roots: 2.00 and 1.00\n"},{"input":"1 2 5\n","output":"Complex roots: -1.00 +/- 2.00i\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Include `<math.h>` for `sqrt` and `fabs`.', 'The real part is `-b / (2 * a)`. Without the brackets, the division happens first.', 'When `a` is negative, the root that uses `+ sqrt(D)` is the smaller one. Compare the two roots before printing.']::text[], array['L03:33', 'L03:34']::text[], array[]::text[], '[]', true),
+  ('C034', 34, 'multiplication-table', 'Multiplication Table', 'loops', 'program', 'easy', 'One loop with a fixed number of repeats.', 'c', 6, 'Use a for loop when the number of repeats is known.', 'Read a number and print its multiplication table from 1 to 10, in the form `7 x 1 = 7`.', 'One integer.', 'Print ten lines.', array['The number is between -1000 and 1000.']::text[], '[{"input":"7\n","output":"7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['The loop runs exactly 10 times, so `for` is a natural choice.', 'Start the counter at 1 and continue while it is at most 10.', 'Print the number, the counter and their product in each turn.']::text[], array['L04:3', 'L05:5']::text[], array[]::text[], '[]', true),
+  ('C035', 35, 'class-average', 'Class Average', 'loops', 'program', 'easy', 'One loop that builds up a total.', 'c', 8, 'Collect a running total inside a loop.', 'A teacher wants the average score of a section. Read the number of students, then each student''s score, and print the average with **two decimal places**.', 'The first line has the number of students. The second line has that many whole-number scores.', 'Print `Average: ` followed by the average.', array['There are 1 to 1000 students.', 'Scores are between 0 and 100.']::text[], '[{"input":"4\n70 85 90 66\n","output":"Average: 77.75\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Start a total at 0 before the loop.', 'Read one score in each turn and add it to the total. You do not need to store all the scores.', 'Cast to `double` before dividing.']::text[], array['L04:8']::text[], array[]::text[], '[]', true),
+  ('C036', 36, 'smart-gym-assistant', 'Smart Gym Assistant', 'loops', 'program', 'intermediate', 'Three loops in a row, each of a different kind.', 'c', 18, 'Choose the right loop for each stage of a program.', 'A gym machine works in three stages:
+
+1. **Unlock.** Read PINs until the correct one, 1234, is entered. Then print `Unlocked after N tries`.
+2. **Run.** Read the calories burned in each sprint until the total reaches **at least 500**. Then print `Goal reached in N sprints: T calories`.
+3. **Cool down.** Count down from 5 to 1, one number per line, then print `Workout complete!`', 'The PINs, then the sprint calories, all as integers separated by spaces or new lines.', 'Print the lines described above, in order.', array['The correct PIN always appears.', 'Every sprint burns at least 1 calorie, and there are enough sprints to reach the goal.']::text[], '[{"input":"1111 1234\n200 150 180\n","output":"Unlocked after 2 tries\nGoal reached in 3 sprints: 530 calories\n5\n4\n3\n2\n1\nWorkout complete!\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['At least one PIN must be read, so `do while` suits the first stage.', 'You do not know how many sprints are needed, so `while (total < 500)` suits the second.', 'The countdown has a fixed length: `for (int i = 5; i >= 1; i--)`.']::text[], array['L04:8', 'L04:9']::text[], array[]::text[], '[]', true),
+  ('C037', 37, 'years-to-a-savings-goal', 'Years to a Savings Goal', 'loops', 'program', 'intermediate', 'A while loop that stops on a calculated value.', 'c', 10, 'Repeat a calculation until a goal is reached.', 'An account starts with some money and grows by a fixed percentage every year. Read the starting balance, the yearly rate and the savings goal. Print how many full years it takes until the balance is **at least** the goal.', 'One line with three decimal numbers: the balance, the rate in percent, and the goal.', 'Print `Years: ` followed by the number of years.', array['The balance and the rate are greater than 0.']::text[], '[{"input":"10000 10 15000\n","output":"Years: 5\n"},{"input":"8000 5 8000\n","output":"Years: 0\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['You do not know the number of years in advance, so use `while`.', 'Continue while the balance is less than the goal.', 'One year of growth is `balance = balance + balance * rate / 100`.']::text[], array['L04:8']::text[], array[]::text[], '[]', true),
+  ('C038', 38, 'pin-retry', 'PIN Retry', 'loops', 'program', 'easy', 'One input loop with one condition.', 'c', 6, 'Keep asking until the input is correct.', 'A phone unlocks with the PIN **2580**. Read PINs one at a time. Print `Wrong PIN` for each incorrect one. When the correct PIN arrives, print `Access granted` and stop.', 'Several integers separated by spaces or new lines.', 'Print one line for each PIN you read.', array['The correct PIN always appears.']::text[], '[{"input":"1234\n2580\n","output":"Wrong PIN\nAccess granted\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Read the first PIN before the loop.', 'Repeat while the PIN is not 2580.', 'Inside the loop, print the message and then read the next PIN.']::text[], array['L04:4', 'L04:5']::text[], array[]::text[], '[]', true),
+  ('C039', 39, 'attendance-counter', 'Attendance Counter', 'loop-control', 'program', 'easy', 'A sentinel loop with two counters.', 'c', 8, 'Stop at a sentinel value without counting it.', 'Attendance is entered as a list of numbers: **1** for present and **0** for absent. The value **-1** marks the end of the list. Count the students who are present and absent.', 'Integers separated by spaces, ending with -1.', 'Print `Present: ` and `Absent: `, each followed by its count, on two lines.', array['Every value before the end is 0 or 1.']::text[], '[{"input":"1 0 1 1 -1\n","output":"Present: 3\nAbsent: 1\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['You need two counters, both starting at 0.', 'Read a value first, then loop while it is not -1.', 'Read the next value at the **end** of the loop body, so that -1 is never counted.']::text[], array['L02:9', 'L02:15']::text[], array[]::text[], '[]', true),
+  ('C040', 40, 'cafeteria-sales-report', 'Cafeteria Sales Report', 'loop-control', 'program', 'intermediate', 'A sentinel loop with a special case for no data.', 'c', 12, 'Guard against dividing by zero after a loop.', 'A cafeteria enters the amount of each sale and finishes with **-1**. Print the total, the number of sales and the average sale. Money has **two decimal places**.
+
+If there were no sales at all, print only `No sales`.', 'Decimal numbers separated by spaces, ending with -1.', 'Print `Total: `, `Sales: ` and `Average: ` on three lines, or `No sales`.', array['Every sale is greater than 0.']::text[], '[{"input":"120 80.5 99.5 -1\n","output":"Total: 300.00\nSales: 3\nAverage: 100.00\n"},{"input":"-1\n","output":"No sales\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Keep both a total and a counter.', 'The end marker must not be added to the total.', 'Check whether the counter is 0 **before** you divide by it.']::text[], array['L02:10']::text[], array[]::text[], '[]', true),
+  ('C041', 41, 'largest-number-until-sentinel', 'Largest Number Until Sentinel', 'loop-control', 'program', 'easy', 'A sentinel loop that remembers one value.', 'c', 9, 'Track the largest value seen so far.', 'Read positive integers until **-1** is entered, then print the largest one. If no numbers were entered before -1, print `No numbers`.', 'Integers separated by spaces, ending with -1.', 'Print `Largest: ` followed by the number, or `No numbers`.', array['Every number before the end is between 1 and 1000000.']::text[], '[{"input":"12 45 7 -1\n","output":"Largest: 45\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Remember the largest value so far in a variable.', 'Every real number is at least 1, so starting the largest at 0 is safe here.', 'If the largest is still 0 after the loop, nothing was entered.']::text[], array['L04:8']::text[], array[]::text[], '[]', true),
+  ('C042', 42, 'trip-log-and-fuel-efficiency', 'Trip Log and Fuel Efficiency', 'loop-control', 'program', 'intermediate', 'Several running totals and careful averages.', 'c', 15, 'Process pairs of values and calculate an overall rate.', 'A driver logs trips. Each trip has a distance in km and the fuel used in litres. A distance of **0** ends the log, and no fuel value follows it.
+
+For each trip print its efficiency. At the end print the total distance and the efficiency of the **whole day**, which is the total distance divided by the total fuel. All values have **two decimal places**.
+
+If there were no trips, print only `No trips`.', 'Pairs of decimal numbers, ending with a single 0.', 'Print `Trip N: X km/L` for each trip, then `Total distance: X km` and `Average: X km/L`.', array['Every other number is greater than 0.']::text[], '[{"input":"100 10\n60 4\n0\n","output":"Trip 1: 10.00 km/L\nTrip 2: 15.00 km/L\nTotal distance: 160.00 km\nAverage: 11.43 km/L\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Read the distance first. Read the fuel only when the distance is not 0.', 'Keep three running values: the number of trips, the total distance and the total fuel.', 'The day''s average is **not** the average of the trip efficiencies. Divide the two totals.']::text[], array['L04:9']::text[], array[]::text[], '[]', true),
+  ('C043', 43, 'prime-security-key', 'Prime Security Key', 'loops', 'program', 'intermediate', 'A loop with a decision inside and an efficiency choice.', 'c', 14, 'Test divisibility in a loop and stop as early as possible.', 'A door opens only for **prime** numbers. A prime is greater than 1 and can be divided only by 1 and itself. Read a number and print `Access granted` if it is prime, or `Access denied` if it is not.', 'One integer.', 'Print one line.', array['The number is between -100 and 10000000.']::text[], '[{"input":"29\n","output":"Access granted\n"},{"input":"1\n","output":"Access denied\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Numbers below 2 are never prime. Deal with them first.', 'Try dividing by 2, 3, 4 and so on. A remainder of 0 means it is not prime.', 'If no divisor has been found by the time `i * i` is larger than the number, there is none.']::text[], array['L04:9', 'L04:10']::text[], array[]::text[], '[]', true),
+  ('C044', 44, 'perfect-number-check', 'Perfect Number Check', 'loops', 'program', 'intermediate', 'A divisor loop with a running sum and a comparison.', 'c', 12, 'Add up the proper divisors of a number.', 'A **perfect** number equals the sum of its proper divisors, which are all its divisors except itself. For example, 28 = 1 + 2 + 4 + 7 + 14.
+
+Read a part number, print the sum of its proper divisors, then print `Perfect` or `Not perfect`.', 'One integer.', 'Print `Sum: ` followed by the sum, then the result on the next line.', array['The number is between 1 and 1000000.']::text[], '[{"input":"28\n","output":"Sum: 28\nPerfect\n"},{"input":"12\n","output":"Sum: 16\nNot perfect\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Start the sum at 0.', 'Try every number from 1 up to `n - 1`. No proper divisor is larger than `n / 2`.', 'Add `i` to the sum when `n % i == 0`.']::text[], array['L04:10']::text[], array[]::text[], '[]', true),
+  ('C045', 45, 'armstrong-product-id', 'Armstrong Product ID', 'loops', 'program', 'easy', 'Digit extraction followed by one comparison.', 'c', 10, 'Extract digits with a loop or with / and %.', 'A warehouse marks rare products with **Armstrong numbers**. For a three-digit number, this means that the sum of the cubes of its digits equals the number itself.
+
+Read a three-digit number, print the sum of the cubes, then print `Armstrong` or `Not Armstrong`.', 'One integer.', 'Print `Sum of cubes: ` followed by the sum, then the result on the next line.', array['The number is between 100 and 999.']::text[], '[{"input":"153\n","output":"Sum of cubes: 153\nArmstrong\n"},{"input":"200\n","output":"Sum of cubes: 8\nNot Armstrong\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['`n % 10` gives the last digit, and `n / 10` removes it.', 'The cube of `d` is `d * d * d`. C has no power operator.', 'If you change `n` in a loop, keep a copy to compare with at the end.']::text[], array['L04:10']::text[], array[]::text[], '[]', true),
+  ('C046', 46, 'battery-monitor', 'Battery Monitor', 'loops', 'program', 'easy', 'One loop that keeps two extremes.', 'c', 9, 'Find the highest and lowest value in one pass.', 'A technician records a phone''s battery level several times a day. Read the number of readings and then the readings. Print the highest, the lowest and the difference between them.', 'The first line has the number of readings. The second line has the readings as whole numbers.', 'Print `Highest: `, `Lowest: ` and `Difference: `, each followed by its value, on three lines.', array['There are 1 to 1000 readings, each between 0 and 100.']::text[], '[{"input":"5\n80 65 90 42 77\n","output":"Highest: 90\nLowest: 42\nDifference: 48\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Read the first value before the loop, and use it as both the highest and the lowest.', 'Then compare each remaining value with both.', 'Use two separate `if` statements.']::text[], array['L02:11']::text[], array[]::text[], '[]', true),
+  ('C047', 47, 'trace-break-and-continue', 'Trace: break and continue', 'loop-control', 'trace', 'easy', 'Two short loops that differ in one word.', 'c', 7, 'See the difference between break and continue.', 'Work out what this program prints. Every `printf` ends with a new line.', 'The program reads no input.', 'Type every line of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    for (int i = 1; i <= 5; i++)
+    {
+        if (i == 3)
+        {
+            break;
+        }
+        printf("A%d\n", i);
+    }
+
+    int sum = 0;
+    for (int i = 1; i <= 6; i++)
+    {
+        if (i % 2 != 0)
+        {
+            continue;
+        }
+        printf("B%d\n", i);
+        sum += i;
+    }
+    printf("%d\n", sum);
+    return 0;
+}
+', array['`break` ends the loop at once. `continue` skips only the rest of the current turn.', 'In the first loop, `i` reaches 3 and the loop ends before printing it.', 'In the second loop, odd values are skipped, but the loop continues.']::text[], array['L04:6', 'L04:7', 'L05:10']::text[], array[]::text[], '[]', true),
+  ('C048', 48, 'infection-spread-table', 'Infection Spread Table', 'loops', 'program', 'intermediate', 'Two values depend on the previous turn of the loop.', 'c', 13, 'Model growth where each step builds on the one before.', 'A virus starts with **1** infected person on day 0. Every day, each infected person infects **2 more**, so the total becomes three times as large.
+
+Read a threshold and print a table with the day, the new infections that day and the total. Stop after the first day on which the total is **greater than** the threshold, then print how many days it took.
+
+On day 0 there is 1 new infection and the total is 1.', 'One integer: the threshold.', 'Print the heading `Day New Total`, one row for each day with single spaces, then `Days needed: ` and the number.', array['The threshold is between 1 and 1000000.']::text[], '[{"input":"30\n","output":"Day New Total\n0 1 1\n1 2 3\n2 6 9\n3 18 27\n4 54 81\nDays needed: 4\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Print day 0 before the loop, or set up the variables so that the first turn prints it.', 'Each day, the new infections are twice the old total.', 'Add the new infections to the total, then print.']::text[], array['L04:10', 'L04:11', 'L05:15', 'L05:16']::text[], array[]::text[], '[]', true),
+  ('C049', 49, 'fix-the-endless-loop', 'Fix the Endless Loop', 'loops', 'bugfix', 'easy', 'A short program with two loop mistakes.', 'c', 8, 'Find out why a loop never ends and repair it.', 'This program should print a countdown from a number to 1, then `Go!`. Instead it runs until it is stopped. Find and fix the mistakes.
+
+If you run it as it is, you will see a "ran for too long" or "printed too much" message.', 'One integer: the starting number.', 'Print the countdown, one number per line, then `Go!`.', array['The number is between 1 and 100.']::text[], '[{"input":"3\n","output":"3\n2\n1\nGo!\n"}]', '#include <stdio.h>
+
+int main()
+{
+    int n;
+    scanf("%d", &n);
+
+    while (n >= 0);
+    {
+        printf("%d\n", n);
+    }
+    printf("Go!\n");
+    return 0;
+}
+', array['A `while` loop ends only when its condition becomes false. What changes `n`?', 'Look closely at the end of the `while` line.', 'After that, check that the loop includes 1 but not 0.']::text[], array['L04:4']::text[], array[]::text[], '[]', true),
+  ('C050', 50, 'fibonacci-sequence', 'Fibonacci Sequence', 'loops', 'program', 'intermediate', 'Each value depends on the two before it.', 'c', 10, 'Update two variables together inside a loop.', 'The Fibonacci sequence starts with 0 and 1. Every later term is the sum of the two terms before it. Read `n` and print the first `n` terms on one line, separated by single spaces.', 'One integer: the number of terms.', 'Print the terms on one line.', array['`n` is between 1 and 45.']::text[], '[{"input":"8\n","output":"0 1 1 2 3 5 8 13\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Keep two variables: the current term and the next one.', 'Print the current term, then move both variables forward.', 'You need a temporary variable, because the new value uses both old ones.']::text[], array['L05:13']::text[], array[]::text[], '[]', true),
+  ('C051', 51, 'factorial-table', 'Factorial Table', 'nested-loops', 'program', 'intermediate', 'A growing product that needs a larger type.', 'c', 14, 'Choose a type that is large enough for the result.', 'The factorial of `n`, written `n!`, is the product of all whole numbers from 1 to `n`. Read a limit and print the factorial of every number from 1 up to it, in the form `4! = 24`.
+
+Factorials grow very fast. An `int` is already too small for 13!, so choose another type.', 'One integer: the limit.', 'Print one line for each number from 1 to the limit.', array['The limit is between 1 and 20.']::text[], '[{"input":"5\n","output":"1! = 1\n2! = 2\n3! = 6\n4! = 24\n5! = 120\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Each factorial is the previous one multiplied by the next number.', '`long long` can hold values up to about 9 × 10^18, which is enough for 20!.', 'Print a `long long` with `%lld`.']::text[], array['L05:13']::text[], array[]::text[], '[]', true),
+  ('C052', 52, 'numbers-with-exactly-three-divisors', 'Numbers with Exactly Three Divisors', 'nested-loops', 'program', 'intermediate', 'A counting loop inside a searching loop.', 'c', 14, 'Use an inner loop to test every number from the outer loop.', 'Read `N` and print every whole number from 1 to `N` that has **exactly 3 divisors**, one per line. For example, 4 has the divisors 1, 2 and 4.
+
+If there are none, print `None`.', 'One integer: N.', 'Print the numbers in increasing order, or `None`.', array['N is between 1 and 2000.']::text[], '[{"input":"10\n","output":"4\n9\n"},{"input":"3\n","output":"None\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['The outer loop picks each number. The inner loop counts its divisors.', 'Reset the divisor count to 0 at the start of every turn of the outer loop.', 'Keep a flag or a counter so that you know whether anything was printed.']::text[], array['L05:13', 'L05:14']::text[], array[]::text[], '[]', true),
+  ('C053', 53, 'star-and-number-triangles', 'Star and Number Triangles', 'nested-loops', 'program', 'easy', 'Two small patterns with the same loop structure.', 'c', 9, 'Link the inner loop''s length to the row number.', 'Read the number of rows and print two triangles, one after the other. The first is made of stars. In the second, each row repeats its own row number.', 'One integer: the number of rows.', 'Print the star triangle, then the number triangle, with nothing between them.', array['The number of rows is between 1 and 9.']::text[], '[{"input":"4\n","output":"*\n**\n***\n****\n1\n22\n333\n4444\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Row 1 has 1 character, row 2 has 2, and so on.', 'The inner loop runs `row` times, and then one `printf("\n")` ends the line.', 'For the second triangle, change only what the inner loop prints.']::text[], array['L06:17', 'L06:18']::text[], array[]::text[], '[]', true),
+  ('C054', 54, 'full-diamond', 'Full Diamond', 'nested-loops', 'program', 'advanced', 'Two mirrored halves, each with two inner loops.', 'c', 20, 'Break a pattern into rows, and each row into parts.', 'Read `n` and print a diamond of stars that is `n` rows high and `n` stars wide in the middle. A diamond needs an odd size, so if `n` is even, use `n + 1`.', 'One integer: n.', 'Print the diamond. Spaces after the last star in a row do not matter.', array['`n` is between 1 and 39.']::text[], '[{"input":"5\n","output":"  *\n ***\n*****\n ***\n  *\n"},{"input":"2\n","output":" *\n***\n *\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Work out the spaces and stars for each row on paper first. For n = 5 the stars are 1, 3, 5, 3, 1.', 'In the upper half, row `i` (starting from 0) has `n / 2 - i` spaces and `2 * i + 1` stars.', 'For the lower half, run the same code with `i` counting down from `n / 2 - 1` to 0.']::text[], array['L05:11', 'L05:12', 'L05:16']::text[], array[]::text[], '[]', true),
+  ('C055', 55, 'canteen-sales-by-day-and-item', 'Canteen Sales by Day and Item', 'nested-loops', 'program', 'intermediate', 'Row totals, column totals and a maximum in one program.', 'c', 18, 'Collect totals in two directions from one set of data.', 'A canteen records how many units of each item it sells every day. Read the number of days and items, then one line of sales for each day.
+
+Print the total for each day, then the total for each item across all days, and finally the best day. If two days are equal, the earlier one is the best.', 'The first line has the number of days and the number of items. Each following line has one day''s sales, with one whole number per item.', 'Print `Day N: total` for each day, `Item N: total` for each item, and then `Best day: N`.', array['There are 1 to 30 days and 1 to 10 items.', 'Sales are between 0 and 1000.']::text[], '[{"input":"2 3\n5 10 15\n20 0 20\n","output":"Day 1: 30\nDay 2: 40\nItem 1: 25\nItem 2: 10\nItem 3: 35\nBest day: 2\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['The outer loop is the day and the inner loop is the item.', 'A day''s total can be printed as soon as its line has been read. Item totals need an array with one place per item, starting at 0.', 'Compare each day''s total with the best one so far, using `>` so that the earlier day wins a tie.']::text[], array['L05:14']::text[], array[]::text[], '[]', true),
+  ('C056', 56, 'pairs-within-budget', 'Pairs Within Budget', 'nested-loops', 'program', 'intermediate', 'A nested loop that must not repeat pairs.', 'c', 14, 'Visit every pair exactly once.', 'You have a fixed budget and a list of product prices. Print every pair of different products whose combined price is **not more than** the budget. Products are numbered from 1.
+
+Print each pair once, with the smaller number first. If there is no such pair, print `No pairs`.', 'The first line has the number of products and the budget. The second line has the prices.', 'For each pair print `A and B: total`, ordered by A and then by B.', array['There are 2 to 50 products.', 'Prices and the budget are whole numbers between 1 and 1000000.']::text[], '[{"input":"4 500\n200 350 150 300\n","output":"1 and 3: 350\n1 and 4: 500\n2 and 3: 500\n3 and 4: 450\n"},{"input":"2 100\n80 90\n","output":"No pairs\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Store the prices in an array, because you need to look at them several times.', 'The outer loop picks the first product. The inner loop picks a **later** one.', 'Starting the inner loop at `i + 1` avoids repeats and avoids pairing a product with itself.']::text[], array['L05:14', 'L05:15']::text[], array[]::text[], '[]', true),
+  ('C057', 57, 'trace-counting-nested-iterations', 'Trace: Counting Nested Iterations', 'nested-loops', 'trace', 'easy', 'Count carefully, because the inner loop length changes.', 'c', 7, 'Count how many times a nested loop runs.', 'Work out what this program prints. The second pair of loops does not run the same number of times in every row.', 'The program reads no input.', 'Type all three lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int main()
+{
+    int count = 0;
+    for (int i = 0; i < 4; i++)
+    {
+        for (int j = 0; j < 6; j++)
+        {
+            count++;
+        }
+    }
+    printf("%d\n", count);
+
+    count = 0;
+    for (int i = 1; i <= 4; i++)
+    {
+        for (int j = 1; j <= i; j++)
+        {
+            count++;
+        }
+    }
+    printf("%d\n", count);
+
+    for (int i = 1; i <= 3; i++)
+    {
+        for (int j = 1; j <= 3; j++)
+        {
+            if (i == j)
+            {
+                printf("%d ", i * j);
+            }
+        }
+    }
+    printf("\n");
+    return 0;
+}
+', array['For the first pair, multiply the number of rows by the number of turns in each row.', 'In the second pair, the inner loop runs `i` times, so add 1 + 2 + 3 + 4.', 'The last line prints the values that `i * j` has on the diagonal, where `i` equals `j`.']::text[], array['L05:9', 'L01:7']::text[], array[]::text[], '[]', true),
   ('C058', 58, 'celsius-to-fahrenheit', 'Celsius to Fahrenheit', 'functions', 'function', 'easy', 'One parameter, one formula and one return value.', 'c', 8, 'Write a function that takes an argument and returns a calculated value.', 'A weather app needs to convert temperatures. Complete the function `celsiusToFahrenheit` so that it returns the Fahrenheit value for a temperature in Celsius.
 
 Multiply by nine fifths, then add 32. Submit **only the function**. Our `main()` reads a temperature, calls your function, and prints the result with two decimal places.', 'One decimal number: the temperature in Celsius. Our `main()` reads it for you.', 'Return the Fahrenheit value. Do not print it.', array['The temperature is between -273.15 and 1000.', 'Do not write your own `main()`.']::text[], '[{"input":"37\n","output":"98.60\n"},{"input":"100\n","output":"212.00\n"}]', 'float celsiusToFahrenheit(float c)
@@ -98,7 +830,447 @@ Multiply by nine fifths, then add 32. Submit **only the function**. Our `main()`
     // Return the temperature in Fahrenheit
 
 }
-', array['The function must use `return` to send the answer back.', '`9 / 5` divides two integers, which gives 1 in C.', 'Write `9.0 / 5.0` so that the division keeps its decimal part.']::text[], array['L06:7']::text[], true),
+', array['The function must use `return` to send the answer back.', '`9 / 5` divides two integers, which gives 1 in C.', 'Write `9.0 / 5.0` so that the division keeps its decimal part.']::text[], array['L06:7']::text[], array[]::text[], '[]', true),
+  ('C059', 59, 'maximum-of-three', 'Maximum of Three', 'functions', 'function', 'easy', 'Three parameters and two comparisons.', 'c', 8, 'Return a result from a function that compares its parameters.', 'Complete `maxOfThree` so that it returns the largest of three integers. Submit **only the function**. Our `main()` reads the numbers and prints what you return.', 'One line with three integers. Our `main()` reads them for you.', 'Return the largest value. Do not print it.', array['Do not write your own `main()`.']::text[], '[{"input":"4 9 2\n","output":"9\n"},{"input":"-5 -2 -8\n","output":"-2\n"}]', 'int maxOfThree(int a, int b, int c)
+{
+    // Return the largest of a, b and c
+
+}
+', array['Assume that the first value is the largest.', 'Compare it with the second value, then with the third, and replace it when needed.', 'Do not start your maximum at 0. All three numbers might be negative.']::text[], array['L06:14', 'L06:15']::text[], array[]::text[], '[]', true),
+  ('C060', 60, 'grade-report-in-three-functions', 'Grade Report in Three Functions', 'functions', 'program', 'easy', 'Three functions that pass results to each other.', 'c', 14, 'Split a program into functions that each do one job.', 'Write a program with three functions:
+
+1. `computeAverage` takes three marks and returns their average.
+2. `getGrade` takes an average and returns a letter: `A` for 90 and above, `B` for 80 and above, `C` for 70 and above, `D` for 60 and above, otherwise `F`.
+3. `printReport` prints the average with one decimal place, and the grade.
+
+Call them from `main()`.', 'One line with three whole-number marks.', 'Print one line such as `Average: 81.0 | Grade: B`.', array['Marks are between 0 and 100.']::text[], '[{"input":"85 90 68\n","output":"Average: 81.0 | Grade: B\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['`computeAverage` should return a `float` or `double`. Divide by `3.0`.', '`getGrade` returns a `char`, such as `''A''`.', 'Decide the grade from the exact average, not from the rounded one that you print.']::text[], array['L06:12', 'L06:13']::text[], array[]::text[], '[]', true),
+  ('C061', 61, 'number-classification', 'Number Classification', 'functions', 'program', 'intermediate', 'Three yes-or-no functions and input checking.', 'c', 18, 'Write functions that return 1 or 0 and combine their answers.', 'Read a number and report whether it is even, prime and perfect. Write one function for each question: `isEven`, `isPrime` and `isPerfect`. Each returns 1 for yes and 0 for no.
+
+A perfect number equals the sum of its proper divisors, like 6 = 1 + 2 + 3. If the number is not greater than 0, print only `Invalid input`.', 'One integer.', 'Print `Even: `, `Prime: ` and `Perfect: ` on three lines, each followed by `yes` or `no`.', array['The number is at most 1000000.']::text[], '[{"input":"6\n","output":"Even: yes\nPrime: no\nPerfect: yes\n"},{"input":"-4\n","output":"Invalid input\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['A function can return a condition directly: `return n % 2 == 0;`', 'Remember that 1 is neither prime nor perfect.', 'To avoid writing the same if-else three times, write a small function that prints `yes` or `no`.']::text[], array['L06:16']::text[], array[]::text[], '[]', true),
+  ('C062', 62, 'reverse-and-palindrome-number', 'Reverse and Palindrome Number', 'functions', 'function', 'intermediate', 'One function builds on the other.', 'c', 14, 'Reuse one function inside another.', 'Complete two functions:
+
+1. `reverseNumber` returns the number with its digits in reverse order, so 472 becomes 274.
+2. `isPalindrome` returns 1 if a number reads the same forwards and backwards, and 0 if it does not. It should call `reverseNumber`.
+
+Submit **only the two functions**.', 'One integer. Our `main()` reads it for you.', 'Our `main()` prints the reversed number, then `Palindrome` or `Not a palindrome`.', array['The number is between 0 and 99999999.', 'Zeros at the end disappear when reversed, so 120 becomes 21.']::text[], '[{"input":"1331\n","output":"1331\nPalindrome\n"},{"input":"120\n","output":"21\nNot a palindrome\n"}]', 'int reverseNumber(int n)
+{
+    // Return n with its digits reversed
+
+}
+
+int isPalindrome(int n)
+{
+    // Return 1 if n is a palindrome, otherwise 0
+
+}
+', array['Take the last digit with `n % 10`, and remove it with `n / 10`.', 'Build the result with `reversed = reversed * 10 + digit`.', '`isPalindrome` needs only one comparison.']::text[], array['L06:16']::text[], array[]::text[], '[]', true),
+  ('C063', 63, 'gcd-and-lcm', 'GCD and LCM', 'functions', 'function', 'intermediate', 'Euclid''s algorithm, then one formula.', 'c', 14, 'Turn a described algorithm into a loop.', 'Complete two functions for positive integers:
+
+1. `gcd` returns the greatest common divisor. Use Euclid''s method: while `b` is not 0, replace the pair `(a, b)` with `(b, a % b)`. When `b` is 0, the answer is `a`.
+2. `lcm` returns the least common multiple, which is `a * b` divided by their GCD.
+
+Submit **only the two functions**.', 'One line with two integers. Our `main()` reads them for you.', 'Our `main()` prints `GCD: ` and `LCM: ` with the values you return.', array['Both numbers are between 1 and 40000.']::text[], '[{"input":"12 18\n","output":"GCD: 6\nLCM: 36\n"}]', 'int gcd(int a, int b)
+{
+    // Return the greatest common divisor
+
+}
+
+int lcm(int a, int b)
+{
+    // Return the least common multiple
+
+}
+', array['Both values change at the same time, so save `a % b` in a temporary variable first.', 'Follow 12 and 18 on paper: (12, 18), (18, 12), (12, 6), (6, 0).', 'In `lcm`, divide before you multiply: `a / gcd(a, b) * b`. This keeps the numbers small.']::text[], array['L06:16']::text[], array[]::text[], '[]', true),
+  ('C064', 64, 'event-committee-selection', 'Event Committee Selection', 'functions', 'program', 'intermediate', 'Input checks, two functions and a formula.', 'c', 16, 'Validate input, including input that is not a number.', 'How many different committees of `r` students can be chosen from `n` students, when the order does not matter? The formula is `n! / (r! × (n − r)!)`.
+
+Write a function `factorial` and a function `combination` that uses it. Print `Invalid input` if:
+
+1. the input is not two whole numbers,
+2. either number is negative,
+3. `r` is greater than `n`, or
+4. `n` is greater than 12.', 'One line that should contain two integers: n and r.', 'Print `Committees: ` followed by the number, or `Invalid input`.', array['The input may contain words instead of numbers.']::text[], '[{"input":"5 2\n","output":"Committees: 10\n"},{"input":"4 6\n","output":"Invalid input\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['`scanf` returns how many values it read. Check that it is 2.', '0! is 1, so a product that starts at 1 already handles it.', 'Why is the limit 12? Because 13! does not fit in an `int`.']::text[], array['L06:17']::text[], array[]::text[], '[]', true),
+  ('C065', 65, 'electricity-tariff-in-functions', 'Electricity Tariff in Functions', 'functions', 'program', 'intermediate', 'Four functions and four price bands.', 'c', 16, 'Give input, calculation and output their own functions.', 'An electricity company charges a **fixed Rs. 1500 for the first 100 units**, even if fewer are used. After that it charges Rs. 18 per unit from 101 to 200, Rs. 25 per unit from 201 to 300, and Rs. 35 per unit above 300.
+
+Write `inputUnits`, `calculateBill` and `displayBill`, and call them from `main()`. If the units are negative, print `Error: units cannot be negative` and nothing else.', 'One integer: the units used.', 'Print `Units: ` and the units, then `Bill: Rs. ` and the bill with two decimal places.', array['The units are at most 100000.']::text[], '[{"input":"250\n","output":"Units: 250\nBill: Rs. 4550.00\n"},{"input":"-20\n","output":"Error: units cannot be negative\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['0 to 100 units all cost the same fixed amount.', 'For 250 units: 1500 for the first 100, then 100 × 18, then 50 × 25.', '`calculateBill` should only calculate and return. Leave the printing to `displayBill`.']::text[], array['L06:18', 'L06:19']::text[], array[]::text[], '[]', true),
+  ('C066', 66, 'bank-kiosk-menu', 'Bank Kiosk Menu', 'functions', 'program', 'advanced', 'A menu loop, three functions and several rejected cases.', 'c', 22, 'Combine a loop, a switch and functions that return an updated value.', 'A bank kiosk starts with a balance of **Rs. 10000** and reads commands until the customer exits:
+
+Command 1 is followed by an amount to deposit. Command 2 is followed by an amount to withdraw. Command 3 prints `Balance: Rs. X`. Command 4 prints `Goodbye` and stops. For any other command, print `Invalid choice`.
+
+For a deposit or withdrawal that is not greater than 0, print `Invalid amount`. For a withdrawal, check next whether it is more than 20000 and print `Limit is Rs. 20000`, and then whether it is more than the balance and print `Insufficient funds`. A rejected command does not change the balance, and a successful deposit or withdrawal prints nothing.', 'Several commands separated by spaces or new lines, ending with 4.', 'Print the messages described above, one per line.', array['Amounts are whole numbers.', 'Command 4 always appears.']::text[], '[{"input":"1 5000\n3\n2 16000\n2 4000\n3\n4\n","output":"Balance: Rs. 15000\nInsufficient funds\nBalance: Rs. 11000\nGoodbye\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Use `do while` with a `switch` inside, and stop when the choice is 4.', '`deposit` and `withdraw` take the balance and the amount, and return the new balance. If the amount is rejected, return the old one.', 'Store the result: `balance = deposit(balance, amount);`']::text[], array['L06:18']::text[], array[]::text[], '[]', true),
+  ('C067', 67, 'trace-local-and-global-variables', 'Trace: Local and Global Variables', 'scope', 'trace', 'easy', 'Three variables, two of which share a name.', 'c', 8, 'Tell local and global variables apart.', 'Two different variables in this program are called `total`. Work out what is printed.', 'The program reads no input.', 'Type all four lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+int total = 10;
+
+void add(int n)
+{
+    int total = 0;
+    total += n;
+    printf("%d\n", total);
+}
+
+void addGlobal(int n)
+{
+    total += n;
+}
+
+int main()
+{
+    add(5);
+    add(7);
+    printf("%d\n", total);
+    addGlobal(5);
+    addGlobal(7);
+    printf("%d\n", total);
+    return 0;
+}
+', array['`total` outside every function is global. The `total` inside `add` is a separate local variable.', '`add` changes only its own local variable, and that one is created again for every call.', '`addGlobal` has no local `total`, so it uses the global one.']::text[], array['L06:9']::text[], array[]::text[], '[]', true),
+  ('C068', 68, 'replace-negatives-with-zero', 'Replace Negatives with Zero', 'arrays-1d', 'program', 'easy', 'One pass to change the array and two to print it.', 'c', 9, 'Update array elements inside a loop.', 'Read a list of integers into an array. Print the original list, replace every negative number with 0, then print the updated list.', 'The first line has the number of values. The second line has the values.', 'Print `Original: ` and the values, then `Updated: ` and the values. Separate values with single spaces.', array['There are 1 to 100 values, each between -1000 and 1000.']::text[], '[{"input":"6\n5 -3 8 -1 10 4\n","output":"Original: 5 -3 8 -1 10 4\nUpdated: 5 0 8 0 10 4\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Use one loop to read, one to print, one to change and one to print again.', 'The valid indexes are 0 to `n - 1`.', 'To change an element, assign to it: `values[i] = 0;`']::text[], array['L07:13']::text[], array[]::text[], '[]', true),
+  ('C069', 69, 'count-occurrences', 'Count Occurrences', 'arrays-1d', 'program', 'easy', 'One loop, one comparison and a counter.', 'c', 8, 'Count the matches in an array.', 'Read a list of integers, then one more number to look for. Print how many times it appears, such as `4 appears 3 times`. If it does not appear at all, print `4 was not found`.', 'The first line has the number of values, the second line has the values, and the third line has the number to look for.', 'Print one line. Use the word `times` even when the count is 1.', array['There are 1 to 100 values.']::text[], '[{"input":"8\n7 4 2 9 4 6 7 4\n4\n","output":"4 appears 3 times\n"},{"input":"3\n1 2 3\n9\n","output":"9 was not found\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Read the whole array first, because the number to look for comes after it.', 'Start a counter at 0 and add 1 for every match.', 'Decide which message to print after the loop, not inside it.']::text[], array['L07:13', 'L07:14']::text[], array[]::text[], '[]', true),
+  ('C070', 70, 'household-electricity-analyzer', 'Household Electricity Analyzer', 'arrays-1d', 'program', 'intermediate', 'Four results from one array.', 'c', 16, 'Calculate several statistics from an array without sorting it.', 'An electricity company records the units used by **10 households**. Read the ten values and print:
+
+1. the total consumption,
+2. the household with the highest consumption, numbered from 1, and its units,
+3. how many households used **more than 300** units, and
+4. the average, with two decimal places.
+
+If two households tie for the highest, print the one that comes first.', 'Ten integers separated by spaces or new lines.', 'Print four lines in the form shown in the sample.', array['Each value is between 0 and 100000.']::text[], '[{"input":"120 350 280 410 190 300 450 210 330 160\n","output":"Total: 2800\nHighest: household 7 with 450\nAbove 300: 4\nAverage: 280.00\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Remember the **index** of the highest value. From it you can get both the household number and the units.', 'Household numbers start at 1 and indexes start at 0.', 'Exactly 300 is not more than 300.']::text[], array['L07:14', 'L07:15']::text[], array[]::text[], '[]', true),
+  ('C071', 71, 'linear-search', 'Linear Search', 'arrays-1d', 'function', 'easy', 'A search loop that can end early.', 'c', 9, 'Write a linear search that returns a position.', 'Complete `findIndex` so that it returns the index of the **first** element equal to `value`, or `-1` if it is not in the array. Submit **only the function**.', 'Our `main()` reads the number of elements, the elements, and then the value to find.', 'Return the index, counting from 0. Our `main()` prints it.', array['The array has 1 to 100 elements.']::text[], '[{"input":"5\n14 8 25 11 30\n25\n","output":"2\n"},{"input":"3\n1 2 3\n7\n","output":"-1\n"}]', 'int findIndex(int arr[], int size, int value)
+{
+    // Return the first index of value, or -1
+
+}
+', array['Check the elements from index 0 onwards.', 'When you find a match, `return i;` ends the function at once.', 'Return -1 only **after** the loop, when every element has been checked.']::text[], array['L07:11', 'L07:12']::text[], array[]::text[], '[]', true),
+  ('C072', 72, 'reverse-an-array-in-place', 'Reverse an Array in Place', 'arrays-functions', 'function', 'intermediate', 'Swapping in place needs the right stopping point.', 'c', 12, 'Change the caller''s array from inside a function.', 'Complete `reverseArray` so that it reverses the array **in place**, without using a second array. Submit **only the function**.', 'Our `main()` reads the number of elements and the elements.', 'Do not print anything. Our `main()` prints the array after your function has changed it.', array['The array has 1 to 100 elements.']::text[], '[{"input":"5\n1 2 3 4 5\n","output":"5 4 3 2 1\n"}]', 'void reverseArray(int arr[], int n)
+{
+    // Reverse the array in place
+
+}
+', array['Swap the first element with the last, the second with the second last, and so on.', 'The partner of index `i` is `n - 1 - i`.', 'Stop in the middle. If you go through the whole array, every pair is swapped twice and nothing changes.']::text[], array['L08:30', 'L08:31']::text[], array[]::text[], '[]', true),
+  ('C073', 73, 'trace-array-or-copy', 'Trace: Array or Copy?', 'arrays-functions', 'trace', 'easy', 'Two similar functions with different effects.', 'c', 8, 'See that arrays are shared but ordinary variables are copied.', 'Work out what this program prints. Think about what each function really receives.', 'The program reads no input.', 'Type all three lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+void bonus(int x)
+{
+    x = x + 5;
+    printf("%d\n", x);
+}
+
+void raise(int arr[], int length)
+{
+    for (int i = 0; i < length; i++)
+    {
+        arr[i] = arr[i] + 5;
+    }
+}
+
+int main()
+{
+    int score = 50;
+    int marks[3] = {60, 70, 80};
+
+    bonus(score);
+    printf("%d\n", score);
+
+    raise(marks, 2);
+    printf("%d %d %d\n", marks[0], marks[1], marks[2]);
+    return 0;
+}
+', array['`bonus` receives a copy of `score`. Changing a copy does not change the original.', '`raise` receives the address of the array, so it changes the original elements.', '`raise` is told that the length is 2, so it changes only the first two elements.']::text[], array['L07:7', 'L07:8', 'L08:16']::text[], array[]::text[], '[]', true),
+  ('C074', 74, 'temperature-report', 'Temperature Report', 'arrays-functions', 'program', 'intermediate', 'Three functions on one array, plus names for the days.', 'c', 16, 'Write small array functions and combine their results.', 'Read the temperatures of one week, from Monday to Sunday, and a limit. Print the average with two decimal places, the **name of the hottest day**, and how many days were **hotter than** the limit.
+
+Write three functions: one returns the average, one returns the **index** of the hottest day, and one returns the number of days above the limit. If two days tie, use the earlier one.', 'The first line has seven decimal numbers. The second line has the limit.', 'Print `Average: `, `Hottest day: ` and `Days above limit: `, each followed by its value.', array['Temperatures are between -50 and 60.']::text[], '[{"input":"31.5 33.0 29.5 35.0 36.5 30.5 35.0\n32\n","output":"Average: 33.00\nHottest day: Friday\nDays above limit: 4\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Each function takes the array and its length.', 'Returning the index, not the temperature, lets `main` choose the day''s name.', 'A `switch` or an else-if ladder can turn an index from 0 to 6 into a name.']::text[], array['L08:31']::text[], array[]::text[], '[]', true),
+  ('C075', 75, 'student-and-subject-totals', 'Student and Subject Totals', 'arrays-2d', 'program', 'easy', 'The standard two passes over a table.', 'c', 12, 'Add up the rows and columns of a 2D array.', 'Three students take four subjects. Each row of the table holds one student''s marks. Print the total for each student, then the total for each subject.', 'Three lines with four whole numbers each.', 'Print `Student N: total` three times, then `Subject N: total` four times.', array['Marks are between 0 and 100.']::text[], '[{"input":"70 80 90 60\n85 75 65 95\n50 60 70 80\n","output":"Student 1: 300\nStudent 2: 320\nStudent 3: 260\nSubject 1: 205\nSubject 2: 215\nSubject 3: 225\nSubject 4: 235\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Declare `int marks[3][4];`, which means 3 rows and 4 columns.', 'For the students, the outer loop goes over rows. For the subjects, it goes over columns.', 'Set the sum back to 0 at the start of every row or column.']::text[], array['L08:20', 'L08:21']::text[], array[]::text[], '[]', true),
+  ('C076', 76, 'transpose-a-matrix', 'Transpose a Matrix', 'arrays-2d', 'program', 'intermediate', 'Simple once rows and columns are kept apart.', 'c', 12, 'Swap rows and columns when printing or storing a table.', 'Read a table of integers and print its **transpose**: the first row becomes the first column, the second row becomes the second column, and so on.', 'The first line has the number of rows and columns. The table follows, one row per line.', 'Print the transposed table, with single spaces between the values of a row.', array['There are 1 to 10 rows and 1 to 10 columns.']::text[], '[{"input":"2 3\n1 2 3\n4 5 6\n","output":"1 4\n2 5\n3 6\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['A table with 2 rows and 3 columns becomes one with 3 rows and 2 columns.', 'The element in row `i`, column `j` moves to row `j`, column `i`.', 'When printing, the outer loop runs over the **original columns**.']::text[], array['L08:22', 'L08:23']::text[], array[]::text[], '[]', true),
+  ('C077', 77, 'diagonal-sum-and-symmetry', 'Diagonal Sum and Symmetry', 'arrays-2d', 'program', 'intermediate', 'A diagonal sum and a check over pairs.', 'c', 14, 'Use the relation between row and column indexes.', 'Read a square matrix. Print the sum of its main diagonal, which runs from the top left to the bottom right. Then print `Symmetric` if the element in row i, column j always equals the element in row j, column i. Otherwise print `Not symmetric`.', 'The first line has the size n. The matrix follows, with n rows of n integers.', 'Print `Diagonal sum: ` and the sum, then the result on the next line.', array['n is between 1 and 10.']::text[], '[{"input":"3\n1 2 3\n2 5 6\n3 6 9\n","output":"Diagonal sum: 15\nSymmetric\n"},{"input":"2\n1 2\n3 4\n","output":"Diagonal sum: 5\nNot symmetric\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['On the main diagonal, the row index equals the column index, so one loop is enough for the sum.', 'Assume that the matrix is symmetric and look for a pair that proves it is not.', 'Use a flag, and print the result once, after the loops.']::text[], array['L08:31']::text[], array[]::text[], '[]', true),
+  ('C078', 78, 'shop-sales-analysis', 'Shop Sales Analysis', 'arrays-2d', 'program', 'advanced', 'Four related results, where totals must be stored and compared.', 'c', 22, 'Analyse a table by row and by column, using functions.', 'A shop has several salesmen. Each row of a table holds one salesman''s sales for each day. Print the total for every salesman and every day, then the best salesman and the best day. If there is a tie, the lower number wins.
+
+Organise the program with functions, for example `rowTotal` and `columnTotal`.', 'The first line has the number of salesmen and days. The table follows, one salesman per line.', 'Print `Salesman N: total` lines, then `Day N: total` lines, then `Best salesman: N` and `Best day: N`.', array['There are 1 to 10 salesmen and 1 to 7 days.', 'Sales are whole numbers between 0 and 100000.']::text[], '[{"input":"3 4\n12 15 9 20\n22 8 14 11\n7 19 21 13\n","output":"Salesman 1: 56\nSalesman 2: 55\nSalesman 3: 60\nDay 1: 41\nDay 2: 42\nDay 3: 44\nDay 4: 44\nBest salesman: 3\nBest day: 3\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['A 2D array parameter needs its number of columns: `int rowTotal(int sales[][7], int row, int days)`.', 'Compare each total with the best so far, and use `>` so that the earlier one wins a tie.', 'Start the best as number 1 and its total, then check the others.']::text[], array['L08:31']::text[], array[]::text[], '[]', true),
+  ('C079', 79, 'sum-to-n', 'Sum to N', 'recursion', 'function', 'easy', 'The simplest recursion with a return value.', 'c', 8, 'Write a base case and a recursive case.', 'Complete `sumToN` so that it returns 1 + 2 + 3 + ... + n. Use **recursion** and no loop. Submit **only the function**.
+
+The checker sees only the result, so using recursion is up to you. It is the point of the exercise.', 'One integer. Our `main()` reads it for you.', 'Return the sum. Our `main()` prints it.', array['n is between 0 and 10000. The answer for 0 is 0.']::text[], '[{"input":"5\n","output":"15\n"}]', 'int sumToN(int n)
+{
+    // Base case
+
+    // Recursive case
+
+}
+', array['What is the smallest input whose answer you already know?', 'The sum up to `n` is `n` plus the sum up to `n - 1`.', 'Write the base case first, so that the calls stop.']::text[], array['L08:30']::text[], array[]::text[], '[]', true),
+  ('C080', 80, 'multiply-by-adding', 'Multiply by Adding', 'recursion', 'function', 'intermediate', 'One recursive step, but with two parameters.', 'c', 12, 'Decide which parameter gets smaller.', 'Complete `multiply` so that it returns `a × b` using only **addition** and **recursion**, without the `*` operator. Both numbers are 0 or more. Submit **only the function**.', 'One line with two integers. Our `main()` reads them for you.', 'Return the product. Our `main()` prints it.', array['`a` is between 0 and 1000, and `b` is between 0 and 5000.']::text[], '[{"input":"6 4\n","output":"24\n"}]', 'int multiply(int a, int b)
+{
+    // Use addition and recursion only
+
+}
+', array['6 × 4 is 6 + 6 × 3. Which number became smaller?', 'Anything multiplied by 0 is 0. That is your base case.', 'Each call should keep `a` the same and make `b` smaller by 1.']::text[], array['L08:30']::text[], array[]::text[], '[]', true),
+  ('C081', 81, 'print-in-binary', 'Print in Binary', 'recursion', 'function', 'intermediate', 'The print must be placed on the right side of the call.', 'c', 13, 'Use work after the recursive call to reverse an order.', 'Complete `printBinary` so that it prints a number in binary, using **recursion**. Submit **only the function**.
+
+The last binary digit of `n` is `n % 2`. The digits before it are the binary form of `n / 2`.', 'One integer. Our `main()` reads it for you.', 'Print the binary digits, without spaces or a new line. Our `main()` ends the line.', array['The number is between 0 and 1000000000.']::text[], '[{"input":"13\n","output":"1101\n"},{"input":"0\n","output":"0\n"}]', 'void printBinary(int n)
+{
+    // Print n in binary
+
+}
+', array['For 13, the remainders appear in the order 1, 0, 1, 1, which is backwards.', 'If you print **after** the recursive call, the first remainder is printed last.', 'Numbers 0 and 1 are their own binary form, which gives you a base case.']::text[], array['L08:30']::text[], array[]::text[], '[]', true),
+  ('C082', 82, 'trace-before-and-after-the-call', 'Trace: Before and After the Call', 'recursion', 'trace', 'intermediate', 'Printing happens both before and after the call.', 'c', 10, 'Follow the winding and unwinding of recursive calls.', 'Work out what this program prints. Write down the calls as a stack.', 'The program reads no input.', 'Type both lines of output.', array[]::text[], '[]', '#include <stdio.h>
+
+void show(int n)
+{
+    if (n == 0)
+    {
+        printf("* ");
+        return;
+    }
+    printf("%d ", n);
+    show(n - 1);
+    printf("%d ", n);
+}
+
+int mystery(int n)
+{
+    if (n < 10)
+    {
+        return n;
+    }
+    return mystery(n / 10) + n % 10;
+}
+
+int main()
+{
+    show(3);
+    printf("\n");
+    printf("%d\n", mystery(2046));
+    return 0;
+}
+', array['Everything before the recursive call runs on the way down: 3, 2, 1.', 'Everything after the call runs on the way back up, in the opposite order.', 'In `mystery`, find the value of the smallest call first, then work back up.']::text[], array['L08:11', 'L08:12']::text[], array[]::text[], '[]', true),
+  ('C083', 83, 'fix-the-missing-base-case', 'Fix the Missing Base Case', 'recursion', 'bugfix', 'intermediate', 'The program works for half of the inputs.', 'c', 12, 'Find an input that skips the base case.', 'The function `stepSum` should add a number and every second number below it, down to 1 or 2. So 7 gives 7 + 5 + 3 + 1 = 16, and 6 gives 6 + 4 + 2 = 12.
+
+It is correct for even numbers, but for odd numbers the program crashes. Find the reason and repair the function.', 'One integer.', 'Print the sum.', array['The number is between 0 and 1000.']::text[], '[{"input":"6\n","output":"12\n"},{"input":"7\n","output":"16\n"}]', '#include <stdio.h>
+
+int stepSum(int n)
+{
+    if (n == 0)
+    {
+        return 0;
+    }
+    return n + stepSum(n - 2);
+}
+
+int main()
+{
+    int n;
+    scanf("%d", &n);
+    printf("%d\n", stepSum(n));
+    return 0;
+}
+', array['Follow the calls for 5 on paper: 5, 3, 1 and then?', 'The base case is tested with `==`. Can the value jump over it?', 'A base case should catch every input that has gone far enough, not just one exact value.']::text[], array['L08:12']::text[], array[]::text[], '[]', true),
+  ('C084', 84, 'smallest-element-recursively', 'Smallest Element, Recursively', 'recursion-arrays', 'function', 'intermediate', 'Recursion on a shrinking array length.', 'c', 13, 'Combine one element with the answer for a smaller array.', 'Complete `recursiveMinimum` so that it returns the smallest element of an array, using **recursion** and no loop. Submit **only the function**.', 'Our `main()` reads the number of elements and the elements.', 'Return the smallest value. Our `main()` prints it.', array['The array has 1 to 1000 elements.']::text[], '[{"input":"6\n12 45 7 89 23 56\n","output":"7\n"}]', 'int recursiveMinimum(int arr[], int size)
+{
+    // Return the smallest element
+
+}
+', array['An array with one element is the base case. What is its minimum?', 'Ask for the minimum of the first `size - 1` elements, and compare it with the last element.', 'Store the recursive result in a variable. Calling the function twice makes the program extremely slow.']::text[], array['L08:31']::text[], array[]::text[], '[]', true),
+  ('C085', 85, 'is-it-sorted', 'Is It Sorted?', 'recursion-arrays', 'function', 'intermediate', 'The answer combines two conditions.', 'c', 12, 'Express a property of an array through a smaller array.', 'Complete `isSorted` so that it returns 1 if the array is in **ascending order**, and 0 if it is not. Equal neighbours are allowed. Use **recursion** and no loop. Submit **only the function**.', 'Our `main()` reads the number of elements and the elements.', 'Return 1 or 0. Our `main()` prints `Sorted` or `Not sorted`.', array['The array has 0 to 1000 elements.']::text[], '[{"input":"5\n1 3 3 7 9\n","output":"Sorted\n"},{"input":"4\n1 5 4 6\n","output":"Not sorted\n"}]', 'int isSorted(int arr[], int n)
+{
+    // Return 1 if the array is in ascending order, otherwise 0
+
+}
+', array['An array with 0 or 1 elements is always sorted.', 'Compare the last two elements, `arr[n - 2]` and `arr[n - 1]`.', 'If they are in the wrong order, the answer is 0 at once. Otherwise it depends on the first `n - 1` elements.']::text[], array['L08:32']::text[], array[]::text[], '[]', true),
+  ('C086', 86, 'recursive-binary-search', 'Recursive Binary Search', 'recursion-arrays', 'function', 'advanced', 'Two index limits, and half of the array is discarded each time.', 'c', 20, 'Implement binary search with the right limits.', 'In a **sorted** array you can search much faster than one element at a time. Compare the key with the middle element. If they are equal, you are done. If the key is smaller, search only the left half. Otherwise search only the right half.
+
+Complete `binarySearch` with **recursion**. It searches from index `low` to index `high`, both included, and returns the index of `key`, or -1 if it is not there. Submit **only the function**.', 'Our `main()` reads the number of elements, the sorted elements, and the key.', 'Return the index, counting from 0, or -1. Our `main()` prints it.', array['There are 1 to 1000 elements in ascending order, and all are different.']::text[], '[{"input":"10\n2 5 8 12 16 23 38 56 72 91\n23\n","output":"5\n"},{"input":"10\n2 5 8 12 16 23 38 56 72 91\n40\n","output":"-1\n"}]', 'int binarySearch(int arr[], int low, int high, int key)
+{
+    // Return the index of key, or -1
+
+}
+', array['When `low` is greater than `high`, there is nothing left to search.', 'The middle index is `(low + high) / 2`.', 'Leave the middle element out of the next search: use `mid - 1` or `mid + 1`.']::text[], array['L08:32']::text[], array[]::text[], '[]', true),
+  ('C087', 87, 'sort-three-through-pointers', 'Sort Three Through Pointers', 'pointers', 'function', 'intermediate', 'Swaps through pointers, in the right order.', 'c', 13, 'Change several variables of the caller through pointers.', 'Complete `reorder` so that the three variables it points to end up in **ascending order**: the smallest in `*a`, the middle one in `*b` and the largest in `*c`. Submit **only the function**.', 'One line with three integers. Our `main()` reads them for you.', 'Do not print anything. Our `main()` prints the three variables after your function has changed them.', array['Do not write your own `main()`.']::text[], '[{"input":"9 2 5\n","output":"2 5 9\n"}]', 'void reorder(int *a, int *b, int *c)
+{
+    // Put the three values in ascending order
+
+}
+', array['`*a` is the value, and `a` is only its address. Compare and swap the values.', 'Swapping needs a temporary `int`. A helper function `swap(int *x, int *y)` keeps the code short.', 'Three steps are enough: put `*a` and `*b` in order, then `*b` and `*c`, then `*a` and `*b` again.']::text[], array['L10:19']::text[], array[]::text[], '[]', true),
+  ('C088', 88, 'count-signs-through-pointers', 'Count Signs Through Pointers', 'pointers', 'function', 'intermediate', 'One loop, with three results returned through pointers.', 'c', 12, 'Return more than one value from a function.', 'A function can return only one value, but it can store several results through pointers. Complete `countSigns` so that it counts the positive, zero and negative values of an array and stores the counts in `*positive`, `*zero` and `*negative`. Submit **only the function**.', 'Our `main()` reads the number of elements and the elements.', 'Do not print anything. Our `main()` prints the three counts.', array['The array has 1 to 100 elements.', 'Our `main()` does not set the three counters to 0 for you.']::text[], '[{"input":"8\n3 -1 0 7 -5 0 2 -8\n","output":"Positive: 3\nZero: 2\nNegative: 3\n"}]', 'void countSigns(int arr[], int size, int *positive, int *zero, int *negative)
+{
+    // Store the three counts through the pointers
+
+}
+', array['Set all three counters to 0 before the loop, for example `*positive = 0;`.', 'Add 1 to the counter that matches each element.', '`*positive++` moves the pointer instead of changing the value. Write `(*positive)++` or `*positive += 1`.']::text[], array['L10:19']::text[], array[]::text[], '[]', true),
+  ('C089', 89, 'find-an-index-with-pointer-arithmetic', 'Find an Index with Pointer Arithmetic', 'pointer-arithmetic', 'function', 'intermediate', 'A familiar search, written with pointers.', 'c', 12, 'Walk through an array with pointer arithmetic.', 'Complete `findIndexOf` so that it returns the index of the first element equal to `value`, or -1 if there is none. Use **pointer arithmetic** instead of square brackets. Submit **only the function**.
+
+The checker sees only the result, so avoiding `[ ]` is up to you. It is the point of the exercise.', 'Our `main()` reads the number of elements, the elements, and then the value to find.', 'Return the index, counting from 0. Our `main()` prints it.', array['The array has 0 to 100 elements.']::text[], '[{"input":"5\n10 20 30 40 50\n40\n","output":"3\n"}]', 'int findIndexOf(int *arr, int length, int value)
+{
+    // Return the index of value, or -1
+
+}
+', array['`*(arr + i)` is the same element as `arr[i]`.', 'You can also move a pointer: start at `arr` and stop before `arr + length`.', 'If `p` points to the match, its index is `p - arr`.']::text[], array['L09:20']::text[], array[]::text[], '[]', true),
+  ('C090', 90, 'run-time-array-statistics', 'Run-Time Array Statistics', 'dynamic-memory', 'program', 'intermediate', 'The size is known only while the program runs.', 'c', 15, 'Allocate, check, use and free a dynamic array.', 'Read a number `n`, then `n` integers. Store them in an array created with `malloc`, then print the sum, the average with two decimal places, and how many values are **greater than the average**.
+
+Check that the allocation worked, and free the memory at the end.', 'The first line has n. The second line has the values.', 'Print `Sum: `, `Average: ` and `Above average: `, each followed by its value.', array['n is between 1 and 100000.', 'Each value is between -1000 and 1000.', 'The checker cannot see a missing `free`, but you should always write it.']::text[], '[{"input":"5\n10 20 30 40 60\n","output":"Sum: 160\nAverage: 32.00\nAbove average: 2\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Include `<stdlib.h>` and write `int *values = malloc(n * sizeof *values);`', 'After allocation, use it like a normal array: `values[i]`.', 'You need the average before you can count, so the values must be stored.']::text[], array['L09:20']::text[], array[]::text[], '[]', true),
+  ('C091', 91, 'dynamic-bubble-sort', 'Dynamic Bubble Sort', 'dynamic-memory', 'program', 'intermediate', 'Nested loops, a swap and dynamic memory together.', 'c', 18, 'Write a bubble sort for an array on the heap.', 'Read a number `n`, then `n` integers, into a dynamically allocated array. Sort it in **ascending order** with bubble sort and print the result.
+
+Write the sort as a function: `void bubbleSortAsc(int *arr, int size)`. Free the memory at the end.', 'The first line has n. The second line has the values.', 'Print the sorted values on one line, separated by single spaces.', array['n is between 1 and 1000.']::text[], '[{"input":"6\n5 1 4 2 8 1\n","output":"1 1 2 4 5 8\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['Compare each pair of neighbours, and swap them when the left one is larger.', 'After one pass, the largest value is at the end. After two passes, the last two are in place.', 'With `size` elements, the inner loop must stop at `size - 1 - i`, because it looks at `j` and `j + 1`.']::text[], array['L09:21']::text[], array[]::text[], '[]', true),
+  ('C092', 92, 'allocate-through-a-double-pointer', 'Allocate Through a Double Pointer', 'dynamic-memory', 'function', 'advanced', 'Needs a clear picture of a pointer to a pointer.', 'c', 18, 'Change a caller''s pointer through a double pointer.', 'Complete `allocateSquares`. It should allocate an array of `size` integers, fill it with the squares 0, 1, 4, 9 and so on, and make the **caller''s pointer** point to it. If the allocation fails, the caller''s pointer must become `NULL`. Submit **only the function**.
+
+Our `main()` starts with `int *arr = NULL;`, calls `allocateSquares(&arr, size)`, prints the array and frees it.', 'One integer: the size. Our `main()` reads it for you.', 'Do not print anything. Our `main()` prints the array, or `No array` if the pointer is still `NULL`.', array['The size is between 1 and 1000.']::text[], '[{"input":"5\n","output":"0 1 4 9 16\n"}]', '#include <stdlib.h>
+
+void allocateSquares(int **ptr, int size)
+{
+    // Allocate the array, fill it, and give it to the caller
+
+}
+', array['`ptr` is the address of the caller''s pointer. `*ptr` **is** the caller''s pointer.', 'So the result of `malloc` must be stored in `*ptr`.', 'To reach an element, write `(*ptr)[i]`. The brackets matter, because `*ptr[i]` means something else.']::text[], array['L09:21']::text[], array[]::text[], '[]', true),
+  ('C093', 93, '3x3-determinant-on-the-heap', '3x3 Determinant on the Heap', 'dynamic-memory', 'program', 'advanced', 'A longer formula on top of a full heap matrix.', 'c', 22, 'Build, use and free a dynamic 2D array.', 'Read a 3 × 3 matrix into a **dynamically allocated** `int **` matrix and print its determinant. For the matrix
+
+a b c / d e f / g h i
+
+the determinant is `a(ei − fh) − b(di − fg) + c(dh − eg)`. Free every row and then the array of row pointers.', 'Three lines with three integers each.', 'Print `Determinant: ` followed by the value.', array['Each value is between -100 and 100.', 'The checker cannot see a missing `free`, but you should always write it.']::text[], '[{"input":"2 0 1\n1 3 2\n1 1 4\n","output":"Determinant: 18\n"},{"input":"1 2 3\n4 5 6\n7 8 9\n","output":"Determinant: 0\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['First allocate 3 row pointers, then allocate 3 integers for each row.', 'Use `matrix[row][col]` exactly as with a normal 2D array.', 'Watch the signs: plus, minus, plus. Each small bracket is a 2 × 2 determinant of the rows below.']::text[], array['L09:21']::text[], array[]::text[], '[]', true),
+  ('C094', 94, 'fix-the-memory-stomp', 'Fix the Memory Stomp', 'memory-safety', 'bugfix', 'intermediate', 'Two limits are wrong, and the mistake can look harmless.', 'c', 10, 'Find and fix out-of-bounds array access.', 'This program should read five marks, print them, and print their total. It goes past the end of the array. C does not stop it, so it reads and writes memory that belongs to something else, which is called **memory stomping**.
+
+Find every place where this happens and repair the program.', 'Five integers.', 'Print the five marks on one line, then `Total: ` and their sum.', array['Repair the program. You do not need to rewrite it.']::text[], '[{"input":"10 20 30 40 50\n","output":"10 20 30 40 50\nTotal: 150\n"}]', '#include <stdio.h>
+
+int main()
+{
+    int total = 0;
+    int marks[5];
+
+    for (int i = 0; i <= 5; i++)
+    {
+        scanf("%d", &marks[i]);
+    }
+    for (int i = 0; i <= 5; i++)
+    {
+        printf("%d ", marks[i]);
+        total += marks[i];
+    }
+    printf("\nTotal: %d\n", total);
+    return 0;
+}
+', array['An array of size 5 has the indexes 0 to 4.', 'How many times does a loop run when it goes from 0 and continues while `i <= 5`?', 'There is more than one loop to check.']::text[], array['L09:13', 'L09:21']::text[], array[]::text[], '[]', true),
   ('C095', 95, 'sentence-statistics', 'Sentence Statistics', 'strings', 'program', 'easy', 'One loop with a few simple character checks.', 'c', 12, 'Read a whole line in C and classify its characters one at a time.', 'Read one line of text and count its letters, digits, spaces and vowels. A vowel is `a`, `e`, `i`, `o` or `u` in either case, and it also counts as a letter. Ignore every other character.
 
 Lab 10 solves a similar task in C++. Here you write it in **C**, using a `char` array.', 'One line of text. It may contain spaces, and it may be empty.', 'Print four lines: `Letters: `, `Digits: `, `Spaces: ` and `Vowels: `, each followed by its count.', array['The line has at most 200 characters.', 'The text uses only plain English characters.', 'Do not count the newline at the end of the line as a space.']::text[], '[{"input":"Room B12 opens at 9\n","output":"Letters: 12\nDigits: 3\nSpaces: 4\nVowels: 5\n"}]', '#include <stdio.h>
@@ -113,6 +1285,61 @@ int main()
 
     return 0;
 }
-', array['`scanf` with `%s` stops at the first space. Use `fgets(text, sizeof(text), stdin)` to read the whole line.', 'A string ends with `''\0''`, so loop while `text[i] != ''\0''`.', '`isalpha`, `isdigit` and `tolower` from `<ctype.h>` each work on one character. `fgets` also stores the final newline, so compare with `'' ''` to count only spaces.']::text[], array['L10:6', 'L10:10', 'L10:11']::text[], true)
+', array['`scanf` with `%s` stops at the first space. Use `fgets(text, sizeof(text), stdin)` to read the whole line.', 'A string ends with `''\0''`, so loop while `text[i] != ''\0''`.', '`isalpha`, `isdigit` and `tolower` from `<ctype.h>` each work on one character. `fgets` also stores the final newline, so compare with `'' ''` to count only spaces.']::text[], array['L10:6', 'L10:10', 'L10:11']::text[], array[]::text[], '[]', true),
+  ('C096', 96, 'remove-the-vowels', 'Remove the Vowels', 'strings', 'function', 'intermediate', 'Two positions move through the same string.', 'c', 13, 'Change a string in place, one character at a time.', 'Complete `removeVowels` so that it deletes every vowel from a string, in upper and lower case. All other characters keep their order. Submit **only the function**.
+
+A C string is a `char` array that ends with `''\0''`.', 'One line of text. Our `main()` reads it for you.', 'Do not print anything. Our `main()` prints the string after your function has changed it.', array['The text has at most 200 characters.']::text[], '[{"input":"Programming is Fun\n","output":"Prgrmmng s Fn\n"}]', 'void removeVowels(char s[])
+{
+    // Delete the vowels from s
+
+}
+', array['Loop over the string until you reach `''\0''`.', 'Use a second index that says where the next **kept** character goes.', 'After the loop, put a new `''\0''` at the end. Without it, old characters stay behind.']::text[], array['L10:6', 'L10:19']::text[], array[]::text[], '[]', true),
+  ('C097', 97, 'vowel-pairs', 'Vowel Pairs', 'strings', 'function', 'intermediate', 'One loop that looks at two neighbours.', 'c', 11, 'Compare neighbouring characters without leaving the string.', 'Complete `vowelPairs` so that it returns how many times **two vowels stand next to each other**. Upper and lower case both count. Submit **only the function**.
+
+Overlapping pairs count separately, so `queue` has three: `ue`, `eu` and `ue`.', 'One line of text. Our `main()` reads it for you.', 'Return the number of pairs. Our `main()` prints it.', array['The text has at most 200 characters.']::text[], '[{"input":"The queen sees a moon\n","output":"4\n"}]', 'int vowelPairs(char s[])
+{
+    // Return the number of vowel pairs
+
+}
+', array['Compare `s[i]` with `s[i + 1]` at every position.', 'Stop when you reach `''\0''`. Is `s[i + 1]` still safe to read when `s[i]` is the last letter?', 'A helper function `isVowel(char c)` makes the condition short.']::text[], array['L10:6', 'L10:20']::text[], array[]::text[], '[]', true),
+  ('C098', 98, 'pattern-and-overlap-counts', 'Pattern and Overlap Counts', 'string-functions', 'function', 'advanced', 'Two nested searches that differ only in how far they move on.', 'c', 22, 'Search for a pattern inside a string, with and without overlap.', 'Complete two functions that count how often `sub` appears in `s`:
+
+1. `countPattern` counts **without overlap**. After a match, it continues behind the whole match.
+2. `countOverlap` counts **with overlap**. After a match, it continues one character further.
+
+In `aaaa`, the pattern `aa` appears 2 times without overlap and 3 times with overlap. Submit **only the two functions**. Upper and lower case are different.', 'Two lines: the text, then the pattern. Our `main()` reads them for you.', 'Return the counts. Our `main()` prints both.', array['The text has 0 to 200 characters, and the pattern has 1 to 50.']::text[], '[{"input":"110101\n101\n","output":"Without overlap: 1\nWith overlap: 2\n"}]', 'int countPattern(char s[], char sub[])
+{
+    // Count the matches without overlap
+
+}
+
+int countOverlap(char s[], char sub[])
+{
+    // Count the matches with overlap
+
+}
+', array['Write a helper that checks whether `sub` starts at position `i` of `s`.', 'In the helper, compare character by character until `sub` ends. If `s` ends first, the characters differ, so it is not a match.', 'The two counting functions are the same, except for the step after a match.']::text[], array['L10:6', 'L10:20']::text[], array[]::text[], '[]', true),
+  ('C099', 99, 'sort-the-city-names', 'Sort the City Names', 'string-arrays', 'function', 'intermediate', 'The bubble sort is familiar, but the elements are strings.', 'c', 15, 'Sort an array of strings with helper functions.', 'Complete `sortNames` so that it puts an array of city names in **alphabetical order**. Each row of the 2D array `names` holds one name. Submit **only the function**.
+
+In C, you cannot compare strings with `<` or copy them with `=`. These two functions are already written for you, and you can call them:
+
+1. `int comesBefore(char a[], char b[])` returns 1 if `a` comes before `b` in the alphabet, otherwise 0.
+2. `void swapNames(char a[], char b[])` swaps the contents of two names.', 'Our `main()` reads the number of names, then one name per line.', 'Do not print anything. Our `main()` prints the sorted names, one per line.', array['There are 1 to 50 names, each one word with at most 19 letters.', 'Every name starts with a capital letter, and the other letters are small.']::text[], '[{"input":"4\nMultan\nLahore\nQuetta\nKarachi\n","output":"Karachi\nLahore\nMultan\nQuetta\n"}]', 'void sortNames(char names[][20], int n)
+{
+    // Sort the names with comesBefore and swapNames
+
+}
+', array['`names[j]` is one whole name, so `comesBefore(names[j + 1], names[j])` compares two neighbours.', 'Use the same two loops as in a bubble sort for numbers.', 'When the right neighbour comes before the left one, swap them.']::text[], array['L10:17', 'L10:20']::text[], array[]::text[], '[]', true),
+  ('C100', 100, 'pig-latin', 'Pig Latin', 'string-functions', 'program', 'advanced', 'Words have to be found, rearranged and joined again.', 'c', 24, 'Split a sentence into words and process each one.', 'Convert a sentence to Pig Latin. For every word, move the **first letter to the end** and add `ay`. So `jump` becomes `umpjay`.
+
+Read one line, convert each word, and print the new sentence with single spaces between the words.', 'One line of small letters, with words separated by single spaces.', 'Print the converted sentence on one line.', array['The line has at most 200 characters.', 'Every word has at least two letters, and there is no punctuation.']::text[], '[{"input":"jump the computer\n","output":"umpjay hetay omputercay\n"}]', '#include <stdio.h>
+
+int main()
+{
+    // Write your program here
+
+    return 0;
+}
+', array['You do not need to store the new sentence. You can print it while you read along the old one.', 'When a word begins, remember its first letter and do not print it yet.', 'When you reach a space or the end of the line, print the saved letter and `ay`. Remember that `fgets` keeps the newline.']::text[], array['L10:16', 'L10:20']::text[], array[]::text[], '[]', true)
 on conflict (id) do update set
-  position = excluded.position, slug = excluded.slug, title = excluded.title, topic_slug = excluded.topic_slug, mode = excluded.mode, difficulty = excluded.difficulty, difficulty_reason = excluded.difficulty_reason, language = excluded.language, estimated_minutes = excluded.estimated_minutes, objective = excluded.objective, statement = excluded.statement, input_format = excluded.input_format, output_format = excluded.output_format, constraints = excluded.constraints, samples = excluded.samples, starter_code = excluded.starter_code, hints = excluded.hints, source_refs = excluded.source_refs, published = excluded.published;
+  position = excluded.position, slug = excluded.slug, title = excluded.title, topic_slug = excluded.topic_slug, mode = excluded.mode, difficulty = excluded.difficulty, difficulty_reason = excluded.difficulty_reason, language = excluded.language, estimated_minutes = excluded.estimated_minutes, objective = excluded.objective, statement = excluded.statement, input_format = excluded.input_format, output_format = excluded.output_format, constraints = excluded.constraints, samples = excluded.samples, starter_code = excluded.starter_code, hints = excluded.hints, source_refs = excluded.source_refs, milestones = excluded.milestones, rubric = excluded.rubric, published = excluded.published;

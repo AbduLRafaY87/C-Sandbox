@@ -1,0 +1,26 @@
+{
+  "objective": "Find an input that skips the base case.",
+  "minutes": 12,
+  "difficultyReason": "The program works for half of the inputs.",
+  "statement": "The function `stepSum` should add a number and every second number below it, down to 1 or 2. So 7 gives 7 + 5 + 3 + 1 = 16, and 6 gives 6 + 4 + 2 = 12.\n\nIt is correct for even numbers, but for odd numbers the program crashes. Find the reason and repair the function.",
+  "input": "One integer.",
+  "output": "Print the sum.",
+  "constraints": [
+    "The number is between 0 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "6\n",
+      "output": "12\n"
+    },
+    {
+      "input": "7\n",
+      "output": "16\n"
+    }
+  ],
+  "hints": [
+    "Follow the calls for 5 on paper: 5, 3, 1 and then?",
+    "The base case is tested with `==`. Can the value jump over it?",
+    "A base case should catch every input that has gone far enough, not just one exact value."
+  ]
+}

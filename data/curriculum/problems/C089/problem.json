@@ -1,0 +1,22 @@
+{
+  "objective": "Walk through an array with pointer arithmetic.",
+  "minutes": 12,
+  "difficultyReason": "A familiar search, written with pointers.",
+  "statement": "Complete `findIndexOf` so that it returns the index of the first element equal to `value`, or -1 if there is none. Use **pointer arithmetic** instead of square brackets. Submit **only the function**.\n\nThe checker sees only the result, so avoiding `[ ]` is up to you. It is the point of the exercise.",
+  "input": "Our `main()` reads the number of elements, the elements, and then the value to find.",
+  "output": "Return the index, counting from 0. Our `main()` prints it.",
+  "constraints": [
+    "The array has 0 to 100 elements."
+  ],
+  "samples": [
+    {
+      "input": "5\n10 20 30 40 50\n40\n",
+      "output": "3\n"
+    }
+  ],
+  "hints": [
+    "`*(arr + i)` is the same element as `arr[i]`.",
+    "You can also move a pointer: start at `arr` and stop before `arr + length`.",
+    "If `p` points to the match, its index is `p - arr`."
+  ]
+}

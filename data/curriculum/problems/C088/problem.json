@@ -1,0 +1,23 @@
+{
+  "objective": "Return more than one value from a function.",
+  "minutes": 12,
+  "difficultyReason": "One loop, with three results returned through pointers.",
+  "statement": "A function can return only one value, but it can store several results through pointers. Complete `countSigns` so that it counts the positive, zero and negative values of an array and stores the counts in `*positive`, `*zero` and `*negative`. Submit **only the function**.",
+  "input": "Our `main()` reads the number of elements and the elements.",
+  "output": "Do not print anything. Our `main()` prints the three counts.",
+  "constraints": [
+    "The array has 1 to 100 elements.",
+    "Our `main()` does not set the three counters to 0 for you."
+  ],
+  "samples": [
+    {
+      "input": "8\n3 -1 0 7 -5 0 2 -8\n",
+      "output": "Positive: 3\nZero: 2\nNegative: 3\n"
+    }
+  ],
+  "hints": [
+    "Set all three counters to 0 before the loop, for example `*positive = 0;`.",
+    "Add 1 to the counter that matches each element.",
+    "`*positive++` moves the pointer instead of changing the value. Write `(*positive)++` or `*positive += 1`."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Turn a mathematical method into complete decisions.",
+  "minutes": 20,
+  "difficultyReason": "Five outcomes, plus careful formula work.",
+  "statement": "Read the coefficients of `ax² + bx + c = 0` and describe its solution, with every number shown to **two decimal places**:\n\n1. If `a` and `b` are both 0, print `No valid equation`.\n2. If only `a` is 0, print `Linear root: ` and the single root, −c/b.\n3. If the discriminant D = b² − 4ac is positive, print `Two roots: ` with the **larger root first**, then `and` and the smaller root.\n4. If D is 0, print `One root: ` and the root.\n5. If D is negative, print `Complex roots: R +/- Ii`, where R is the real part and I is the positive imaginary part.",
+  "input": "One line with three decimal numbers: a, b and c.",
+  "output": "Print one line, in the form shown in the samples.",
+  "constraints": [
+    "No root in the tests is 0."
+  ],
+  "samples": [
+    {
+      "input": "1 -3 2\n",
+      "output": "Two roots: 2.00 and 1.00\n"
+    },
+    {
+      "input": "1 2 5\n",
+      "output": "Complex roots: -1.00 +/- 2.00i\n"
+    }
+  ],
+  "hints": [
+    "Include `<math.h>` for `sqrt` and `fabs`.",
+    "The real part is `-b / (2 * a)`. Without the brackets, the division happens first.",
+    "When `a` is negative, the root that uses `+ sqrt(D)` is the smaller one. Compare the two roots before printing."
+  ]
+}

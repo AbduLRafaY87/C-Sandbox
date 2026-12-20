@@ -1,0 +1,26 @@
+{
+  "objective": "Repeat a calculation until a goal is reached.",
+  "minutes": 10,
+  "difficultyReason": "A while loop that stops on a calculated value.",
+  "statement": "An account starts with some money and grows by a fixed percentage every year. Read the starting balance, the yearly rate and the savings goal. Print how many full years it takes until the balance is **at least** the goal.",
+  "input": "One line with three decimal numbers: the balance, the rate in percent, and the goal.",
+  "output": "Print `Years: ` followed by the number of years.",
+  "constraints": [
+    "The balance and the rate are greater than 0."
+  ],
+  "samples": [
+    {
+      "input": "10000 10 15000\n",
+      "output": "Years: 5\n"
+    },
+    {
+      "input": "8000 5 8000\n",
+      "output": "Years: 0\n"
+    }
+  ],
+  "hints": [
+    "You do not know the number of years in advance, so use `while`.",
+    "Continue while the balance is less than the goal.",
+    "One year of growth is `balance = balance + balance * rate / 100`."
+  ]
+}

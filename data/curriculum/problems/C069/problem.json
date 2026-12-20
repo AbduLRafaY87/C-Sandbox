@@ -1,0 +1,26 @@
+{
+  "objective": "Count the matches in an array.",
+  "minutes": 8,
+  "difficultyReason": "One loop, one comparison and a counter.",
+  "statement": "Read a list of integers, then one more number to look for. Print how many times it appears, such as `4 appears 3 times`. If it does not appear at all, print `4 was not found`.",
+  "input": "The first line has the number of values, the second line has the values, and the third line has the number to look for.",
+  "output": "Print one line. Use the word `times` even when the count is 1.",
+  "constraints": [
+    "There are 1 to 100 values."
+  ],
+  "samples": [
+    {
+      "input": "8\n7 4 2 9 4 6 7 4\n4\n",
+      "output": "4 appears 3 times\n"
+    },
+    {
+      "input": "3\n1 2 3\n9\n",
+      "output": "9 was not found\n"
+    }
+  ],
+  "hints": [
+    "Read the whole array first, because the number to look for comes after it.",
+    "Start a counter at 0 and add 1 for every match.",
+    "Decide which message to print after the loop, not inside it."
+  ]
+}

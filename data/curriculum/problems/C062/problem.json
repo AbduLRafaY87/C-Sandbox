@@ -1,0 +1,27 @@
+{
+  "objective": "Reuse one function inside another.",
+  "minutes": 14,
+  "difficultyReason": "One function builds on the other.",
+  "statement": "Complete two functions:\n\n1. `reverseNumber` returns the number with its digits in reverse order, so 472 becomes 274.\n2. `isPalindrome` returns 1 if a number reads the same forwards and backwards, and 0 if it does not. It should call `reverseNumber`.\n\nSubmit **only the two functions**.",
+  "input": "One integer. Our `main()` reads it for you.",
+  "output": "Our `main()` prints the reversed number, then `Palindrome` or `Not a palindrome`.",
+  "constraints": [
+    "The number is between 0 and 99999999.",
+    "Zeros at the end disappear when reversed, so 120 becomes 21."
+  ],
+  "samples": [
+    {
+      "input": "1331\n",
+      "output": "1331\nPalindrome\n"
+    },
+    {
+      "input": "120\n",
+      "output": "21\nNot a palindrome\n"
+    }
+  ],
+  "hints": [
+    "Take the last digit with `n % 10`, and remove it with `n / 10`.",
+    "Build the result with `reversed = reversed * 10 + digit`.",
+    "`isPalindrome` needs only one comparison."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Add up the proper divisors of a number.",
+  "minutes": 12,
+  "difficultyReason": "A divisor loop with a running sum and a comparison.",
+  "statement": "A **perfect** number equals the sum of its proper divisors, which are all its divisors except itself. For example, 28 = 1 + 2 + 4 + 7 + 14.\n\nRead a part number, print the sum of its proper divisors, then print `Perfect` or `Not perfect`.",
+  "input": "One integer.",
+  "output": "Print `Sum: ` followed by the sum, then the result on the next line.",
+  "constraints": [
+    "The number is between 1 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "28\n",
+      "output": "Sum: 28\nPerfect\n"
+    },
+    {
+      "input": "12\n",
+      "output": "Sum: 16\nNot perfect\n"
+    }
+  ],
+  "hints": [
+    "Start the sum at 0.",
+    "Try every number from 1 up to `n - 1`. No proper divisor is larger than `n / 2`.",
+    "Add `i` to the sum when `n % i == 0`."
+  ]
+}

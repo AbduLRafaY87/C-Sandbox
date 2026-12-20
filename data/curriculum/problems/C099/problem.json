@@ -1,0 +1,23 @@
+{
+  "objective": "Sort an array of strings with helper functions.",
+  "minutes": 15,
+  "difficultyReason": "The bubble sort is familiar, but the elements are strings.",
+  "statement": "Complete `sortNames` so that it puts an array of city names in **alphabetical order**. Each row of the 2D array `names` holds one name. Submit **only the function**.\n\nIn C, you cannot compare strings with `<` or copy them with `=`. These two functions are already written for you, and you can call them:\n\n1. `int comesBefore(char a[], char b[])` returns 1 if `a` comes before `b` in the alphabet, otherwise 0.\n2. `void swapNames(char a[], char b[])` swaps the contents of two names.",
+  "input": "Our `main()` reads the number of names, then one name per line.",
+  "output": "Do not print anything. Our `main()` prints the sorted names, one per line.",
+  "constraints": [
+    "There are 1 to 50 names, each one word with at most 19 letters.",
+    "Every name starts with a capital letter, and the other letters are small."
+  ],
+  "samples": [
+    {
+      "input": "4\nMultan\nLahore\nQuetta\nKarachi\n",
+      "output": "Karachi\nLahore\nMultan\nQuetta\n"
+    }
+  ],
+  "hints": [
+    "`names[j]` is one whole name, so `comesBefore(names[j + 1], names[j])` compares two neighbours.",
+    "Use the same two loops as in a bubble sort for numbers.",
+    "When the right neighbour comes before the left one, swap them."
+  ]
+}

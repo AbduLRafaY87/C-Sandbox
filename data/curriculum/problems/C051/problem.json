@@ -1,0 +1,22 @@
+{
+  "objective": "Choose a type that is large enough for the result.",
+  "minutes": 14,
+  "difficultyReason": "A growing product that needs a larger type.",
+  "statement": "The factorial of `n`, written `n!`, is the product of all whole numbers from 1 to `n`. Read a limit and print the factorial of every number from 1 up to it, in the form `4! = 24`.\n\nFactorials grow very fast. An `int` is already too small for 13!, so choose another type.",
+  "input": "One integer: the limit.",
+  "output": "Print one line for each number from 1 to the limit.",
+  "constraints": [
+    "The limit is between 1 and 20."
+  ],
+  "samples": [
+    {
+      "input": "5\n",
+      "output": "1! = 1\n2! = 2\n3! = 6\n4! = 24\n5! = 120\n"
+    }
+  ],
+  "hints": [
+    "Each factorial is the previous one multiplied by the next number.",
+    "`long long` can hold values up to about 9 × 10^18, which is enough for 20!.",
+    "Print a `long long` with `%lld`."
+  ]
+}

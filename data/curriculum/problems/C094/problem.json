@@ -1,0 +1,22 @@
+{
+  "objective": "Find and fix out-of-bounds array access.",
+  "minutes": 10,
+  "difficultyReason": "Two limits are wrong, and the mistake can look harmless.",
+  "statement": "This program should read five marks, print them, and print their total. It goes past the end of the array. C does not stop it, so it reads and writes memory that belongs to something else, which is called **memory stomping**.\n\nFind every place where this happens and repair the program.",
+  "input": "Five integers.",
+  "output": "Print the five marks on one line, then `Total: ` and their sum.",
+  "constraints": [
+    "Repair the program. You do not need to rewrite it."
+  ],
+  "samples": [
+    {
+      "input": "10 20 30 40 50\n",
+      "output": "10 20 30 40 50\nTotal: 150\n"
+    }
+  ],
+  "hints": [
+    "An array of size 5 has the indexes 0 to 4.",
+    "How many times does a loop run when it goes from 0 and continues while `i <= 5`?",
+    "There is more than one loop to check."
+  ]
+}

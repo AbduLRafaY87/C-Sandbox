@@ -1,0 +1,26 @@
+{
+  "objective": "Break a calculation into two steps using arithmetic operators.",
+  "minutes": 8,
+  "difficultyReason": "Three inputs and two steps that depend on each other.",
+  "statement": "You are planning a road trip. Read the distance in kilometres, the car's mileage in kilometres per litre, and the price of one litre of fuel. Work out how much fuel the trip needs and what it will cost.\n\nPrint both values with **two decimal places**.",
+  "input": "One line with three decimal numbers: distance, mileage and price per litre.",
+  "output": "Print `Fuel needed: ` with the litres, then `Total cost: Rs. ` with the cost on the next line.",
+  "constraints": [
+    "All three numbers are greater than 0."
+  ],
+  "samples": [
+    {
+      "input": "300 15 280\n",
+      "output": "Fuel needed: 20.00\nTotal cost: Rs. 5600.00\n"
+    },
+    {
+      "input": "100 12.5 300\n",
+      "output": "Fuel needed: 8.00\nTotal cost: Rs. 2400.00\n"
+    }
+  ],
+  "hints": [
+    "Fuel needed is the distance divided by the mileage.",
+    "Save the fuel in its own variable, then use it in the second step.",
+    "Do not round the fuel before you calculate the cost. Only the printed value is rounded."
+  ]
+}

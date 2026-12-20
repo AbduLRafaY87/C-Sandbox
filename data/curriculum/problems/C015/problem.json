@@ -1,0 +1,26 @@
+{
+  "objective": "Use if-else and the modulo operator to classify a number.",
+  "minutes": 8,
+  "difficultyReason": "Three independent checks on one number.",
+  "statement": "Read an integer and print three facts about it:\n\n1. `Positive`, `Negative` or `Zero`\n2. `Even` or `Odd`\n3. `Multiple of 3 and 5` if it is a multiple of both, otherwise `Not a multiple of both`",
+  "input": "One integer.",
+  "output": "Print the three facts on three lines, in that order.",
+  "constraints": [
+    "The number is between -1000000 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "45\n",
+      "output": "Positive\nOdd\nMultiple of 3 and 5\n"
+    },
+    {
+      "input": "-8\n",
+      "output": "Negative\nEven\nNot a multiple of both\n"
+    }
+  ],
+  "hints": [
+    "These are three separate questions, so use three separate if statements.",
+    "A number is even when `n % 2 == 0`. This works for negative numbers too.",
+    "Use `&&` to ask whether both remainders are 0."
+  ]
+}

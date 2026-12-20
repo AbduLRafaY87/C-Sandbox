@@ -1,0 +1,26 @@
+{
+  "objective": "Find logic errors that the compiler does not stop.",
+  "minutes": 9,
+  "difficultyReason": "Three classic if-statement mistakes to find.",
+  "statement": "This program should turn marks into a grade: 80 and above is `A`, 70 and above is `B`, 60 and above is `C`, 50 and above is `D`, and anything lower is `F`.\n\nIt compiles, but many students get the wrong grade. Find and fix the mistakes.",
+  "input": "One whole number: the marks, from 0 to 100.",
+  "output": "Print `Grade: ` followed by the letter.",
+  "constraints": [
+    "Repair the program. You do not need to rewrite it."
+  ],
+  "samples": [
+    {
+      "input": "85\n",
+      "output": "Grade: A\n"
+    },
+    {
+      "input": "64\n",
+      "output": "Grade: C\n"
+    }
+  ],
+  "hints": [
+    "Test it with 85, 75, 64, 50 and 10, and note which grades are wrong.",
+    "A single `=` stores a value. Comparing needs `==`, `>=` and so on.",
+    "Look at the order of the limits, and at what happens exactly at 50."
+  ]
+}

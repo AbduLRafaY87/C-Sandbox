@@ -1,0 +1,23 @@
+{
+  "objective": "Combine a loop, a switch and functions that return an updated value.",
+  "minutes": 22,
+  "difficultyReason": "A menu loop, three functions and several rejected cases.",
+  "statement": "A bank kiosk starts with a balance of **Rs. 10000** and reads commands until the customer exits:\n\nCommand 1 is followed by an amount to deposit. Command 2 is followed by an amount to withdraw. Command 3 prints `Balance: Rs. X`. Command 4 prints `Goodbye` and stops. For any other command, print `Invalid choice`.\n\nFor a deposit or withdrawal that is not greater than 0, print `Invalid amount`. For a withdrawal, check next whether it is more than 20000 and print `Limit is Rs. 20000`, and then whether it is more than the balance and print `Insufficient funds`. A rejected command does not change the balance, and a successful deposit or withdrawal prints nothing.",
+  "input": "Several commands separated by spaces or new lines, ending with 4.",
+  "output": "Print the messages described above, one per line.",
+  "constraints": [
+    "Amounts are whole numbers.",
+    "Command 4 always appears."
+  ],
+  "samples": [
+    {
+      "input": "1 5000\n3\n2 16000\n2 4000\n3\n4\n",
+      "output": "Balance: Rs. 15000\nInsufficient funds\nBalance: Rs. 11000\nGoodbye\n"
+    }
+  ],
+  "hints": [
+    "Use `do while` with a `switch` inside, and stop when the choice is 4.",
+    "`deposit` and `withdraw` take the balance and the amount, and return the new balance. If the amount is rejected, return the old one.",
+    "Store the result: `balance = deposit(balance, amount);`"
+  ]
+}

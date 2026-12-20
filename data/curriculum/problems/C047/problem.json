@@ -1,0 +1,15 @@
+{
+  "objective": "See the difference between break and continue.",
+  "minutes": 7,
+  "difficultyReason": "Two short loops that differ in one word.",
+  "statement": "Work out what this program prints. Every `printf` ends with a new line.",
+  "input": "The program reads no input.",
+  "output": "Type every line of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "`break` ends the loop at once. `continue` skips only the rest of the current turn.",
+    "In the first loop, `i` reaches 3 and the loop ends before printing it.",
+    "In the second loop, odd values are skipped, but the loop continues."
+  ]
+}

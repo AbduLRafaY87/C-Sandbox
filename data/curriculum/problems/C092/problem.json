@@ -1,0 +1,22 @@
+{
+  "objective": "Change a caller's pointer through a double pointer.",
+  "minutes": 18,
+  "difficultyReason": "Needs a clear picture of a pointer to a pointer.",
+  "statement": "Complete `allocateSquares`. It should allocate an array of `size` integers, fill it with the squares 0, 1, 4, 9 and so on, and make the **caller's pointer** point to it. If the allocation fails, the caller's pointer must become `NULL`. Submit **only the function**.\n\nOur `main()` starts with `int *arr = NULL;`, calls `allocateSquares(&arr, size)`, prints the array and frees it.",
+  "input": "One integer: the size. Our `main()` reads it for you.",
+  "output": "Do not print anything. Our `main()` prints the array, or `No array` if the pointer is still `NULL`.",
+  "constraints": [
+    "The size is between 1 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "5\n",
+      "output": "0 1 4 9 16\n"
+    }
+  ],
+  "hints": [
+    "`ptr` is the address of the caller's pointer. `*ptr` **is** the caller's pointer.",
+    "So the result of `malloc` must be stored in `*ptr`.",
+    "To reach an element, write `(*ptr)[i]`. The brackets matter, because `*ptr[i]` means something else."
+  ]
+}

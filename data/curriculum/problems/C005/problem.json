@@ -1,0 +1,26 @@
+{
+  "objective": "Calculate an average of decimal values with correct brackets.",
+  "minutes": 6,
+  "difficultyReason": "Four inputs and one average.",
+  "statement": "A student took four courses this semester, all with equal credit hours. Read the four grade points and print the semester GPA, which is their average, with **two decimal places**.",
+  "input": "One line with four decimal numbers.",
+  "output": "Print `GPA: ` followed by the average.",
+  "constraints": [
+    "Each grade point is between 0.0 and 4.0."
+  ],
+  "samples": [
+    {
+      "input": "3.0 4.0 2.5 3.5\n",
+      "output": "GPA: 3.25\n"
+    },
+    {
+      "input": "4 4 4 4\n",
+      "output": "GPA: 4.00\n"
+    }
+  ],
+  "hints": [
+    "Grade points can have decimals, so use `double` with `%lf`.",
+    "Add the four values first, then divide by 4.",
+    "Division happens before addition, so put the sum in brackets."
+  ]
+}

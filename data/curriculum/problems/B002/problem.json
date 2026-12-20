@@ -1,0 +1,52 @@
+{
+  "objective": "Combine small number functions into a scoring system.",
+  "minutes": 40,
+  "difficultyReason": "Four number properties feed one scoring rule, a ranking and several special cases.",
+  "statement": "A security team checks numeric access codes against a **master key**. For each code, follow these steps:\n\n1. If the code and the master key share a common factor greater than 1, the code is **rejected** and gets no score.\n2. Otherwise start with 0 points. Add **50** if the code is prime.\n3. Add **30** if the code is a palindrome with **at least two digits**.\n4. Add its **digital root**: add up the digits, and repeat with the result until one digit is left. For 987 this gives 9 + 8 + 7 = 24, then 2 + 4 = 6.\n\nA score of 50 or more is `Strong`, 30 or more is `Medium`, and anything lower is `Weak`.\n\nFirst print one line for each code in the order given: `Code C: score level` or `Code C: rejected`. Then print a summary:\n\n`Accepted: N`, then `Ranking: ` with the accepted codes from the highest score to the lowest, then `Average score: X` with two decimal places. Codes with equal scores keep their original order. If every code is rejected, print only `Accepted: 0`.",
+  "input": "The first line has the number of codes and the master key. The second line has the codes.",
+  "output": "Print the report described above.",
+  "constraints": [
+    "There are 1 to 50 codes.",
+    "Codes and the master key are between 1 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "5 6\n7 35 11 22 101\n",
+      "output": "Code 7: 57 Strong\nCode 35: 8 Weak\nCode 11: 82 Strong\nCode 22: rejected\nCode 101: 82 Strong\nAccepted: 4\nRanking: 11 101 7 35\nAverage score: 57.25\n"
+    },
+    {
+      "input": "2 10\n4 25\n",
+      "output": "Code 4: rejected\nCode 25: rejected\nAccepted: 0\n"
+    }
+  ],
+  "hints": [
+    "Give every property its own function that returns a number. `main` should read like the list of steps in the problem.",
+    "The digital root can be written as: if `n < 10`, return `n`. Otherwise return the digital root of the digit sum of `n`.",
+    "For the ranking, use bubble sort on two arrays at once, or on an array of positions. Swap only when the right score is **greater than** the left one, so that equal scores stay in order."
+  ],
+  "rubric": [
+    {
+      "points": 100,
+      "title": "Scoring codes"
+    },
+    {
+      "points": 70,
+      "title": "Master key checks"
+    },
+    {
+      "points": 70,
+      "title": "Ranking and equal scores"
+    },
+    {
+      "points": 60,
+      "title": "Special cases and large codes"
+    }
+  ],
+  "milestones": [
+    "Write and test `gcd`, `isPrime` and `isPalindrome` on their own.",
+    "Write the digital root. Recursion fits well: the digit sum of a number, then the root of that sum.",
+    "Combine them into one function that returns the score, or -1 for a rejected code.",
+    "Print the line for each code and keep the scores in an array.",
+    "Add the ranking. Make sure that equal scores do not change places."
+  ]
+}

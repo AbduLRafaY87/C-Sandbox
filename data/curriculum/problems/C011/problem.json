@@ -1,0 +1,22 @@
+{
+  "objective": "Match every variable with the right format specifier.",
+  "minutes": 10,
+  "difficultyReason": "Four small mistakes, each with a rule from the manual.",
+  "statement": "This program should read a quantity and a price, then print a short bill. It compiles with warnings and prints nonsense. Find and fix the mistakes.\n\nRun it and read the compiler warnings. They point at the lines with problems.",
+  "input": "One line with a quantity (whole number) and a price (decimal number).",
+  "output": "Print the quantity, the price and the total. Money has two decimal places.",
+  "constraints": [
+    "Repair the program. The labels are already correct."
+  ],
+  "samples": [
+    {
+      "input": "3 49.5\n",
+      "output": "Quantity: 3\nPrice: 49.50\nTotal: 148.50\n"
+    }
+  ],
+  "hints": [
+    "Each `%` specifier must match the type of its variable.",
+    "In `scanf`, a `double` needs `%lf`, and every number variable needs `&`.",
+    "`quantity * price` is a `double`, so it cannot be printed with `%d`."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "objective": "Plan a complete report from a table of raw data.",
+  "minutes": 35,
+  "difficultyReason": "Combines tables, totals, percentages and rounding, with several special cases.",
+  "statement": "The canteen wants to plan next week. You receive the stock of every item and a table of the units sold, with one row for each day. Some entries were typed wrongly and are negative. Treat a negative entry as **0**, and count how many there were.\n\nPrint these parts, in this order:\n\n1. The total units sold on each day: `Day N: total`\n2. For each item, the units sold and its share of all sales in percent, with one decimal place, in the form `Item 1: 30 units (54.5%)`. If nothing was sold at all, every share is 0.0.\n3. `Best day: N`, the day with the highest total. The earlier day wins a tie. If nothing was sold at all, print `Best day: none`.\n4. `Invalid entries: N`\n5. A stock forecast for each item. It assumes that next week sells at the same average number of units per day as this table.\n\nFor the forecast, print `Item N runs out on day D`, where D is the stock divided by the average per day, **rounded up**. If the item has no stock, print `Item N has no stock`. If it has stock but was never sold, print `Item N was not sold`.",
+  "input": "The first line has the number of days and items. The second line has the stock of each item. Then there is one line of sales for each day.",
+  "output": "Print the report described above, one entry per line.",
+  "constraints": [
+    "There are 1 to 7 days and 1 to 8 items.",
+    "Stock is between 0 and 10000. Sales entries are between -1000 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "3 2\n40 30\n10 5\n-2 15\n20 5\n",
+      "output": "Day 1: 15\nDay 2: 15\nDay 3: 25\nItem 1: 30 units (54.5%)\nItem 2: 25 units (45.5%)\nBest day: 3\nInvalid entries: 1\nItem 1 runs out on day 4\nItem 2 runs out on day 4\n"
+    },
+    {
+      "input": "2 2\n0 20\n4 0\n6 0\n",
+      "output": "Day 1: 4\nDay 2: 6\nItem 1: 10 units (100.0%)\nItem 2: 0 units (0.0%)\nBest day: 2\nInvalid entries: 0\nItem 1 has no stock\nItem 2 was not sold\n"
+    }
+  ],
+  "hints": [
+    "Use a 2D array for the sales and one array each for the stock, the day totals and the item totals. Clean the table while you read it, so that no later step has to think about negative numbers.",
+    "For the share, calculate `100.0 * itemTotal / allSales`. Check that `allSales` is not 0 first. In `printf`, write `%%` for the percent sign.",
+    "The average per day is `itemTotal / days`, so the days of stock are `stock * days / itemTotal`. To round up with integers, add `itemTotal - 1` before dividing."
+  ],
+  "rubric": [
+    {
+      "points": 90,
+      "title": "Ordinary weeks"
+    },
+    {
+      "points": 60,
+      "title": "Invalid entries"
+    },
+    {
+      "points": 80,
+      "title": "Ties, empty days and no sales"
+    },
+    {
+      "points": 70,
+      "title": "Stock forecast"
+    }
+  ],
+  "milestones": [
+    "Read the stock and the table, and replace negative entries while you count them.",
+    "Calculate and print the day totals and the item totals.",
+    "Add the percentages, and deal with the case where nothing was sold.",
+    "Find the best day, including ties.",
+    "Work out the forecast. Try it on paper with one exact and one inexact division."
+  ]
+}

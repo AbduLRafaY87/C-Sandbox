@@ -1,0 +1,22 @@
+{
+  "objective": "Store a value in a variable and use a constant rate to calculate a cost.",
+  "minutes": 6,
+  "difficultyReason": "One input, one multiplication.",
+  "statement": "A mobile network charges **Rs. 12** for every gigabyte of data. Read how many whole gigabytes a student used this month and print the total cost.\n\nKeep the rate in a constant, so that it is easy to change later.",
+  "input": "One whole number: the data used, in GB.",
+  "output": "Print `Total cost: Rs. ` followed by the cost.",
+  "constraints": [
+    "The usage is between 0 and 100000."
+  ],
+  "samples": [
+    {
+      "input": "45\n",
+      "output": "Total cost: Rs. 540\n"
+    }
+  ],
+  "hints": [
+    "You need one `int` for the usage and one for the cost.",
+    "Declare the rate with `const int RATE = 12;` or `#define RATE 12`.",
+    "The cost is the usage multiplied by the rate. Print it with `%d`."
+  ]
+}

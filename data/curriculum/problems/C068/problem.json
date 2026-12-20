@@ -1,0 +1,22 @@
+{
+  "objective": "Update array elements inside a loop.",
+  "minutes": 9,
+  "difficultyReason": "One pass to change the array and two to print it.",
+  "statement": "Read a list of integers into an array. Print the original list, replace every negative number with 0, then print the updated list.",
+  "input": "The first line has the number of values. The second line has the values.",
+  "output": "Print `Original: ` and the values, then `Updated: ` and the values. Separate values with single spaces.",
+  "constraints": [
+    "There are 1 to 100 values, each between -1000 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "6\n5 -3 8 -1 10 4\n",
+      "output": "Original: 5 -3 8 -1 10 4\nUpdated: 5 0 8 0 10 4\n"
+    }
+  ],
+  "hints": [
+    "Use one loop to read, one to print, one to change and one to print again.",
+    "The valid indexes are 0 to `n - 1`.",
+    "To change an element, assign to it: `values[i] = 0;`"
+  ]
+}

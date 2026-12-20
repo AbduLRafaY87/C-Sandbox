@@ -1,0 +1,26 @@
+{
+  "objective": "Use the relation between row and column indexes.",
+  "minutes": 14,
+  "difficultyReason": "A diagonal sum and a check over pairs.",
+  "statement": "Read a square matrix. Print the sum of its main diagonal, which runs from the top left to the bottom right. Then print `Symmetric` if the element in row i, column j always equals the element in row j, column i. Otherwise print `Not symmetric`.",
+  "input": "The first line has the size n. The matrix follows, with n rows of n integers.",
+  "output": "Print `Diagonal sum: ` and the sum, then the result on the next line.",
+  "constraints": [
+    "n is between 1 and 10."
+  ],
+  "samples": [
+    {
+      "input": "3\n1 2 3\n2 5 6\n3 6 9\n",
+      "output": "Diagonal sum: 15\nSymmetric\n"
+    },
+    {
+      "input": "2\n1 2\n3 4\n",
+      "output": "Diagonal sum: 5\nNot symmetric\n"
+    }
+  ],
+  "hints": [
+    "On the main diagonal, the row index equals the column index, so one loop is enough for the sum.",
+    "Assume that the matrix is symmetric and look for a pair that proves it is not.",
+    "Use a flag, and print the result once, after the loops."
+  ]
+}

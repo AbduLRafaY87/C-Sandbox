@@ -1,0 +1,22 @@
+{
+  "objective": "Turn a described algorithm into a loop.",
+  "minutes": 14,
+  "difficultyReason": "Euclid's algorithm, then one formula.",
+  "statement": "Complete two functions for positive integers:\n\n1. `gcd` returns the greatest common divisor. Use Euclid's method: while `b` is not 0, replace the pair `(a, b)` with `(b, a % b)`. When `b` is 0, the answer is `a`.\n2. `lcm` returns the least common multiple, which is `a * b` divided by their GCD.\n\nSubmit **only the two functions**.",
+  "input": "One line with two integers. Our `main()` reads them for you.",
+  "output": "Our `main()` prints `GCD: ` and `LCM: ` with the values you return.",
+  "constraints": [
+    "Both numbers are between 1 and 40000."
+  ],
+  "samples": [
+    {
+      "input": "12 18\n",
+      "output": "GCD: 6\nLCM: 36\n"
+    }
+  ],
+  "hints": [
+    "Both values change at the same time, so save `a % b` in a temporary variable first.",
+    "Follow 12 and 18 on paper: (12, 18), (18, 12), (12, 6), (6, 0).",
+    "In `lcm`, divide before you multiply: `a / gcd(a, b) * b`. This keeps the numbers small."
+  ]
+}

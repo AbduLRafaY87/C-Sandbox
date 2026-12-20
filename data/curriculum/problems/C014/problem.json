@@ -1,0 +1,22 @@
+{
+  "objective": "Use / and % to take a number apart.",
+  "minutes": 8,
+  "difficultyReason": "Uses only / and %, but the digits need care.",
+  "statement": "Read a three-digit number and print its digits on separate lines, then their sum.",
+  "input": "One whole number with exactly three digits.",
+  "output": "Print `Hundreds: `, `Tens: `, `Units: ` and `Sum: `, each followed by its value, on four lines.",
+  "constraints": [
+    "The number is between 100 and 999."
+  ],
+  "samples": [
+    {
+      "input": "472\n",
+      "output": "Hundreds: 4\nTens: 7\nUnits: 2\nSum: 13\n"
+    }
+  ],
+  "hints": [
+    "`n % 10` gives the last digit.",
+    "`n / 10` removes the last digit, because integer division drops the rest.",
+    "The tens digit is `n / 10 % 10`."
+  ]
+}

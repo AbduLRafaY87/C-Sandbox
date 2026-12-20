@@ -1,0 +1,22 @@
+{
+  "objective": "Calculate several statistics from an array without sorting it.",
+  "minutes": 16,
+  "difficultyReason": "Four results from one array.",
+  "statement": "An electricity company records the units used by **10 households**. Read the ten values and print:\n\n1. the total consumption,\n2. the household with the highest consumption, numbered from 1, and its units,\n3. how many households used **more than 300** units, and\n4. the average, with two decimal places.\n\nIf two households tie for the highest, print the one that comes first.",
+  "input": "Ten integers separated by spaces or new lines.",
+  "output": "Print four lines in the form shown in the sample.",
+  "constraints": [
+    "Each value is between 0 and 100000."
+  ],
+  "samples": [
+    {
+      "input": "120 350 280 410 190 300 450 210 330 160\n",
+      "output": "Total: 2800\nHighest: household 7 with 450\nAbove 300: 4\nAverage: 280.00\n"
+    }
+  ],
+  "hints": [
+    "Remember the **index** of the highest value. From it you can get both the household number and the units.",
+    "Household numbers start at 1 and indexes start at 0.",
+    "Exactly 300 is not more than 300."
+  ]
+}

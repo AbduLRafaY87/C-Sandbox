@@ -1,0 +1,26 @@
+{
+  "objective": "Extract digits with a loop or with / and %.",
+  "minutes": 10,
+  "difficultyReason": "Digit extraction followed by one comparison.",
+  "statement": "A warehouse marks rare products with **Armstrong numbers**. For a three-digit number, this means that the sum of the cubes of its digits equals the number itself.\n\nRead a three-digit number, print the sum of the cubes, then print `Armstrong` or `Not Armstrong`.",
+  "input": "One integer.",
+  "output": "Print `Sum of cubes: ` followed by the sum, then the result on the next line.",
+  "constraints": [
+    "The number is between 100 and 999."
+  ],
+  "samples": [
+    {
+      "input": "153\n",
+      "output": "Sum of cubes: 153\nArmstrong\n"
+    },
+    {
+      "input": "200\n",
+      "output": "Sum of cubes: 8\nNot Armstrong\n"
+    }
+  ],
+  "hints": [
+    "`n % 10` gives the last digit, and `n / 10` removes it.",
+    "The cube of `d` is `d * d * d`. C has no power operator.",
+    "If you change `n` in a loop, keep a copy to compare with at the end."
+  ]
+}

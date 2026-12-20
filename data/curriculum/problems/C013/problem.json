@@ -1,0 +1,15 @@
+{
+  "objective": "Follow how assignment operators change a variable.",
+  "minutes": 6,
+  "difficultyReason": "One variable changes step by step.",
+  "statement": "Work out what this program prints. Keep a note of the value of `x` after each line.",
+  "input": "The program reads no input.",
+  "output": "Type all five lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "`x += 5` means `x = x + 5`. The other operators work the same way.",
+    "`x /= 4` divides two integers, so the decimal part is dropped.",
+    "`x++` adds 1. On a line of its own it behaves exactly like `x += 1`."
+  ]
+}

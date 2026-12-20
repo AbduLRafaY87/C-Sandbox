@@ -1,0 +1,26 @@
+{
+  "objective": "Use work after the recursive call to reverse an order.",
+  "minutes": 13,
+  "difficultyReason": "The print must be placed on the right side of the call.",
+  "statement": "Complete `printBinary` so that it prints a number in binary, using **recursion**. Submit **only the function**.\n\nThe last binary digit of `n` is `n % 2`. The digits before it are the binary form of `n / 2`.",
+  "input": "One integer. Our `main()` reads it for you.",
+  "output": "Print the binary digits, without spaces or a new line. Our `main()` ends the line.",
+  "constraints": [
+    "The number is between 0 and 1000000000."
+  ],
+  "samples": [
+    {
+      "input": "13\n",
+      "output": "1101\n"
+    },
+    {
+      "input": "0\n",
+      "output": "0\n"
+    }
+  ],
+  "hints": [
+    "For 13, the remainders appear in the order 1, 0, 1, 1, which is backwards.",
+    "If you print **after** the recursive call, the first remainder is printed last.",
+    "Numbers 0 and 1 are their own binary form, which gives you a base case."
+  ]
+}

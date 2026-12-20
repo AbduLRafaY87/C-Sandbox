@@ -1,0 +1,22 @@
+{
+  "objective": "Update two variables together inside a loop.",
+  "minutes": 10,
+  "difficultyReason": "Each value depends on the two before it.",
+  "statement": "The Fibonacci sequence starts with 0 and 1. Every later term is the sum of the two terms before it. Read `n` and print the first `n` terms on one line, separated by single spaces.",
+  "input": "One integer: the number of terms.",
+  "output": "Print the terms on one line.",
+  "constraints": [
+    "`n` is between 1 and 45."
+  ],
+  "samples": [
+    {
+      "input": "8\n",
+      "output": "0 1 1 2 3 5 8 13\n"
+    }
+  ],
+  "hints": [
+    "Keep two variables: the current term and the next one.",
+    "Print the current term, then move both variables forward.",
+    "You need a temporary variable, because the new value uses both old ones."
+  ]
+}

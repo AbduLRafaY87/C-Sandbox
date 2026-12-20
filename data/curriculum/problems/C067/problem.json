@@ -1,0 +1,15 @@
+{
+  "objective": "Tell local and global variables apart.",
+  "minutes": 8,
+  "difficultyReason": "Three variables, two of which share a name.",
+  "statement": "Two different variables in this program are called `total`. Work out what is printed.",
+  "input": "The program reads no input.",
+  "output": "Type all four lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "`total` outside every function is global. The `total` inside `add` is a separate local variable.",
+    "`add` changes only its own local variable, and that one is created again for every call.",
+    "`addGlobal` has no local `total`, so it uses the global one."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "objective": "Choose the right loop for each stage of a program.",
+  "minutes": 18,
+  "difficultyReason": "Three loops in a row, each of a different kind.",
+  "statement": "A gym machine works in three stages:\n\n1. **Unlock.** Read PINs until the correct one, 1234, is entered. Then print `Unlocked after N tries`.\n2. **Run.** Read the calories burned in each sprint until the total reaches **at least 500**. Then print `Goal reached in N sprints: T calories`.\n3. **Cool down.** Count down from 5 to 1, one number per line, then print `Workout complete!`",
+  "input": "The PINs, then the sprint calories, all as integers separated by spaces or new lines.",
+  "output": "Print the lines described above, in order.",
+  "constraints": [
+    "The correct PIN always appears.",
+    "Every sprint burns at least 1 calorie, and there are enough sprints to reach the goal."
+  ],
+  "samples": [
+    {
+      "input": "1111 1234\n200 150 180\n",
+      "output": "Unlocked after 2 tries\nGoal reached in 3 sprints: 530 calories\n5\n4\n3\n2\n1\nWorkout complete!\n"
+    }
+  ],
+  "hints": [
+    "At least one PIN must be read, so `do while` suits the first stage.",
+    "You do not know how many sprints are needed, so `while (total < 500)` suits the second.",
+    "The countdown has a fixed length: `for (int i = 5; i >= 1; i--)`."
+  ]
+}

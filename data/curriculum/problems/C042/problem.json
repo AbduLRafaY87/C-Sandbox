@@ -1,0 +1,22 @@
+{
+  "objective": "Process pairs of values and calculate an overall rate.",
+  "minutes": 15,
+  "difficultyReason": "Several running totals and careful averages.",
+  "statement": "A driver logs trips. Each trip has a distance in km and the fuel used in litres. A distance of **0** ends the log, and no fuel value follows it.\n\nFor each trip print its efficiency. At the end print the total distance and the efficiency of the **whole day**, which is the total distance divided by the total fuel. All values have **two decimal places**.\n\nIf there were no trips, print only `No trips`.",
+  "input": "Pairs of decimal numbers, ending with a single 0.",
+  "output": "Print `Trip N: X km/L` for each trip, then `Total distance: X km` and `Average: X km/L`.",
+  "constraints": [
+    "Every other number is greater than 0."
+  ],
+  "samples": [
+    {
+      "input": "100 10\n60 4\n0\n",
+      "output": "Trip 1: 10.00 km/L\nTrip 2: 15.00 km/L\nTotal distance: 160.00 km\nAverage: 11.43 km/L\n"
+    }
+  ],
+  "hints": [
+    "Read the distance first. Read the fuel only when the distance is not 0.",
+    "Keep three running values: the number of trips, the total distance and the total fuel.",
+    "The day's average is **not** the average of the trip efficiencies. Divide the two totals."
+  ]
+}

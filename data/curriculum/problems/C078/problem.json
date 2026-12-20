@@ -1,0 +1,23 @@
+{
+  "objective": "Analyse a table by row and by column, using functions.",
+  "minutes": 22,
+  "difficultyReason": "Four related results, where totals must be stored and compared.",
+  "statement": "A shop has several salesmen. Each row of a table holds one salesman's sales for each day. Print the total for every salesman and every day, then the best salesman and the best day. If there is a tie, the lower number wins.\n\nOrganise the program with functions, for example `rowTotal` and `columnTotal`.",
+  "input": "The first line has the number of salesmen and days. The table follows, one salesman per line.",
+  "output": "Print `Salesman N: total` lines, then `Day N: total` lines, then `Best salesman: N` and `Best day: N`.",
+  "constraints": [
+    "There are 1 to 10 salesmen and 1 to 7 days.",
+    "Sales are whole numbers between 0 and 100000."
+  ],
+  "samples": [
+    {
+      "input": "3 4\n12 15 9 20\n22 8 14 11\n7 19 21 13\n",
+      "output": "Salesman 1: 56\nSalesman 2: 55\nSalesman 3: 60\nDay 1: 41\nDay 2: 42\nDay 3: 44\nDay 4: 44\nBest salesman: 3\nBest day: 3\n"
+    }
+  ],
+  "hints": [
+    "A 2D array parameter needs its number of columns: `int rowTotal(int sales[][7], int row, int days)`.",
+    "Compare each total with the best so far, and use `>` so that the earlier one wins a tie.",
+    "Start the best as number 1 and its total, then check the others."
+  ]
+}

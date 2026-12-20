@@ -1,0 +1,26 @@
+{
+  "objective": "Write functions that return 1 or 0 and combine their answers.",
+  "minutes": 18,
+  "difficultyReason": "Three yes-or-no functions and input checking.",
+  "statement": "Read a number and report whether it is even, prime and perfect. Write one function for each question: `isEven`, `isPrime` and `isPerfect`. Each returns 1 for yes and 0 for no.\n\nA perfect number equals the sum of its proper divisors, like 6 = 1 + 2 + 3. If the number is not greater than 0, print only `Invalid input`.",
+  "input": "One integer.",
+  "output": "Print `Even: `, `Prime: ` and `Perfect: ` on three lines, each followed by `yes` or `no`.",
+  "constraints": [
+    "The number is at most 1000000."
+  ],
+  "samples": [
+    {
+      "input": "6\n",
+      "output": "Even: yes\nPrime: no\nPerfect: yes\n"
+    },
+    {
+      "input": "-4\n",
+      "output": "Invalid input\n"
+    }
+  ],
+  "hints": [
+    "A function can return a condition directly: `return n % 2 == 0;`",
+    "Remember that 1 is neither prime nor perfect.",
+    "To avoid writing the same if-else three times, write a small function that prints `yes` or `no`."
+  ]
+}

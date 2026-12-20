@@ -1,0 +1,22 @@
+{
+  "objective": "Change a string in place, one character at a time.",
+  "minutes": 13,
+  "difficultyReason": "Two positions move through the same string.",
+  "statement": "Complete `removeVowels` so that it deletes every vowel from a string, in upper and lower case. All other characters keep their order. Submit **only the function**.\n\nA C string is a `char` array that ends with `'\\0'`.",
+  "input": "One line of text. Our `main()` reads it for you.",
+  "output": "Do not print anything. Our `main()` prints the string after your function has changed it.",
+  "constraints": [
+    "The text has at most 200 characters."
+  ],
+  "samples": [
+    {
+      "input": "Programming is Fun\n",
+      "output": "Prgrmmng s Fn\n"
+    }
+  ],
+  "hints": [
+    "Loop over the string until you reach `'\\0'`.",
+    "Use a second index that says where the next **kept** character goes.",
+    "After the loop, put a new `'\\0'` at the end. Without it, old characters stay behind."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "objective": "Read a word, a character and numbers with the right format specifiers.",
+  "minutes": 10,
+  "difficultyReason": "Several data types must be read in the right order.",
+  "statement": "Create a short report card. Read a student's first name, age, height in metres, gender letter and three subject marks, then print them in the layout shown. The average has **two decimal places**, and so does the height.",
+  "input": "Seven values separated by spaces: name (one word), age, height, gender (`M` or `F`), and three whole-number marks.",
+  "output": "Print five lines, exactly as in the sample.",
+  "constraints": [
+    "The name has at most 40 letters.",
+    "Marks are between 0 and 100."
+  ],
+  "samples": [
+    {
+      "input": "Sara 19 1.62 F 85 90 78\n",
+      "output": "Name: Sara\nAge: 19\nHeight: 1.62 m\nGender: F\nAverage: 84.33\n"
+    }
+  ],
+  "hints": [
+    "A word goes into a `char` array with `%s`, and it needs no `&`.",
+    "Put a space before `%c`, as in `\" %c\"`, so that it skips the space before the letter.",
+    "The marks are `int`, so cast the sum to `float` or `double` before dividing by 3."
+  ]
+}

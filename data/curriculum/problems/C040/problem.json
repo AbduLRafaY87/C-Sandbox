@@ -1,0 +1,26 @@
+{
+  "objective": "Guard against dividing by zero after a loop.",
+  "minutes": 12,
+  "difficultyReason": "A sentinel loop with a special case for no data.",
+  "statement": "A cafeteria enters the amount of each sale and finishes with **-1**. Print the total, the number of sales and the average sale. Money has **two decimal places**.\n\nIf there were no sales at all, print only `No sales`.",
+  "input": "Decimal numbers separated by spaces, ending with -1.",
+  "output": "Print `Total: `, `Sales: ` and `Average: ` on three lines, or `No sales`.",
+  "constraints": [
+    "Every sale is greater than 0."
+  ],
+  "samples": [
+    {
+      "input": "120 80.5 99.5 -1\n",
+      "output": "Total: 300.00\nSales: 3\nAverage: 100.00\n"
+    },
+    {
+      "input": "-1\n",
+      "output": "No sales\n"
+    }
+  ],
+  "hints": [
+    "Keep both a total and a counter.",
+    "The end marker must not be added to the total.",
+    "Check whether the counter is 0 **before** you divide by it."
+  ]
+}

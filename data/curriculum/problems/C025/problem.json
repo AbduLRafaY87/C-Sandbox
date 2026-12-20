@@ -1,0 +1,26 @@
+{
+  "objective": "Use nested decisions so that only the first problem is reported.",
+  "minutes": 12,
+  "difficultyReason": "Three checks that must happen in the right order.",
+  "statement": "Simulate a cash machine. The correct PIN is **4321** and the account holds **Rs. 20000**. Read the PIN and the amount, then check in this order:\n\n1. If the PIN is wrong, print `Invalid PIN`.\n2. If the amount is not a multiple of 500, print `Invalid amount`.\n3. If the amount is more than the balance, print `Insufficient funds`.\n\nIf everything is fine, print `Remaining balance: Rs. ` and the new balance. Print only the first problem you find.",
+  "input": "One line with two integers: the PIN and the amount.",
+  "output": "Print one line.",
+  "constraints": [
+    "The amount is at least 1."
+  ],
+  "samples": [
+    {
+      "input": "4321 5000\n",
+      "output": "Remaining balance: Rs. 15000\n"
+    },
+    {
+      "input": "1111 5000\n",
+      "output": "Invalid PIN\n"
+    }
+  ],
+  "hints": [
+    "Check the PIN first. Nothing else matters if it is wrong.",
+    "A multiple of 500 leaves a remainder of 0.",
+    "Taking out the whole balance is allowed."
+  ]
+}

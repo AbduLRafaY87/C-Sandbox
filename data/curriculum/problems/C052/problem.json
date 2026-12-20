@@ -1,0 +1,26 @@
+{
+  "objective": "Use an inner loop to test every number from the outer loop.",
+  "minutes": 14,
+  "difficultyReason": "A counting loop inside a searching loop.",
+  "statement": "Read `N` and print every whole number from 1 to `N` that has **exactly 3 divisors**, one per line. For example, 4 has the divisors 1, 2 and 4.\n\nIf there are none, print `None`.",
+  "input": "One integer: N.",
+  "output": "Print the numbers in increasing order, or `None`.",
+  "constraints": [
+    "N is between 1 and 2000."
+  ],
+  "samples": [
+    {
+      "input": "10\n",
+      "output": "4\n9\n"
+    },
+    {
+      "input": "3\n",
+      "output": "None\n"
+    }
+  ],
+  "hints": [
+    "The outer loop picks each number. The inner loop counts its divisors.",
+    "Reset the divisor count to 0 at the start of every turn of the outer loop.",
+    "Keep a flag or a counter so that you know whether anything was printed."
+  ]
+}

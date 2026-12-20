@@ -1,0 +1,22 @@
+{
+  "objective": "Model growth where each step builds on the one before.",
+  "minutes": 13,
+  "difficultyReason": "Two values depend on the previous turn of the loop.",
+  "statement": "A virus starts with **1** infected person on day 0. Every day, each infected person infects **2 more**, so the total becomes three times as large.\n\nRead a threshold and print a table with the day, the new infections that day and the total. Stop after the first day on which the total is **greater than** the threshold, then print how many days it took.\n\nOn day 0 there is 1 new infection and the total is 1.",
+  "input": "One integer: the threshold.",
+  "output": "Print the heading `Day New Total`, one row for each day with single spaces, then `Days needed: ` and the number.",
+  "constraints": [
+    "The threshold is between 1 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "30\n",
+      "output": "Day New Total\n0 1 1\n1 2 3\n2 6 9\n3 18 27\n4 54 81\nDays needed: 4\n"
+    }
+  ],
+  "hints": [
+    "Print day 0 before the loop, or set up the variables so that the first turn prints it.",
+    "Each day, the new infections are twice the old total.",
+    "Add the new infections to the total, then print."
+  ]
+}

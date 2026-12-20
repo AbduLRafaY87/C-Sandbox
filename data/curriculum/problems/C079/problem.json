@@ -1,0 +1,22 @@
+{
+  "objective": "Write a base case and a recursive case.",
+  "minutes": 8,
+  "difficultyReason": "The simplest recursion with a return value.",
+  "statement": "Complete `sumToN` so that it returns 1 + 2 + 3 + ... + n. Use **recursion** and no loop. Submit **only the function**.\n\nThe checker sees only the result, so using recursion is up to you. It is the point of the exercise.",
+  "input": "One integer. Our `main()` reads it for you.",
+  "output": "Return the sum. Our `main()` prints it.",
+  "constraints": [
+    "n is between 0 and 10000. The answer for 0 is 0."
+  ],
+  "samples": [
+    {
+      "input": "5\n",
+      "output": "15\n"
+    }
+  ],
+  "hints": [
+    "What is the smallest input whose answer you already know?",
+    "The sum up to `n` is `n` plus the sum up to `n - 1`.",
+    "Write the base case first, so that the calls stop."
+  ]
+}

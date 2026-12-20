@@ -1,0 +1,26 @@
+{
+  "objective": "Express a property of an array through a smaller array.",
+  "minutes": 12,
+  "difficultyReason": "The answer combines two conditions.",
+  "statement": "Complete `isSorted` so that it returns 1 if the array is in **ascending order**, and 0 if it is not. Equal neighbours are allowed. Use **recursion** and no loop. Submit **only the function**.",
+  "input": "Our `main()` reads the number of elements and the elements.",
+  "output": "Return 1 or 0. Our `main()` prints `Sorted` or `Not sorted`.",
+  "constraints": [
+    "The array has 0 to 1000 elements."
+  ],
+  "samples": [
+    {
+      "input": "5\n1 3 3 7 9\n",
+      "output": "Sorted\n"
+    },
+    {
+      "input": "4\n1 5 4 6\n",
+      "output": "Not sorted\n"
+    }
+  ],
+  "hints": [
+    "An array with 0 or 1 elements is always sorted.",
+    "Compare the last two elements, `arr[n - 2]` and `arr[n - 1]`.",
+    "If they are in the wrong order, the answer is 0 at once. Otherwise it depends on the first `n - 1` elements."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Test divisibility in a loop and stop as early as possible.",
+  "minutes": 14,
+  "difficultyReason": "A loop with a decision inside and an efficiency choice.",
+  "statement": "A door opens only for **prime** numbers. A prime is greater than 1 and can be divided only by 1 and itself. Read a number and print `Access granted` if it is prime, or `Access denied` if it is not.",
+  "input": "One integer.",
+  "output": "Print one line.",
+  "constraints": [
+    "The number is between -100 and 10000000."
+  ],
+  "samples": [
+    {
+      "input": "29\n",
+      "output": "Access granted\n"
+    },
+    {
+      "input": "1\n",
+      "output": "Access denied\n"
+    }
+  ],
+  "hints": [
+    "Numbers below 2 are never prime. Deal with them first.",
+    "Try dividing by 2, 3, 4 and so on. A remainder of 0 means it is not prime.",
+    "If no divisor has been found by the time `i * i` is larger than the number, there is none."
+  ]
+}

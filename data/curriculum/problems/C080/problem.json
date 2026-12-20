@@ -1,0 +1,22 @@
+{
+  "objective": "Decide which parameter gets smaller.",
+  "minutes": 12,
+  "difficultyReason": "One recursive step, but with two parameters.",
+  "statement": "Complete `multiply` so that it returns `a × b` using only **addition** and **recursion**, without the `*` operator. Both numbers are 0 or more. Submit **only the function**.",
+  "input": "One line with two integers. Our `main()` reads them for you.",
+  "output": "Return the product. Our `main()` prints it.",
+  "constraints": [
+    "`a` is between 0 and 1000, and `b` is between 0 and 5000."
+  ],
+  "samples": [
+    {
+      "input": "6 4\n",
+      "output": "24\n"
+    }
+  ],
+  "hints": [
+    "6 × 4 is 6 + 6 × 3. Which number became smaller?",
+    "Anything multiplied by 0 is 0. That is your base case.",
+    "Each call should keep `a` the same and make `b` smaller by 1."
+  ]
+}

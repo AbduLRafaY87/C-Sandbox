@@ -1,0 +1,26 @@
+{
+  "objective": "Return a result from a function that compares its parameters.",
+  "minutes": 8,
+  "difficultyReason": "Three parameters and two comparisons.",
+  "statement": "Complete `maxOfThree` so that it returns the largest of three integers. Submit **only the function**. Our `main()` reads the numbers and prints what you return.",
+  "input": "One line with three integers. Our `main()` reads them for you.",
+  "output": "Return the largest value. Do not print it.",
+  "constraints": [
+    "Do not write your own `main()`."
+  ],
+  "samples": [
+    {
+      "input": "4 9 2\n",
+      "output": "9\n"
+    },
+    {
+      "input": "-5 -2 -8\n",
+      "output": "-2\n"
+    }
+  ],
+  "hints": [
+    "Assume that the first value is the largest.",
+    "Compare it with the second value, then with the third, and replace it when needed.",
+    "Do not start your maximum at 0. All three numbers might be negative."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Validate input, including input that is not a number.",
+  "minutes": 16,
+  "difficultyReason": "Input checks, two functions and a formula.",
+  "statement": "How many different committees of `r` students can be chosen from `n` students, when the order does not matter? The formula is `n! / (r! × (n − r)!)`.\n\nWrite a function `factorial` and a function `combination` that uses it. Print `Invalid input` if:\n\n1. the input is not two whole numbers,\n2. either number is negative,\n3. `r` is greater than `n`, or\n4. `n` is greater than 12.",
+  "input": "One line that should contain two integers: n and r.",
+  "output": "Print `Committees: ` followed by the number, or `Invalid input`.",
+  "constraints": [
+    "The input may contain words instead of numbers."
+  ],
+  "samples": [
+    {
+      "input": "5 2\n",
+      "output": "Committees: 10\n"
+    },
+    {
+      "input": "4 6\n",
+      "output": "Invalid input\n"
+    }
+  ],
+  "hints": [
+    "`scanf` returns how many values it read. Check that it is 2.",
+    "0! is 1, so a product that starts at 1 already handles it.",
+    "Why is the limit 12? Because 13! does not fit in an `int`."
+  ]
+}

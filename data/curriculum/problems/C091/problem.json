@@ -1,0 +1,22 @@
+{
+  "objective": "Write a bubble sort for an array on the heap.",
+  "minutes": 18,
+  "difficultyReason": "Nested loops, a swap and dynamic memory together.",
+  "statement": "Read a number `n`, then `n` integers, into a dynamically allocated array. Sort it in **ascending order** with bubble sort and print the result.\n\nWrite the sort as a function: `void bubbleSortAsc(int *arr, int size)`. Free the memory at the end.",
+  "input": "The first line has n. The second line has the values.",
+  "output": "Print the sorted values on one line, separated by single spaces.",
+  "constraints": [
+    "n is between 1 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "6\n5 1 4 2 8 1\n",
+      "output": "1 1 2 4 5 8\n"
+    }
+  ],
+  "hints": [
+    "Compare each pair of neighbours, and swap them when the left one is larger.",
+    "After one pass, the largest value is at the end. After two passes, the last two are in place.",
+    "With `size` elements, the inner loop must stop at `size - 1 - i`, because it looks at `j` and `j + 1`."
+  ]
+}

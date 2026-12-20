@@ -1,0 +1,26 @@
+{
+  "objective": "Plan a decision with invalid input, limits and change.",
+  "minutes": 14,
+  "difficultyReason": "Several outcomes, and the order of the checks matters.",
+  "statement": "A vending machine sells three items:\n\nCode 1 is `Water` for Rs. 50, code 2 is `Juice` for Rs. 120, and code 3 is `Chips` for Rs. 80.\n\nRead the item code and the money inserted, then check in this order:\n\n1. More than Rs. 500 inserted: print `Maximum is Rs. 500`\n2. An unknown code: print `Invalid item`\n3. Not enough money: print `Insert Rs. N more`, where N is the missing amount\n4. Otherwise print the item's name, then `Change: Rs. ` and the change on the next line",
+  "input": "One line with two integers: the item code and the money.",
+  "output": "Print the one or two lines that apply.",
+  "constraints": [
+    "The money is 0 or more."
+  ],
+  "samples": [
+    {
+      "input": "2 200\n",
+      "output": "Juice\nChange: Rs. 80\n"
+    },
+    {
+      "input": "3 50\n",
+      "output": "Insert Rs. 30 more\n"
+    }
+  ],
+  "hints": [
+    "Handle the two error cases first.",
+    "Once the code is known to be valid, store the price in a variable, so that the money check is written only once.",
+    "When the money equals the price exactly, the change is 0 and the item is still sold."
+  ]
+}

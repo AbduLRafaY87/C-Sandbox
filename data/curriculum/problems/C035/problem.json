@@ -1,0 +1,23 @@
+{
+  "objective": "Collect a running total inside a loop.",
+  "minutes": 8,
+  "difficultyReason": "One loop that builds up a total.",
+  "statement": "A teacher wants the average score of a section. Read the number of students, then each student's score, and print the average with **two decimal places**.",
+  "input": "The first line has the number of students. The second line has that many whole-number scores.",
+  "output": "Print `Average: ` followed by the average.",
+  "constraints": [
+    "There are 1 to 1000 students.",
+    "Scores are between 0 and 100."
+  ],
+  "samples": [
+    {
+      "input": "4\n70 85 90 66\n",
+      "output": "Average: 77.75\n"
+    }
+  ],
+  "hints": [
+    "Start a total at 0 before the loop.",
+    "Read one score in each turn and add it to the total. You do not need to store all the scores.",
+    "Cast to `double` before dividing."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "objective": "Combine conditions with && and || and report the exact reason.",
+  "minutes": 10,
+  "difficultyReason": "Two ranges combine into four different messages.",
+  "statement": "A person can donate blood if they are **18 to 60 years old** and weigh **at least 50 kg**. Read an age and a weight, then print exactly one of these lines:\n\n1. `Eligible`\n2. `Not eligible: age`\n3. `Not eligible: weight`\n4. `Not eligible: age and weight`",
+  "input": "One line with the age (a whole number) and the weight in kg (a decimal number).",
+  "output": "Print the one line that applies.",
+  "constraints": [
+    "Both limits include their boundary values."
+  ],
+  "samples": [
+    {
+      "input": "25 62.5\n",
+      "output": "Eligible\n"
+    },
+    {
+      "input": "16 45\n",
+      "output": "Not eligible: age and weight\n"
+    }
+  ],
+  "hints": [
+    "Work out two facts first: is the age fine, and is the weight fine?",
+    "The age is fine when `age >= 18 && age <= 60`.",
+    "Store each fact in an `int`. A condition gives 1 for true and 0 for false."
+  ]
+}

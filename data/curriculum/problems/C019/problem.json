@@ -1,0 +1,15 @@
+{
+  "objective": "Predict the value of logical expressions.",
+  "minutes": 7,
+  "difficultyReason": "Five short conditions, each testing one rule.",
+  "statement": "In C, a true condition has the value 1 and a false one has the value 0. Work out what this program prints.",
+  "input": "The program reads no input.",
+  "output": "Type all five lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "`&&` needs both sides to be true. `||` needs at least one.",
+    "`!` turns true into 0 and false into 1. Any number except 0 counts as true.",
+    "In the last line, work out `a > b` first. It gives 0 or 1, which is then compared with `c`."
+  ]
+}

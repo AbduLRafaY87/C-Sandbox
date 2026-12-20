@@ -1,0 +1,23 @@
+{
+  "objective": "Collect totals in two directions from one set of data.",
+  "minutes": 18,
+  "difficultyReason": "Row totals, column totals and a maximum in one program.",
+  "statement": "A canteen records how many units of each item it sells every day. Read the number of days and items, then one line of sales for each day.\n\nPrint the total for each day, then the total for each item across all days, and finally the best day. If two days are equal, the earlier one is the best.",
+  "input": "The first line has the number of days and the number of items. Each following line has one day's sales, with one whole number per item.",
+  "output": "Print `Day N: total` for each day, `Item N: total` for each item, and then `Best day: N`.",
+  "constraints": [
+    "There are 1 to 30 days and 1 to 10 items.",
+    "Sales are between 0 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "2 3\n5 10 15\n20 0 20\n",
+      "output": "Day 1: 30\nDay 2: 40\nItem 1: 25\nItem 2: 10\nItem 3: 35\nBest day: 2\n"
+    }
+  ],
+  "hints": [
+    "The outer loop is the day and the inner loop is the item.",
+    "A day's total can be printed as soon as its line has been read. Item totals need an array with one place per item, starting at 0.",
+    "Compare each day's total with the best one so far, using `>` so that the earlier day wins a tie."
+  ]
+}

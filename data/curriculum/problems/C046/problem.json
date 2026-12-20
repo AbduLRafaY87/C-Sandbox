@@ -1,0 +1,22 @@
+{
+  "objective": "Find the highest and lowest value in one pass.",
+  "minutes": 9,
+  "difficultyReason": "One loop that keeps two extremes.",
+  "statement": "A technician records a phone's battery level several times a day. Read the number of readings and then the readings. Print the highest, the lowest and the difference between them.",
+  "input": "The first line has the number of readings. The second line has the readings as whole numbers.",
+  "output": "Print `Highest: `, `Lowest: ` and `Difference: `, each followed by its value, on three lines.",
+  "constraints": [
+    "There are 1 to 1000 readings, each between 0 and 100."
+  ],
+  "samples": [
+    {
+      "input": "5\n80 65 90 42 77\n",
+      "output": "Highest: 90\nLowest: 42\nDifference: 48\n"
+    }
+  ],
+  "hints": [
+    "Read the first value before the loop, and use it as both the highest and the lowest.",
+    "Then compare each remaining value with both.",
+    "Use two separate `if` statements."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "objective": "Visit every pair exactly once.",
+  "minutes": 14,
+  "difficultyReason": "A nested loop that must not repeat pairs.",
+  "statement": "You have a fixed budget and a list of product prices. Print every pair of different products whose combined price is **not more than** the budget. Products are numbered from 1.\n\nPrint each pair once, with the smaller number first. If there is no such pair, print `No pairs`.",
+  "input": "The first line has the number of products and the budget. The second line has the prices.",
+  "output": "For each pair print `A and B: total`, ordered by A and then by B.",
+  "constraints": [
+    "There are 2 to 50 products.",
+    "Prices and the budget are whole numbers between 1 and 1000000."
+  ],
+  "samples": [
+    {
+      "input": "4 500\n200 350 150 300\n",
+      "output": "1 and 3: 350\n1 and 4: 500\n2 and 3: 500\n3 and 4: 450\n"
+    },
+    {
+      "input": "2 100\n80 90\n",
+      "output": "No pairs\n"
+    }
+  ],
+  "hints": [
+    "Store the prices in an array, because you need to look at them several times.",
+    "The outer loop picks the first product. The inner loop picks a **later** one.",
+    "Starting the inner loop at `i + 1` avoids repeats and avoids pairing a product with itself."
+  ]
+}

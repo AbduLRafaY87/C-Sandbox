@@ -1,0 +1,26 @@
+{
+  "objective": "Use fall-through and leap-year logic to handle calendar rules.",
+  "minutes": 20,
+  "difficultyReason": "Combines validation, month lengths, leap years and two roll-overs.",
+  "statement": "Read a date and print the date of the **next day** in the same `day/month/year` form. If the date does not exist, print `Invalid date`.\n\nA leap year can be divided by 4, but not by 100 unless it can also be divided by 400.",
+  "input": "One line with three integers: day, month and year.",
+  "output": "Print the next date without leading zeros, or `Invalid date`.",
+  "constraints": [
+    "The year is between 1 and 9999. The day and month can be any integers."
+  ],
+  "samples": [
+    {
+      "input": "28 2 2023\n",
+      "output": "1/3/2023\n"
+    },
+    {
+      "input": "31 4 2024\n",
+      "output": "Invalid date\n"
+    }
+  ],
+  "hints": [
+    "First find how many days the month has. Stack the 30-day months in one group and the 31-day months in another.",
+    "If the month is not 1 to 12, or the day is not 1 to the month's length, the date is invalid.",
+    "Add 1 to the day. If it passes the end of the month, go to day 1 of the next month. If the month passes 12, go to month 1 of the next year."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "objective": "Follow the winding and unwinding of recursive calls.",
+  "minutes": 10,
+  "difficultyReason": "Printing happens both before and after the call.",
+  "statement": "Work out what this program prints. Write down the calls as a stack.",
+  "input": "The program reads no input.",
+  "output": "Type both lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "Everything before the recursive call runs on the way down: 3, 2, 1.",
+    "Everything after the call runs on the way back up, in the opposite order.",
+    "In `mystery`, find the value of the smallest call first, then work back up."
+  ]
+}

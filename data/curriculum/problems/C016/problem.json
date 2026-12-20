@@ -1,0 +1,26 @@
+{
+  "objective": "Turn a decision rule into an if-else statement.",
+  "minutes": 5,
+  "difficultyReason": "One condition with one boundary.",
+  "statement": "A hostel accepts students who live **at least 100 km** from campus. Read the distance and print `Eligible for hostel` or `Not eligible for hostel`.",
+  "input": "One decimal number: the distance in kilometres.",
+  "output": "Print one line with the decision.",
+  "constraints": [
+    "The distance is 0 or more."
+  ],
+  "samples": [
+    {
+      "input": "145.5\n",
+      "output": "Eligible for hostel\n"
+    },
+    {
+      "input": "60\n",
+      "output": "Not eligible for hostel\n"
+    }
+  ],
+  "hints": [
+    "\"At least 100\" includes 100 itself.",
+    "Which operator means \"greater than or equal to\"?",
+    "The distance can have decimals, so read it into a `double`."
+  ]
+}

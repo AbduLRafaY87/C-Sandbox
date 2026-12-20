@@ -1,0 +1,15 @@
+{
+  "objective": "Trace fall-through and a nested switch.",
+  "minutes": 8,
+  "difficultyReason": "Needs care with missing break statements.",
+  "statement": "Some cases here have no `break`. Work out exactly which lines are printed.",
+  "input": "The program reads no input.",
+  "output": "Type every line of output. There are six.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "Start at the matching case, then keep going until you meet a `break` or the end of the switch.",
+    "The first switch starts at `case 2` and has no `break` there.",
+    "A `break` inside the inner switch leaves only the inner switch."
+  ]
+}

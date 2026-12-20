@@ -1,0 +1,23 @@
+{
+  "objective": "Split a sentence into words and process each one.",
+  "minutes": 24,
+  "difficultyReason": "Words have to be found, rearranged and joined again.",
+  "statement": "Convert a sentence to Pig Latin. For every word, move the **first letter to the end** and add `ay`. So `jump` becomes `umpjay`.\n\nRead one line, convert each word, and print the new sentence with single spaces between the words.",
+  "input": "One line of small letters, with words separated by single spaces.",
+  "output": "Print the converted sentence on one line.",
+  "constraints": [
+    "The line has at most 200 characters.",
+    "Every word has at least two letters, and there is no punctuation."
+  ],
+  "samples": [
+    {
+      "input": "jump the computer\n",
+      "output": "umpjay hetay omputercay\n"
+    }
+  ],
+  "hints": [
+    "You do not need to store the new sentence. You can print it while you read along the old one.",
+    "When a word begins, remember its first letter and do not print it yet.",
+    "When you reach a space or the end of the line, print the saved letter and `ay`. Remember that `fgets` keeps the newline."
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "objective": "Build, use and free a dynamic 2D array.",
+  "minutes": 22,
+  "difficultyReason": "A longer formula on top of a full heap matrix.",
+  "statement": "Read a 3 × 3 matrix into a **dynamically allocated** `int **` matrix and print its determinant. For the matrix\n\na b c / d e f / g h i\n\nthe determinant is `a(ei − fh) − b(di − fg) + c(dh − eg)`. Free every row and then the array of row pointers.",
+  "input": "Three lines with three integers each.",
+  "output": "Print `Determinant: ` followed by the value.",
+  "constraints": [
+    "Each value is between -100 and 100.",
+    "The checker cannot see a missing `free`, but you should always write it."
+  ],
+  "samples": [
+    {
+      "input": "2 0 1\n1 3 2\n1 1 4\n",
+      "output": "Determinant: 18\n"
+    },
+    {
+      "input": "1 2 3\n4 5 6\n7 8 9\n",
+      "output": "Determinant: 0\n"
+    }
+  ],
+  "hints": [
+    "First allocate 3 row pointers, then allocate 3 integers for each row.",
+    "Use `matrix[row][col]` exactly as with a normal 2D array.",
+    "Watch the signs: plus, minus, plus. Each small bracket is a 2 × 2 determinant of the rows below."
+  ]
+}

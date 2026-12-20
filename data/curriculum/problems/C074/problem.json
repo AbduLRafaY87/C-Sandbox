@@ -1,0 +1,22 @@
+{
+  "objective": "Write small array functions and combine their results.",
+  "minutes": 16,
+  "difficultyReason": "Three functions on one array, plus names for the days.",
+  "statement": "Read the temperatures of one week, from Monday to Sunday, and a limit. Print the average with two decimal places, the **name of the hottest day**, and how many days were **hotter than** the limit.\n\nWrite three functions: one returns the average, one returns the **index** of the hottest day, and one returns the number of days above the limit. If two days tie, use the earlier one.",
+  "input": "The first line has seven decimal numbers. The second line has the limit.",
+  "output": "Print `Average: `, `Hottest day: ` and `Days above limit: `, each followed by its value.",
+  "constraints": [
+    "Temperatures are between -50 and 60."
+  ],
+  "samples": [
+    {
+      "input": "31.5 33.0 29.5 35.0 36.5 30.5 35.0\n32\n",
+      "output": "Average: 33.00\nHottest day: Friday\nDays above limit: 4\n"
+    }
+  ],
+  "hints": [
+    "Each function takes the array and its length.",
+    "Returning the index, not the temperature, lets `main` choose the day's name.",
+    "A `switch` or an else-if ladder can turn an index from 0 to 6 into a name."
+  ]
+}

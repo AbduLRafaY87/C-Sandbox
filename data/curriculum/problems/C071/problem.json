@@ -1,0 +1,26 @@
+{
+  "objective": "Write a linear search that returns a position.",
+  "minutes": 9,
+  "difficultyReason": "A search loop that can end early.",
+  "statement": "Complete `findIndex` so that it returns the index of the **first** element equal to `value`, or `-1` if it is not in the array. Submit **only the function**.",
+  "input": "Our `main()` reads the number of elements, the elements, and then the value to find.",
+  "output": "Return the index, counting from 0. Our `main()` prints it.",
+  "constraints": [
+    "The array has 1 to 100 elements."
+  ],
+  "samples": [
+    {
+      "input": "5\n14 8 25 11 30\n25\n",
+      "output": "2\n"
+    },
+    {
+      "input": "3\n1 2 3\n7\n",
+      "output": "-1\n"
+    }
+  ],
+  "hints": [
+    "Check the elements from index 0 onwards.",
+    "When you find a match, `return i;` ends the function at once.",
+    "Return -1 only **after** the loop, when every element has been checked."
+  ]
+}

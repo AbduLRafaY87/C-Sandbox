@@ -1,0 +1,15 @@
+{
+  "objective": "See that arrays are shared but ordinary variables are copied.",
+  "minutes": 8,
+  "difficultyReason": "Two similar functions with different effects.",
+  "statement": "Work out what this program prints. Think about what each function really receives.",
+  "input": "The program reads no input.",
+  "output": "Type all three lines of output.",
+  "constraints": [],
+  "samples": [],
+  "hints": [
+    "`bonus` receives a copy of `score`. Changing a copy does not change the original.",
+    "`raise` receives the address of the array, so it changes the original elements.",
+    "`raise` is told that the length is 2, so it changes only the first two elements."
+  ]
+}

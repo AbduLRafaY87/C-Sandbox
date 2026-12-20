@@ -1,0 +1,26 @@
+{
+  "objective": "Build an else-if ladder that handles boundary values correctly.",
+  "minutes": 7,
+  "difficultyReason": "A three-way ladder with two boundaries.",
+  "statement": "A telecom company suggests a package based on monthly data usage:\n\nLess than 50 GB is `Basic`, from 50 to 150 GB (both included) is `Standard`, and above 150 GB is `Premium`.\n\nRead the usage and print the suggestion.",
+  "input": "One decimal number: the usage in GB.",
+  "output": "Print `Recommended package: ` followed by the package name.",
+  "constraints": [
+    "The usage is 0 or more."
+  ],
+  "samples": [
+    {
+      "input": "80\n",
+      "output": "Recommended package: Standard\n"
+    },
+    {
+      "input": "150.5\n",
+      "output": "Recommended package: Premium\n"
+    }
+  ],
+  "hints": [
+    "Check the conditions from smallest to largest.",
+    "Once `usage < 50` has failed, you already know that the usage is 50 or more.",
+    "150 belongs to Standard, so the second condition needs `<=`."
+  ]
+}

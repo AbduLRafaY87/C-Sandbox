@@ -1,0 +1,24 @@
+{
+  "objective": "Allocate, check, use and free a dynamic array.",
+  "minutes": 15,
+  "difficultyReason": "The size is known only while the program runs.",
+  "statement": "Read a number `n`, then `n` integers. Store them in an array created with `malloc`, then print the sum, the average with two decimal places, and how many values are **greater than the average**.\n\nCheck that the allocation worked, and free the memory at the end.",
+  "input": "The first line has n. The second line has the values.",
+  "output": "Print `Sum: `, `Average: ` and `Above average: `, each followed by its value.",
+  "constraints": [
+    "n is between 1 and 100000.",
+    "Each value is between -1000 and 1000.",
+    "The checker cannot see a missing `free`, but you should always write it."
+  ],
+  "samples": [
+    {
+      "input": "5\n10 20 30 40 60\n",
+      "output": "Sum: 160\nAverage: 32.00\nAbove average: 2\n"
+    }
+  ],
+  "hints": [
+    "Include `<stdlib.h>` and write `int *values = malloc(n * sizeof *values);`",
+    "After allocation, use it like a normal array: `values[i]`.",
+    "You need the average before you can count, so the values must be stored."
+  ]
+}

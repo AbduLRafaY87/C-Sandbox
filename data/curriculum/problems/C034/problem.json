@@ -1,0 +1,22 @@
+{
+  "objective": "Use a for loop when the number of repeats is known.",
+  "minutes": 6,
+  "difficultyReason": "One loop with a fixed number of repeats.",
+  "statement": "Read a number and print its multiplication table from 1 to 10, in the form `7 x 1 = 7`.",
+  "input": "One integer.",
+  "output": "Print ten lines.",
+  "constraints": [
+    "The number is between -1000 and 1000."
+  ],
+  "samples": [
+    {
+      "input": "7\n",
+      "output": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n"
+    }
+  ],
+  "hints": [
+    "The loop runs exactly 10 times, so `for` is a natural choice.",
+    "Start the counter at 1 and continue while it is at most 10.",
+    "Print the number, the counter and their product in each turn."
+  ]
+}

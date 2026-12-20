@@ -1,0 +1,22 @@
+{
+  "objective": "Search for a pattern inside a string, with and without overlap.",
+  "minutes": 22,
+  "difficultyReason": "Two nested searches that differ only in how far they move on.",
+  "statement": "Complete two functions that count how often `sub` appears in `s`:\n\n1. `countPattern` counts **without overlap**. After a match, it continues behind the whole match.\n2. `countOverlap` counts **with overlap**. After a match, it continues one character further.\n\nIn `aaaa`, the pattern `aa` appears 2 times without overlap and 3 times with overlap. Submit **only the two functions**. Upper and lower case are different.",
+  "input": "Two lines: the text, then the pattern. Our `main()` reads them for you.",
+  "output": "Return the counts. Our `main()` prints both.",
+  "constraints": [
+    "The text has 0 to 200 characters, and the pattern has 1 to 50."
+  ],
+  "samples": [
+    {
+      "input": "110101\n101\n",
+      "output": "Without overlap: 1\nWith overlap: 2\n"
+    }
+  ],
+  "hints": [
+    "Write a helper that checks whether `sub` starts at position `i` of `s`.",
+    "In the helper, compare character by character until `sub` ends. If `s` ends first, the characters differ, so it is not a match.",
+    "The two counting functions are the same, except for the step after a match."
+  ]
+}
