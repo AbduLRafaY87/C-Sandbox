@@ -5,7 +5,21 @@ export type Database = {
   
   "public": {
           Tables: {
-            "lessons": {
+            "ai_provider_credentials": {
+                  Row: {
+                    "ciphertext": string,"created_at": string,"key_hint": string,"key_version": number,"nonce": string,"provider": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ciphertext": string,"created_at"?: string,"key_hint": string,"key_version": number,"nonce": string,"provider": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "ciphertext"?: string,"created_at"?: string,"key_hint"?: string,"key_version"?: number,"nonce"?: string,"provider"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"lessons": {
                   Row: {
                     "checks": NonNullable<Json>,"example_code": string,"example_input": string | null,"example_output": string | null,"explanation": string,"minutes": number,"mistakes": NonNullable<Json>,"objectives": (string)[],"steps": (string)[],"syntax": string,"topic_slug": string
                   }
@@ -210,6 +224,9 @@ isOneToOne: false
             "consume_rate_limit":
 { Args: { "p_key": string,"p_limit": number,"p_window_seconds": number }; Returns: boolean
                            },
+"delete_my_ai_key":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
 "leaderboard":
 { Args: { "p_limit"?: number,"p_period": string }; Returns: {
               "avatar_seed": string,"challenges": number,"display_name": string,"is_me": boolean,"place": number,"problems": number,"xp": number
@@ -218,6 +235,11 @@ isOneToOne: false
 "my_achievements":
 { Args: Record<PropertyKey, never>; Returns: {
               "earned_at": string,"goal": number,"progress": number,"slug": string
+            }[]
+                           },
+"my_ai_key":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "key_hint": string,"provider": string,"updated_at": string
             }[]
                            },
 "my_editorial":

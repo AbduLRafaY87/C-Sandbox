@@ -1,4 +1,5 @@
 import { assemble, type Grade, gradeTests, gradeTrace, type HiddenTest, type RubricPart } from './grading.ts'
+import { type Body, createHandler, HttpError, PROBLEM_ID, readText } from './http.ts'
 import { type CodeRunner, type JobResult, type Language, RunnerError, type RunnerErrorKind } from './runner.ts'
 
 /** Request handling with every outside dependency passed in, so it can be tested without a network or database. */
@@ -37,28 +38,7 @@ export interface Dependencies {
 
 export const MAX_SOURCE = 32 * 1024
 export const MAX_STDIN = 8 * 1024
-const MAX_BODY = 128 * 1024
 const MAX_OUTPUT = 16 * 1024
-const PROBLEM_ID = /^[CB]\d{3}$/
-
-// Any origin may call: requests are authorised by a bearer token, never by cookies.
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS',
-}
-const json = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } })
-
-class HttpError extends Error {
-  readonly status: number
-  readonly code: string
-  constructor(status: number, code: string) {
-    super(code)
-    this.status = status
-    this.code = code
-  }
-}
 
 const RUNNER_STATUS: Record<RunnerErrorKind, [number, string]> = {
   unavailable: [503, 'runner_unavailable'],
@@ -67,41 +47,21 @@ const RUNNER_STATUS: Record<RunnerErrorKind, [number, string]> = {
   timeout: [504, 'runner_timeout'],
 }
 
-function handler(deps: Dependencies, work: (body: Record<string, unknown>, request: Request) => Promise<unknown>) {
-  return async (request: Request): Promise<Response> => {
-    if (request.method === 'OPTIONS') return new Response('ok', { headers: CORS })
-    try {
-      if (request.method !== 'POST') throw new HttpError(405, 'method_not_allowed')
-      const raw = await request.text()
-      if (raw.length > MAX_BODY) throw new HttpError(413, 'too_large')
-      let body: unknown
-      try {
-        body = JSON.parse(raw)
-      } catch {
-        throw new HttpError(400, 'invalid_request')
-      }
-      if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new HttpError(400, 'invalid_request')
-      return json(200, await work(body as Record<string, unknown>, request))
-    } catch (error) {
-      if (error instanceof HttpError) return json(error.status, { error: error.code })
-      if (error instanceof RunnerError) {
-        deps.log(`runner ${error.kind}: ${error.message}`)
-        const [status, code] = RUNNER_STATUS[error.kind]
-        return json(status, { error: code })
-      }
-      deps.log(`unexpected: ${error instanceof Error ? error.message : 'unknown error'}`)
-      return json(500, { error: 'server_error' })
-    }
-  }
-}
+const handler = (deps: Dependencies, work: (body: Body, request: Request) => Promise<unknown>) =>
+  createHandler(
+    deps.log,
+    (error) => {
+      if (!(error instanceof RunnerError)) return null
+      deps.log(`runner ${error.kind}: ${error.message}`)
+      return new HttpError(...RUNNER_STATUS[error.kind])
+    },
+    work,
+  )
 
-const bytes = (value: string) => new TextEncoder().encode(value).length
-function readText(body: Record<string, unknown>, field: string, max: number, required: boolean): string {
-  const value = body[field] ?? ''
-  if (typeof value !== 'string' || value.includes('\0')) throw new HttpError(400, 'invalid_request')
-  if (bytes(value) > max) throw new HttpError(413, 'too_large')
-  if (required && !value.trim()) throw new HttpError(400, 'empty_source')
-  return value
+function readSource(body: Body): string {
+  const source = readText(body, 'source', MAX_SOURCE)
+  if (!source.trim()) throw new HttpError(400, 'empty_source')
+  return source
 }
 
 async function admit(deps: Dependencies, request: Request, action: 'run' | 'submit', perMinute: number): Promise<string> {
@@ -142,8 +102,8 @@ function toRunResponse(result: JobResult) {
 export const createRunHandler = (deps: Dependencies) =>
   handler(deps, async (body, request) => {
     await admit(deps, request, 'run', 20)
-    const source = readText(body, 'source', MAX_SOURCE, true)
-    const stdin = readText(body, 'stdin', MAX_STDIN, false)
+    const source = readSource(body)
+    const stdin = readText(body, 'stdin', MAX_STDIN)
 
     let language: Language
     let harness: string | null = null
@@ -170,7 +130,7 @@ export const createRunHandler = (deps: Dependencies) =>
 export const createSubmitHandler = (deps: Dependencies) =>
   handler(deps, async (body, request) => {
     const user = await admit(deps, request, 'submit', 10)
-    const source = readText(body, 'source', MAX_SOURCE, true)
+    const source = readSource(body)
     const problem = await getProblem(deps, body.problemId)
     const key = await deps.findKey(problem.id)
 

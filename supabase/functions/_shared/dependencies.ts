@@ -1,7 +1,11 @@
-// Connects the handlers to Supabase and Judge0. Runs only on Deno; everything testable lives in the other files.
+// Connects the handlers to Supabase, Judge0 and the AI providers. Runs only on Deno; everything testable lives in
+// the other files.
 import { createClient } from 'npm:@supabase/supabase-js@2.120.1'
+import type { AiDependencies } from './ai-handlers.ts'
+import { createGemini, createOpenAi } from './ai-providers.ts'
 import type { Dependencies } from './handlers.ts'
 import { createJudge0Runner } from './judge0.ts'
+import { createVault } from './vault.ts'
 
 const env = (name: string) => Deno.env.get(name)?.trim() || undefined
 
@@ -18,26 +22,39 @@ async function digest(value: string) {
   return Array.from(new Uint8Array(hash).slice(0, 12), (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+const connect = () =>
+  createClient(env('SUPABASE_URL')!, secretKey(), { auth: { persistSession: false, autoRefreshToken: false } })
+
+/** Who is calling, how often, and where problems are logged: the same for every function. */
+const common = (admin: ReturnType<typeof connect>): Pick<Dependencies, 'authenticate' | 'allow' | 'log'> => ({
+  async authenticate(request) {
+    const token = /^Bearer (.+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1]
+    if (!token) return null
+    const { data, error } = await admin.auth.getUser(token)
+    return error ? null : data.user.id
+  },
+  async allow(key, limit, windowSeconds) {
+    const { data, error } = await admin.rpc('consume_rate_limit', { p_key: key, p_limit: limit, p_window_seconds: windowSeconds })
+    if (error) throw new Error(`rate limit: ${error.message}`)
+    return data === true
+  },
+  log: (message) => console.error(message),
+})
+
 export function createDependencies(): Dependencies {
-  const secret = secretKey()
-  const admin = createClient(env('SUPABASE_URL')!, secret, { auth: { persistSession: false, autoRefreshToken: false } })
+  const admin = connect()
   const url = env('JUDGE0_API_URL')
   const id = (name: string) => Number(env(name)) || undefined
 
   return {
-    async authenticate(request) {
-      const token = /^Bearer (.+)$/i.exec(request.headers.get('Authorization') ?? '')?.[1]
-      if (!token) return null
-      const { data, error } = await admin.auth.getUser(token)
-      return error ? null : data.user.id
-    },
-    async allow(key, limit, windowSeconds) {
-      const { data, error } = await admin.rpc('consume_rate_limit', { p_key: key, p_limit: limit, p_window_seconds: windowSeconds })
-      if (error) throw new Error(`rate limit: ${error.message}`)
-      return data === true
-    },
+    ...common(admin),
     async findProblem(problemId) {
-      const { data, error } = await admin.from('problems').select('id, mode, language, rubric').eq('id', problemId).eq('published', true).maybeSingle()
+      const { data, error } = await admin
+        .from('problems')
+        .select('id, mode, language, rubric')
+        .eq('id', problemId)
+        .eq('published', true)
+        .maybeSingle()
       if (error) throw new Error(`problem: ${error.message}`)
       return data
     },
@@ -80,8 +97,55 @@ export function createDependencies(): Dependencies {
     async clientIp(request) {
       const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
       // Store a keyed hash, so the table never holds an address.
-      return ip ? await digest(`${secret}:${ip}`) : null
+      return ip ? await digest(`${secretKey()}:${ip}`) : null
     },
-    log: (message) => console.error(message),
+  }
+}
+
+export function createAiDependencies(): AiDependencies {
+  const admin = connect()
+  const setting = env('AI_KEY_ENCRYPTION_SECRET')
+  return {
+    ...common(admin),
+    vault: setting ? createVault(setting) : null,
+    providers: {
+      openai: createOpenAi({ model: env('AI_OPENAI_MODEL') }),
+      gemini: createGemini({ model: env('AI_GEMINI_MODEL') }),
+    },
+    async saveKey(userId, { provider, ciphertext, nonce, keyVersion, hint }) {
+      const { error } = await admin
+        .from('ai_provider_credentials')
+        .upsert({ user_id: userId, provider, ciphertext, nonce, key_version: keyVersion, key_hint: hint })
+      if (error) throw new Error(`save key: ${error.message}`)
+    },
+    async loadKey(userId) {
+      const { data, error } = await admin
+        .from('ai_provider_credentials')
+        .select('provider, ciphertext, nonce, key_version')
+        .eq('user_id', userId)
+        .maybeSingle()
+      if (error) throw new Error(`load key: ${error.message}`)
+      return data && { provider: data.provider, ciphertext: data.ciphertext, nonce: data.nonce, keyVersion: data.key_version }
+    },
+    async findProblem(id) {
+      const { data, error } = await admin
+        .from('problems')
+        .select('id, title, statement, input_format, output_format, constraints, samples')
+        .eq('id', id)
+        .eq('published', true)
+        .maybeSingle()
+      if (error) throw new Error(`problem: ${error.message}`)
+      return (
+        data && {
+          id: data.id,
+          title: data.title,
+          statement: data.statement,
+          inputFormat: data.input_format,
+          outputFormat: data.output_format,
+          constraints: data.constraints,
+          samples: data.samples,
+        }
+      )
+    },
   }
 }

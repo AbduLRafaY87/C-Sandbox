@@ -396,6 +396,33 @@ describe('lessons and topic status', () => {
   })
 })
 
+describe('AI credentials', () => {
+  const table = 'public.ai_provider_credentials'
+  beforeEach(() =>
+    db.exec(`truncate ${table};
+      insert into ${table} (user_id, provider, ciphertext, nonce, key_version, key_hint)
+      values ('${ALI}', 'openai', 'CIPHER', 'NONCE', 1, 'abcd'), ('${SARA}', 'gemini', 'CIPHER2', 'NONCE2', 1, 'wxyz')`),
+  )
+  it.each([
+    `select * from ${table}`,
+    `update ${table} set ciphertext = 'x'`,
+    `delete from ${table}`,
+    `insert into ${table} values ('${ALI}', 'openai', 'a', 'b', 1, 'abcd')`,
+  ])('denies the browser: %s', async (sql) => {
+    await expect(as('authenticated', ALI, sql)).rejects.toThrow(/permission denied/)
+  })
+  it('shows a student safe facts about their own key only', async () => {
+    const rows = await as('authenticated', ALI, 'select * from public.my_ai_key()')
+    expect(rows).toMatchObject([{ provider: 'openai', key_hint: 'abcd' }])
+    expect(Object.keys(rows[0] as object).sort()).toEqual(['key_hint', 'provider', 'updated_at'])
+    await expect(as('anon', null, 'select * from public.my_ai_key()')).rejects.toThrow(/permission denied/)
+  })
+  it('deletes the stored key completely, and only the caller\'s own', async () => {
+    await as('authenticated', ALI, 'select public.delete_my_ai_key()')
+    expect((await db.query(`select ciphertext from ${table}`)).rows).toEqual([{ ciphertext: 'CIPHER2' }])
+  })
+})
+
 describe('question bank', () => {
   it('has exactly 100 practice problems and 3 challenges, all published', async () => {
     const ids = (await as<{ id: string }>('authenticated', ALI, 'select id from public.problems order by position')).map((r) => r.id)
