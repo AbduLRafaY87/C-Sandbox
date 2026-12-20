@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "manual_sources": {
+            "lessons": {
+                  Row: {
+                    "checks": NonNullable<Json>,"example_code": string,"example_input": string | null,"example_output": string | null,"explanation": string,"minutes": number,"mistakes": NonNullable<Json>,"objectives": (string)[],"steps": (string)[],"syntax": string,"topic_slug": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "checks": NonNullable<Json>,"example_code": string,"example_input"?: string | null,"example_output"?: string | null,"explanation": string,"minutes": number,"mistakes": NonNullable<Json>,"objectives": (string)[],"steps": (string)[],"syntax": string,"topic_slug": string
+                  }
+                  Update: {
+                    "checks"?: NonNullable<Json>,"example_code"?: string,"example_input"?: string | null,"example_output"?: string | null,"explanation"?: string,"minutes"?: number,"mistakes"?: NonNullable<Json>,"objectives"?: (string)[],"steps"?: (string)[],"syntax"?: string,"topic_slug"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lessons_topic_slug_fkey"
+      columns: ["topic_slug"]
+isOneToOne: true
+      referencedRelation: "topics"
+      referencedColumns: ["slug"]
+    }
+                  ]
+                },"manual_sources": {
                   Row: {
                     "dated_on": string | null,"id": string,"lab_number": number,"original_filename": string,"page_count": number,"sha256": string,"title": string
                   }
@@ -81,14 +101,14 @@ isOneToOne: false
                   ]
                 },"problems": {
                   Row: {
-                    "constraints": (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones": (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published": boolean,"rubric": NonNullable<Json>,"samples": NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                    "constraints": (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones": (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published": boolean,"related_topics": (string)[],"rubric": NonNullable<Json>,"samples": NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "constraints"?: (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones"?: (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published"?: boolean,"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
+                    "constraints"?: (string)[],"difficulty": string,"difficulty_reason": string,"estimated_minutes": number,"hints": (string)[],"id": string,"input_format": string,"language": string,"milestones"?: (string)[],"mode": string,"objective": string,"output_format": string,"position": number,"published"?: boolean,"related_topics"?: (string)[],"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug": string,"source_refs": (string)[],"starter_code": string,"statement": string,"title": string,"topic_slug": string
                   }
                   Update: {
-                    "constraints"?: (string)[],"difficulty"?: string,"difficulty_reason"?: string,"estimated_minutes"?: number,"hints"?: (string)[],"id"?: string,"input_format"?: string,"language"?: string,"milestones"?: (string)[],"mode"?: string,"objective"?: string,"output_format"?: string,"position"?: number,"published"?: boolean,"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug"?: string,"source_refs"?: (string)[],"starter_code"?: string,"statement"?: string,"title"?: string,"topic_slug"?: string
+                    "constraints"?: (string)[],"difficulty"?: string,"difficulty_reason"?: string,"estimated_minutes"?: number,"hints"?: (string)[],"id"?: string,"input_format"?: string,"language"?: string,"milestones"?: (string)[],"mode"?: string,"objective"?: string,"output_format"?: string,"position"?: number,"published"?: boolean,"related_topics"?: (string)[],"rubric"?: NonNullable<Json>,"samples"?: NonNullable<Json>,"slug"?: string,"source_refs"?: (string)[],"starter_code"?: string,"statement"?: string,"title"?: string,"topic_slug"?: string
                   }
                   Relationships: [
                     {
@@ -211,6 +231,11 @@ isOneToOne: false
 "my_standing":
 { Args: { "p_period": string }; Returns: {
               "gap": number,"next_place": number,"place": number,"students": number,"xp": number
+            }[]
+                           },
+"my_topics":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "common_problem": string,"solved": number,"status": string,"topic_slug": string,"total": number
             }[]
                            },
 "record_submission":

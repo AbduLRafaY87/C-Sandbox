@@ -334,6 +334,68 @@ describe('competition', () => {
   })
 })
 
+describe('lessons and topic status', () => {
+  type Topic = { topic_slug: string; total: number; solved: number; status: string; common_problem: string | null }
+  const topics = async (user: string) =>
+    Object.fromEntries((await as<Topic>('authenticated', user, 'select * from public.my_topics()')).map((t) => [t.topic_slug, t]))
+  const submit = async (user: string, problem: string, verdict: string, times = 1) => {
+    for (let i = 0; i < times; i++)
+      await db.query('select * from public.record_submission($1, $2, $3, $4, 1)', [user, problem, verdict, verdict === 'accepted' ? 1 : 0])
+  }
+  beforeEach(() => db.exec('truncate public.submissions, public.problem_progress, public.xp_ledger'))
+
+  it('has a lesson for every topic, readable by students and not editable', async () => {
+    const [row] = await as('authenticated', ALI, `select count(*)::int as topics, count(l.topic_slug)::int as lessons
+      from public.topics t left join public.lessons l on l.topic_slug = t.slug`)
+    expect(row).toEqual({ topics: 25, lessons: 25 })
+    await expect(as('authenticated', ALI, `update public.lessons set syntax = 'x'`)).rejects.toThrow(/permission denied/)
+    await expect(as('anon', null, 'select * from public.my_topics()')).rejects.toThrow(/permission denied/)
+  })
+  it('gives every topic at least two problems, so "strong" never rests on one answer', async () => {
+    const { rows } = await db.query(`select t.slug from public.topics t join public.problems p
+      on p.topic_slug = t.slug or t.slug = any (p.related_topics) group by t.slug having count(*) >= 2`)
+    expect(rows).toHaveLength(25)
+  })
+  it('starts as new, and one solved problem is only "learning"', async () => {
+    expect((await topics(ALI))['scope']).toMatchObject({ status: 'new', total: 1, solved: 0 })
+    await submit(ALI, 'C067', 'accepted')
+    expect((await topics(ALI))['scope']).toMatchObject({ status: 'learning', total: 1, solved: 1 })
+    expect((await topics(SARA))['scope']).toMatchObject({ status: 'new', solved: 0 })
+  })
+  it('becomes strong after several solves in the topic', async () => {
+    for (const id of ['C028', 'C029']) await submit(ALI, id, 'accepted')
+    expect((await topics(ALI))['switch']!.status).toBe('learning')
+    await submit(ALI, 'C030', 'accepted')
+    expect((await topics(ALI))['switch']).toMatchObject({ status: 'strong', solved: 3, total: 5 })
+  })
+  it('suggests practice when a student is stuck, and stops once they solve it', async () => {
+    await submit(ALI, 'C084', 'wrong_answer', 2)
+    expect((await topics(ALI))['recursion-arrays']!.status).toBe('learning')
+    await submit(ALI, 'C084', 'wrong_answer')
+    expect((await topics(ALI))['recursion-arrays']).toMatchObject({ status: 'practice', common_problem: 'wrong_answer' })
+    await submit(ALI, 'C084', 'accepted')
+    expect((await topics(ALI))['recursion-arrays']).toMatchObject({ status: 'learning', common_problem: null })
+  })
+  it('blames trouble on the main topic only, but lets a solve count for related topics', async () => {
+    await submit(ALI, 'C080', 'compile_error', 3) // recursion, which also uses functions
+    expect((await topics(ALI))['recursion']).toMatchObject({ status: 'practice', common_problem: 'compile_error' })
+    expect((await topics(ALI))['functions']).toMatchObject({ status: 'new', common_problem: null })
+    await submit(SARA, 'C067', 'accepted') // the only scope problem
+    await submit(SARA, 'C073', 'accepted') // arrays and functions, which also uses scope
+    expect((await topics(SARA))['scope']!.status).toBe('strong')
+  })
+  it('names a failure only when it keeps coming back', async () => {
+    await submit(ALI, 'C090', 'compile_error', 2)
+    await submit(ALI, 'C090', 'runtime_error', 1)
+    expect((await topics(ALI))['dynamic-memory']!.common_problem).toBeNull()
+    await submit(ALI, 'C090', 'compile_error')
+    expect((await topics(ALI))['dynamic-memory']!.common_problem).toBe('compile_error')
+  })
+  it('measures a topic without its own problems by the ones that use it', async () => {
+    expect((await topics(ALI))['algorithms']!.total).toBeGreaterThan(2)
+  })
+})
+
 describe('question bank', () => {
   it('has exactly 100 practice problems and 3 challenges, all published', async () => {
     const ids = (await as<{ id: string }>('authenticated', ALI, 'select id from public.problems order by position')).map((r) => r.id)
