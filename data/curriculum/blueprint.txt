@@ -1,0 +1,103 @@
+# The question-bank blueprint: one planned item per line, validated by scripts/build-curriculum.mjs.
+# title | primary topic | secondary topics (comma) | mode | difficulty | source manual:page (PDF page numbers)
+# modes: program, function, bugfix, trace.  difficulty: E easy, I intermediate, A advanced.
+Print a Welcome Banner | program-structure | input-output | program | E | L03:5
+Repair the First Program | program-structure | | bugfix | E | L03:6,L03:7
+Rectangle Area and Perimeter | input-output | variables-types | program | E | L03:26
+Mobile Data Usage Cost | variables-types | operators,algorithms | program | E | L02:4
+Semester GPA Average | variables-types | operators | program | E | L02:4
+Fuel Cost Estimator | operators | variables-types | program | E | L02:5
+Event Registration Fee | variables-types | operators | program | E | L02:7
+Coffee Shop Bill | variables-types | input-output | program | E | L03:26
+Student Report Card | input-output | variables-types | program | E | L03:26
+Trace: Integer Division and Casting | variables-types | operators | trace | E | L03:11
+Fix the Format Specifiers | input-output | variables-types | bugfix | E | L03:12,L03:13,L03:14
+Receipt with Escape Sequences | input-output | program-structure | program | E | L03:13
+Trace: Compound Assignment | operators | | trace | E | L03:15,L03:16
+Split a Three-Digit Number | operators | variables-types | program | E | L03:15,L04:10
+Number Analyzer | conditionals | operators | program | E | L03:27
+Hostel Eligibility | conditionals | pseudocode-flowcharts | program | E | L02:6
+Parking Fee | conditionals | operators | program | E | L03:20,L03:21
+Blood Donation Eligibility | conditionals | operators | program | I | L03:27
+Trace: Logical Conditions | operators | conditionals | trace | E | L03:16,L03:17,L03:18
+Internet Package Recommendation | conditionals | pseudocode-flowcharts | program | E | L02:7
+Academic Standing | conditionals | pseudocode-flowcharts | program | E | L02:8
+Electricity Bill with Surcharge | conditionals | operators | program | I | L03:27,L03:28
+Coordinate Locator | conditionals | | program | I | L03:29
+Fix the Grade Ladder | conditionals | pseudocode-flowcharts | bugfix | E | L02:14,L03:15
+ATM Withdrawal Checks | conditionals | operators | program | I | L03:28,L03:29
+Vending Machine | conditionals | operators | program | I | L03:30,L03:31
+Triangle Validator and Classifier | conditionals | operators | program | I | L03:32,L03:33
+Menu-Driven Calculator | switch | input-output | program | E | L03:28
+Season Identifier | switch | conditionals | program | E | L03:23,L03:29
+Smart Home Scene Controller | switch | input-output | program | E | L03:29,L03:30
+Trace: Fall-through and Nested switch | switch | | trace | I | L03:23
+Next Date Finder | switch | conditionals | program | A | L03:33
+Quadratic Equation Solver | conditionals | operators,input-output | program | A | L03:33,L03:34
+Multiplication Table | loops | input-output | program | E | L04:3,L05:5
+Class Average | loops | variables-types | program | E | L04:8
+Smart Gym Assistant | loops | loop-control | program | I | L04:8,L04:9
+Years to a Savings Goal | loops | operators | program | I | L04:8
+PIN Retry | loops | loop-control | program | E | L04:4,L04:5
+Attendance Counter | loop-control | pseudocode-flowcharts | program | E | L02:9,L02:15
+Cafeteria Sales Report | loop-control | conditionals | program | I | L02:10
+Largest Number Until Sentinel | loop-control | loops | program | E | L04:8
+Trip Log and Fuel Efficiency | loop-control | operators | program | I | L04:9
+Prime Security Key | loops | conditionals,algorithms | program | I | L04:9,L04:10
+Perfect Number Check | loops | operators | program | I | L04:10
+Armstrong Product ID | loops | operators | program | E | L04:10
+Battery Monitor | loops | conditionals | program | E | L02:11
+Trace: break and continue | loop-control | loops | trace | E | L04:6,L04:7,L05:10
+Infection Spread Table | loops | input-output | program | I | L04:10,L04:11,L05:15,L05:16
+Fix the Endless Loop | loops | loop-control | bugfix | E | L04:4
+Fibonacci Sequence | loops | variables-types | program | I | L05:13
+Factorial Table | nested-loops | variables-types | program | I | L05:13
+Numbers with Exactly Three Divisors | nested-loops | loops | program | I | L05:13,L05:14
+Star and Number Triangles | nested-loops | functions | program | E | L06:17,L06:18
+Full Diamond | nested-loops | | program | A | L05:11,L05:12,L05:16
+Canteen Sales by Day and Item | nested-loops | arrays-1d | program | I | L05:14
+Pairs Within Budget | nested-loops | arrays-1d | program | I | L05:14,L05:15
+Trace: Counting Nested Iterations | nested-loops | algorithms | trace | E | L05:9,L01:7
+Celsius to Fahrenheit | functions | variables-types | function | E | L06:7
+Maximum of Three | functions | conditionals | function | E | L06:14,L06:15
+Grade Report in Three Functions | functions | conditionals | program | E | L06:12,L06:13
+Number Classification | functions | loops | program | I | L06:16
+Reverse and Palindrome Number | functions | loops | function | I | L06:16
+GCD and LCM | functions | loops,algorithms | function | I | L06:16
+Event Committee Selection | functions | loops | program | I | L06:17
+Electricity Tariff in Functions | functions | conditionals | program | I | L06:18,L06:19
+Bank Kiosk Menu | functions | switch,loops | program | A | L06:18
+Trace: Local and Global Variables | scope | functions | trace | E | L06:9
+Replace Negatives with Zero | arrays-1d | loops | program | E | L07:13
+Count Occurrences | arrays-1d | loops | program | E | L07:13,L07:14
+Household Electricity Analyzer | arrays-1d | loops | program | I | L07:14,L07:15
+Linear Search | arrays-1d | functions,loop-control | function | E | L07:11,L07:12
+Reverse an Array in Place | arrays-functions | arrays-1d | function | I | L08:30,L08:31
+Trace: Array or Copy? | arrays-functions | scope | trace | E | L07:7,L07:8,L08:16
+Temperature Report | arrays-functions | arrays-1d | program | I | L08:31
+Student and Subject Totals | arrays-2d | nested-loops | program | E | L08:20,L08:21
+Transpose a Matrix | arrays-2d | arrays-functions | program | I | L08:22,L08:23
+Diagonal Sum and Symmetry | arrays-2d | nested-loops | program | I | L08:31
+Shop Sales Analysis | arrays-2d | functions | program | A | L08:31
+Sum to N | recursion | functions | function | E | L08:30
+Multiply by Adding | recursion | functions | function | I | L08:30
+Print in Binary | recursion | operators | function | I | L08:30
+Trace: Before and After the Call | recursion | | trace | I | L08:11,L08:12
+Fix the Missing Base Case | recursion | memory-safety | bugfix | I | L08:12
+Smallest Element, Recursively | recursion-arrays | arrays-1d | function | I | L08:31
+Is It Sorted? | recursion-arrays | arrays-1d | function | I | L08:32
+Recursive Binary Search | recursion-arrays | algorithms | function | A | L08:32
+Sort Three Through Pointers | pointers | functions,conditionals | function | I | L10:19
+Count Signs Through Pointers | pointers | arrays-functions | function | I | L10:19
+Find an Index with Pointer Arithmetic | pointer-arithmetic | arrays-functions | function | I | L09:20
+Run-Time Array Statistics | dynamic-memory | arrays-1d | program | I | L09:20
+Dynamic Bubble Sort | dynamic-memory | nested-loops,pointer-arithmetic | program | I | L09:21
+Allocate Through a Double Pointer | dynamic-memory | pointers | function | A | L09:21
+3x3 Determinant on the Heap | dynamic-memory | arrays-2d | program | A | L09:21
+Fix the Memory Stomp | memory-safety | arrays-1d | bugfix | I | L09:13,L09:21
+Sentence Statistics | cpp-strings | conditionals | program | E | L10:10,L10:11
+Remove the Vowels | cpp-strings | string-functions | function | I | L10:19
+Vowel Pairs | cpp-strings | loops | function | I | L10:20
+Pattern and Overlap Counts | string-functions | loop-control | function | A | L10:20
+Sort the City Names | string-arrays | nested-loops,cpp-strings | function | I | L10:20
+Pig Latin | string-functions | string-arrays | program | A | L10:20

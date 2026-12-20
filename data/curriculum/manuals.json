@@ -1,0 +1,12 @@
+[
+  {"id":"L01","lab":1,"file":"PF_LabManual_01_Fall-2026.pdf","title":"Problem Solving using Rapid Router","pages":8,"bytes":1894985,"sha256":"94a409e2ab42188c21f9272221ecae7db8c56ab136a8c3239488e2c0a3060b01","dated":null},
+  {"id":"L02","lab":2,"file":"pspf_lab02.pdf","title":"Pseudocode and Flowcharts","pages":17,"bytes":134247,"sha256":"cf78bce22dd6d3a4fb66e2a080b14004d8e88b62f88082a3667b85415605038b","dated":null},
+  {"id":"L03","lab":3,"file":"PSPF Lab 02 Manual Fall 2026.pdf","title":"Introduction to C, Conditional Statements & Operators","pages":34,"bytes":293066,"sha256":"9baa1f7fdba0b8c507bdfc6e3eb19171d9f5250266c856a2a8fd6ed4f0333b77","dated":"2026-10-05"},
+  {"id":"L04","lab":4,"file":"PSPF Lab 04 - Fall 2026.pdf","title":"Looping Structures in C","pages":11,"bytes":168782,"sha256":"1647e080ba22e89ed77a2be9bc0fdae70d232ace19698fea5d4d6dee7f3f5716","dated":"2026-10-11"},
+  {"id":"L05","lab":5,"file":"PSPF Lab 05 Manual Fall 2026 (1).pdf","title":"Nested Loops","pages":16,"bytes":230932,"sha256":"53ca763d66d2603431e570a57b736246e8c372f29093453440178a7e63964607","dated":"2026-10-19"},
+  {"id":"L06","lab":6,"file":"PSPF Lab 06 - Fall 2026 (1).pdf","title":"Functions in C","pages":20,"bytes":260917,"sha256":"f14a8ca2230111ef76dafb947473d0d75554a87a206e2b28218ee13d3f5ab158","dated":"2026-10-26"},
+  {"id":"L07","lab":7,"file":"PSPF Lab 07 - Fall 2026.pdf","title":"One-Dimensional Arrays in C","pages":16,"bytes":270642,"sha256":"0097dc4131f66b6e2620f02c2d029959e63372aa688d2cf20bb53e636c0aa7ae","dated":"2026-11-16"},
+  {"id":"L08","lab":8,"file":"PSPF Lab 08 Fall 2026 (1).pdf","title":"Recursion, Arrays & Functions, 2D Arrays","pages":32,"bytes":261923,"sha256":"f32406680ab15d98b9e6832c3b3038f0f984051ebf52e96fc0e3cc7280fef02b","dated":null},
+  {"id":"L09","lab":9,"file":"PSPF Lab 09 Manual Fall 2026 (1).pdf","title":"Pointers, Arrays, and Dynamic Memory Allocation","pages":21,"bytes":229494,"sha256":"38586e6cfe380f3f261324f59d1316ad016135dda7632a9bcc34874bebea1c9d","dated":"2026-12-04"},
+  {"id":"L10","lab":10,"file":"PSPF Lab 10 Fall 2026.pdf","title":"Pointers & Strings","pages":20,"bytes":248063,"sha256":"469c443887e9bbb7f5455e543d4612f203fabb9fad3eebd4da2cecb2d2e70bef","dated":null}
+]
