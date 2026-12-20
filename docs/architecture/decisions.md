@@ -28,6 +28,10 @@
 | D24 | Students with equal XP share a place, and whoever reached it first is listed first | Places stay fair, and the order does not jump around |
 | D25 | Badges reward milestones and persistence, never speed or streaks in danger | The brief rules out pressure. "Longest run" is shown as a personal best and is never described as lost |
 | D26 | A hidden name is replaced, not removed | Moderation should not take away a student's XP, or make the ranking look wrong |
+| D27 | Topic status comes only from submissions, and "strong" needs at least two solved problems | One correct answer is not mastery. The status is calculated by `my_topics`, so a browser cannot claim one |
+| D28 | Trouble counts against a problem's main topic, while a solve counts for every topic it practises | Otherwise being stuck on recursion would also send a student back to functions |
+| D29 | Knowledge checks are answered in the browser and never saved | They are for self-testing. Their answers are public in this repository, so they must not affect XP or status |
+| D30 | The C++ string lesson became "Strings in C" | Follows D4. The lessons say what Lab 10 does with the C++ `string` type, so students can connect the two |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

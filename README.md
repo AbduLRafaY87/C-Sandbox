@@ -12,7 +12,7 @@ manuals. Built by **Abdul Rafay**.
 | 2. C editor, scratch pad and real code execution | Done |
 | 3. 100 problems, 3 big challenges, saved progress and XP | Done |
 | 4. Leaderboard, weekly ranking and badges | Done |
-| 5. Written lessons | Topic map only |
+| 5. 25 lessons, topic status and suggestions | Done |
 | 6. AI assistant (bring your own key) | Not started |
 
 The app says plainly where a feature is not ready. It contains no fake data.
@@ -81,6 +81,12 @@ npm run problems:verify
 `npm run problems:verify` compiles every reference solution with GCC 14 in Docker and checks it against the samples and
 hidden tests.
 
+## Lessons
+
+Lessons are public text files in `data/curriculum/lessons/`. The format is described at the top of `scripts/lesson-content.mjs`.
+After editing one, run `npm run curriculum` and `npm run problems:verify`, which compiles every example and compares its output
+with the lesson.
+
 ## Use a hosted Supabase project
 
 1. Create a project at [supabase.com](https://supabase.com).
@@ -121,7 +127,7 @@ Weeks start on Monday at 00:00 Pakistan time. Rankings are calculated from the X
 | `npm run lint` / `npm run typecheck` / `npm test` | Individual checks |
 | `npm run curriculum` | Validate curriculum data and regenerate the coverage matrix and seed |
 | `npm run problems:import` | Rebuild problems from `data/private/authoring/` (needs Docker) |
-| `npm run problems:verify` | Check the answer key with real GCC (needs Docker and `data/private/`) |
+| `npm run problems:verify` | Check the answer key and lesson examples with real GCC (needs Docker and `data/private/`) |
 | `npm run curriculum:check` | Fail if the data is invalid or the generated files are stale |
 
 `npm test` needs no Docker: the security tests run the real migrations in an in-process Postgres. After changing
