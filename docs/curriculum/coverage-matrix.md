@@ -40,7 +40,7 @@ Each topic has one Learning lesson with the same slug.
 | switch statements (`switch`) | L03:22-25 | C028, C029, C030, C031, C032 | C066 | – |
 | for, while and do while loops (`loops`) | L04:3-6, L05:4-8, L01:5-6 | C034, C035, C036, C037, C038, C043, C044, C045, C046, C048, C049, C050 | C041, C047, C052, C061, C062, C063, C064, C066, C068, C069, C070, C097 | B002 |
 | Sentinels, break and continue (`loop-control`) | L04:6-8, L05:10, L02:9-10 | C039, C040, C041, C042, C047 | C036, C038, C049, C071, C098 | B001 |
-| Nested loops and patterns (`nested-loops`) | L05:9-12, L01:7 | C051, C052, C053, C054, C055, C056, C057 | C075, C077, C091, C099 | B001, B003 |
+| Nested loops and patterns (`nested-loops`) | L05:9-12, L01:7 | C051, C052, C053, C054, C055, C056, C057 | C075, C077, C091, C098, C099 | B001, B003 |
 | Functions (`functions`) | L06:3-8, L06:11-15 | C058, C059, C060, C061, C062, C063, C064, C065, C066 | C053, C067, C071, C078, C079, C080, C087 | B001, B002 |
 | Scope of variables (`scope`) | L06:9-10 | C067 | C073 | – |
 | One-dimensional arrays (`arrays-1d`) | L07:3-5, L07:8-12 | C068, C069, C070, C071 | C055, C056, C072, C074, C084, C085, C090, C094 | B002 |
@@ -52,9 +52,9 @@ Each topic has one Learning lesson with the same slug.
 | Pointers and arrays (`pointer-arithmetic`) | L09:9-10, L10:6 | C089 | C091 | B003 |
 | Dynamic memory allocation (`dynamic-memory`) | L09:12-13, L09:15-19 | C090, C091, C092, C093 | – | B003 |
 | Memory safety (`memory-safety`) | L09:11, L09:13, L09:19 | C094 | C083 | B003 |
-| Strings in C++ (`cpp-strings`) | L10:6-11 | C095, C096, C097 | C099 | – |
-| String functions and passing strings (`string-functions`) | L10:12-14 | C098, C100 | C096 | – |
-| String conversion and arrays of strings (`string-arrays`) | L10:15-17 | C099 | C100 | – |
+| Strings in C (`strings`) | L10:6-7, L10:9-11, L03:13-14 | C095, C096, C097 | C099 | – |
+| Working on strings with functions (`string-functions`) | L10:12-14, L08:14 | C098, C100 | C096 | – |
+| Words and lists of strings (`string-arrays`) | L10:16-17 | C099 | C100 | – |
 
 ## Problems per manual
 
@@ -171,12 +171,12 @@ A problem that cites two manuals counts once for each.
 | C092 | Allocate Through a Double Pointer | Dynamic memory allocation | function | Advanced | L09:21 | planned |
 | C093 | 3x3 Determinant on the Heap | Dynamic memory allocation | program | Advanced | L09:21 | planned |
 | C094 | Fix the Memory Stomp | Memory safety | bugfix | Intermediate | L09:13, L09:21 | planned |
-| C095 | Sentence Statistics | Strings in C++ | program | Easy | L10:10, L10:11 | written |
-| C096 | Remove the Vowels | Strings in C++ | function | Intermediate | L10:19 | planned |
-| C097 | Vowel Pairs | Strings in C++ | function | Intermediate | L10:20 | planned |
-| C098 | Pattern and Overlap Counts | String functions and passing strings | function | Advanced | L10:20 | planned |
-| C099 | Sort the City Names | String conversion and arrays of strings | function | Intermediate | L10:20 | planned |
-| C100 | Pig Latin | String functions and passing strings | program | Advanced | L10:20 | planned |
+| C095 | Sentence Statistics | Strings in C | program | Easy | L10:6, L10:10, L10:11 | written |
+| C096 | Remove the Vowels | Strings in C | function | Intermediate | L10:6, L10:19 | planned |
+| C097 | Vowel Pairs | Strings in C | function | Intermediate | L10:6, L10:20 | planned |
+| C098 | Pattern and Overlap Counts | Working on strings with functions | function | Advanced | L10:6, L10:20 | planned |
+| C099 | Sort the City Names | Words and lists of strings | function | Intermediate | L10:17, L10:20 | planned |
+| C100 | Pig Latin | Working on strings with functions | program | Advanced | L10:16, L10:20 | planned |
 
 ## Big challenges
 
@@ -219,8 +219,10 @@ Build a results matrix whose size is known only at run time, calculate each team
   behaviour is tested.
 - **free() and leaks (L09:19).** A plain output test cannot see a missing `free()`. Until the runner
   offers a sanitizer build, this is covered by lesson checks and the editorial, and the problem says so.
-- **String conversion (L10:15).** `stoi`, `stod` and `to_string` have no task in the manual, so they
-  are assessed by a lesson check within "String conversion and arrays of strings".
+- **C++ strings (L10:6-18).** The owner chose a C-only question bank. Lab 10's string tasks are kept as C
+  problems on `char` arrays, using the C facts the manual itself gives (L10:6-7, L10:9). The C++-only
+  parts (`cin`, `cout`, `getline`, the `string` type and its member functions, references, `stoi`,
+  `stod`, `to_string`) are **not assessed**. If the exam includes them, this is a coverage gap.
 - **Function-mode problems.** Students submit only the function; a server-side `main()` calls it. This
   is how "use recursion" or "use pointers" signatures are enforced. Rules that output cannot prove,
   such as "no loop inside the function", are stated honestly as guidance.

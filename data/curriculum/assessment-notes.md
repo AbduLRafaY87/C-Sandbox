@@ -11,8 +11,10 @@
   behaviour is tested.
 - **free() and leaks (L09:19).** A plain output test cannot see a missing `free()`. Until the runner
   offers a sanitizer build, this is covered by lesson checks and the editorial, and the problem says so.
-- **String conversion (L10:15).** `stoi`, `stod` and `to_string` have no task in the manual, so they
-  are assessed by a lesson check within "String conversion and arrays of strings".
+- **C++ strings (L10:6-18).** The owner chose a C-only question bank. Lab 10's string tasks are kept as C
+  problems on `char` arrays, using the C facts the manual itself gives (L10:6-7, L10:9). The C++-only
+  parts (`cin`, `cout`, `getline`, the `string` type and its member functions, references, `stoi`,
+  `stod`, `to_string`) are **not assessed**. If the exam includes them, this is a coverage gap.
 - **Function-mode problems.** Students submit only the function; a server-side `main()` calls it. This
   is how "use recursion" or "use pointers" signatures are enforced. Rules that output cannot prove,
   such as "no loop inside the function", are stated honestly as guidance.

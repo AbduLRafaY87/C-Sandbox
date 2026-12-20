@@ -21,7 +21,7 @@
   {"slug":"pointer-arithmetic","name":"Pointers and arrays","summary":"Array decay, pointer arithmetic, and walking an array without an index.","sources":["L09:9-10","L10:6"],"lang":"c"},
   {"slug":"dynamic-memory","name":"Dynamic memory allocation","summary":"malloc, calloc and free for arrays and matrices sized at run time.","sources":["L09:12-13","L09:15-19"],"lang":"c"},
   {"slug":"memory-safety","name":"Memory safety","summary":"Out-of-bounds writes, dangling pointers, leaks and double frees.","sources":["L09:11","L09:13","L09:19"],"lang":"c"},
-  {"slug":"cpp-strings","name":"Strings in C++","summary":"cin, cout, getline, the string type, and processing text character by character.","sources":["L10:6-11"],"lang":"cpp"},
-  {"slug":"string-functions","name":"String functions and passing strings","summary":"find, substr, erase and replace, and passing strings by value, pointer and reference.","sources":["L10:12-14"],"lang":"cpp"},
-  {"slug":"string-arrays","name":"String conversion and arrays of strings","summary":"stoi, stod and to_string, splitting a sentence into words, and sorting names.","sources":["L10:15-17"],"lang":"cpp"}
+  {"slug":"strings","name":"Strings in C","summary":"char arrays that end with '\\0', reading words and whole lines, and processing text one character at a time.","sources":["L10:6-7","L10:9-11","L03:13-14"],"lang":"c"},
+  {"slug":"string-functions","name":"Working on strings with functions","summary":"Passing a string to a function, changing it in place, and searching for a pattern inside it.","sources":["L10:12-14","L08:14"],"lang":"c"},
+  {"slug":"string-arrays","name":"Words and lists of strings","summary":"Splitting a sentence into words, storing a list of strings, and sorting names.","sources":["L10:16-17"],"lang":"c"}
 ]

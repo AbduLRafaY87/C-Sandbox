@@ -36,9 +36,9 @@ insert into public.topics (slug, position, name, summary, language, source_refs)
   ('pointer-arithmetic', 20, 'Pointers and arrays', 'Array decay, pointer arithmetic, and walking an array without an index.', 'c', array['L09:9-10', 'L10:6']::text[]),
   ('dynamic-memory', 21, 'Dynamic memory allocation', 'malloc, calloc and free for arrays and matrices sized at run time.', 'c', array['L09:12-13', 'L09:15-19']::text[]),
   ('memory-safety', 22, 'Memory safety', 'Out-of-bounds writes, dangling pointers, leaks and double frees.', 'c', array['L09:11', 'L09:13', 'L09:19']::text[]),
-  ('cpp-strings', 23, 'Strings in C++', 'cin, cout, getline, the string type, and processing text character by character.', 'cpp', array['L10:6-11']::text[]),
-  ('string-functions', 24, 'String functions and passing strings', 'find, substr, erase and replace, and passing strings by value, pointer and reference.', 'cpp', array['L10:12-14']::text[]),
-  ('string-arrays', 25, 'String conversion and arrays of strings', 'stoi, stod and to_string, splitting a sentence into words, and sorting names.', 'cpp', array['L10:15-17']::text[])
+  ('strings', 23, 'Strings in C', 'char arrays that end with ''\0'', reading words and whole lines, and processing text one character at a time.', 'c', array['L10:6-7', 'L10:9-11', 'L03:13-14']::text[]),
+  ('string-functions', 24, 'Working on strings with functions', 'Passing a string to a function, changing it in place, and searching for a pattern inside it.', 'c', array['L10:12-14', 'L08:14']::text[]),
+  ('string-arrays', 25, 'Words and lists of strings', 'Splitting a sentence into words, storing a list of strings, and sorting names.', 'c', array['L10:16-17']::text[])
 on conflict (slug) do update set
   position = excluded.position, name = excluded.name, summary = excluded.summary, language = excluded.language, source_refs = excluded.source_refs;
 
@@ -99,22 +99,20 @@ Multiply by nine fifths, then add 32. Submit **only the function**. Our `main()`
 
 }
 ', array['The function must use `return` to send the answer back.', '`9 / 5` divides two integers, which gives 1 in C.', 'Write `9.0 / 5.0` so that the division keeps its decimal part.']::text[], array['L06:7']::text[], true),
-  ('C095', 95, 'sentence-statistics', 'Sentence Statistics', 'cpp-strings', 'program', 'easy', 'One loop with a few simple character checks.', 'cpp', 12, 'Read a whole line in C++ and classify its characters one at a time.', 'This problem uses **C++**, as Lab 10 does.
+  ('C095', 95, 'sentence-statistics', 'Sentence Statistics', 'strings', 'program', 'easy', 'One loop with a few simple character checks.', 'c', 12, 'Read a whole line in C and classify its characters one at a time.', 'Read one line of text and count its letters, digits, spaces and vowels. A vowel is `a`, `e`, `i`, `o` or `u` in either case, and it also counts as a letter. Ignore every other character.
 
-Read one line of text and count its letters, digits, spaces and vowels. A vowel is `a`, `e`, `i`, `o` or `u` in either case, and it also counts as a letter. Ignore every other character.', 'One line of text. It may contain spaces, and it may be empty.', 'Print four lines: `Letters: `, `Digits: `, `Spaces: ` and `Vowels: `, each followed by its count.', array['The line has at most 200 characters.', 'The text uses only plain English characters.']::text[], '[{"input":"Room B12 opens at 9\n","output":"Letters: 12\nDigits: 3\nSpaces: 4\nVowels: 5\n"}]', '#include <iostream>
-#include <string>
-#include <cctype>
-using namespace std;
+Lab 10 solves a similar task in C++. Here you write it in **C**, using a `char` array.', 'One line of text. It may contain spaces, and it may be empty.', 'Print four lines: `Letters: `, `Digits: `, `Spaces: ` and `Vowels: `, each followed by its count.', array['The line has at most 200 characters.', 'The text uses only plain English characters.', 'Do not count the newline at the end of the line as a space.']::text[], '[{"input":"Room B12 opens at 9\n","output":"Letters: 12\nDigits: 3\nSpaces: 4\nVowels: 5\n"}]', '#include <stdio.h>
+#include <ctype.h>
 
 int main()
 {
-    string text;
+    char text[210];
     // Read the whole line
 
     // Count and print
 
     return 0;
 }
-', array['`cin >> text` stops at the first space. Use `getline(cin, text)` to read the whole line.', '`isalpha`, `isdigit` and `isspace` from `<cctype>` each test one character.', 'Convert each character with `tolower` before comparing it with the five vowels.']::text[], array['L10:10', 'L10:11']::text[], true)
+', array['`scanf` with `%s` stops at the first space. Use `fgets(text, sizeof(text), stdin)` to read the whole line.', 'A string ends with `''\0''`, so loop while `text[i] != ''\0''`.', '`isalpha`, `isdigit` and `tolower` from `<ctype.h>` each work on one character. `fgets` also stores the final newline, so compare with `'' ''` to count only spaces.']::text[], array['L10:6', 'L10:10', 'L10:11']::text[], true)
 on conflict (id) do update set
   position = excluded.position, slug = excluded.slug, title = excluded.title, topic_slug = excluded.topic_slug, mode = excluded.mode, difficulty = excluded.difficulty, difficulty_reason = excluded.difficulty_reason, language = excluded.language, estimated_minutes = excluded.estimated_minutes, objective = excluded.objective, statement = excluded.statement, input_format = excluded.input_format, output_format = excluded.output_format, constraints = excluded.constraints, samples = excluded.samples, starter_code = excluded.starter_code, hints = excluded.hints, source_refs = excluded.source_refs, published = excluded.published;

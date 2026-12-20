@@ -95,9 +95,9 @@ Dynamic Bubble Sort | dynamic-memory | nested-loops,pointer-arithmetic | program
 Allocate Through a Double Pointer | dynamic-memory | pointers | function | A | L09:21
 3x3 Determinant on the Heap | dynamic-memory | arrays-2d | program | A | L09:21
 Fix the Memory Stomp | memory-safety | arrays-1d | bugfix | I | L09:13,L09:21
-Sentence Statistics | cpp-strings | conditionals | program | E | L10:10,L10:11
-Remove the Vowels | cpp-strings | string-functions | function | I | L10:19
-Vowel Pairs | cpp-strings | loops | function | I | L10:20
-Pattern and Overlap Counts | string-functions | loop-control | function | A | L10:20
-Sort the City Names | string-arrays | nested-loops,cpp-strings | function | I | L10:20
-Pig Latin | string-functions | string-arrays | program | A | L10:20
+Sentence Statistics | strings | conditionals | program | E | L10:6,L10:10,L10:11
+Remove the Vowels | strings | string-functions | function | I | L10:6,L10:19
+Vowel Pairs | strings | loops | function | I | L10:6,L10:20
+Pattern and Overlap Counts | string-functions | nested-loops,loop-control | function | A | L10:6,L10:20
+Sort the City Names | string-arrays | nested-loops,strings | function | I | L10:17,L10:20
+Pig Latin | string-functions | string-arrays | program | A | L10:16,L10:20

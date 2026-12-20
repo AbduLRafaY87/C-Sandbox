@@ -16,12 +16,12 @@ Printed page numbers differ in most manuals.
    Lab 02 (17 pages, pseudocode and flowcharts). The other is Lab 03 (34 pages, introduction to C).
    Both are used.
 3. **Lab 10 changes language.** L10:6 moves to procedural **C++**, and L10:18 says tasks 4–10 *must* use
-   the C++ `string` type; tasks 1–3 may be C or C++. The platform therefore needs a C++ runner for those
-   items. See decision D4 in [decisions.md](../architecture/decisions.md).
+   the C++ `string` type. The owner decided on a C-only question bank, so those tasks become C problems on
+   `char` arrays. See decision D4 in [decisions.md](../architecture/decisions.md).
 4. **C-string functions are referenced but not supplied.** L08:14 and L10:6 say Lab 07 taught
    `'\0'`-terminated strings with `strcpy`, `strcat` and `strcmp`. The supplied Lab 07 covers only
    one-dimensional arrays. A different Lab 07 revision may exist. Until the owner confirms, C strings are
-   limited to what L03:13-14 teaches (`char name[50]`, `%s`, `fgets`), and no problem requires `<string.h>`.
+   limited to what L03:13-14 and L10:6 teach (`char name[50]`, `%s`, `fgets`, looping to `'\0'`), and no problem requires `<string.h>`.
 5. **No manual names a C standard.** See "Compiler and standard" below.
 6. **Structures, file handling, linked lists and classes are not taught.** L09:5 only mentions linked
    lists and trees as uses of pointers. They stay out of scope.

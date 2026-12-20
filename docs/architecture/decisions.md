@@ -5,7 +5,7 @@
 | D1 | React, TypeScript and Vite; Tailwind CSS 4 tokens; React Router; Supabase | The default stack in `CLAUDE.md`. The repository was empty, so nothing conflicted |
 | D2 | TypeScript 6.0, not 7 | `typescript-eslint` 8.76 supports TypeScript below 6.1. Type-aware linting is worth more here than the newer compiler |
 | D3 | C17 by default | The manuals name no standard but need at least C99. Flags: `-std=c17 -Wall -Wextra -lm` |
-| D4 | Each problem declares its language: `c` or `cpp` | Lab 10 requires C++ strings. The six string problems (C095–C100) run as C++17; everything else is C. Needs the owner's confirmation before Milestone 3 |
+| D4 | All 100 problems and 3 challenges are in C | Owner's decision. Lab 10 sets its string tasks in C++, so C095–C100 are C versions on `char` arrays. The runner and scratch pad still accept C++17, so students can do Lab 10's own exercises |
 | D5 | Curriculum lives in `data/curriculum/` and is validated by a script | Counts, topics and page references are checked by `npm run curriculum:check`, so "exactly 100" is enforced, not claimed |
 | D6 | The anonymous account is created when the student submits a name, not on page load | Visitors who only look do not create auth users or use up the sign-in rate limit |
 | D7 | Display-name rules are enforced in both the browser and a database constraint | The browser can be bypassed |
