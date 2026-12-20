@@ -1,5 +1,5 @@
 // Compiles every lesson example and every reference solution with real GCC (in Docker, offline) and checks it against the samples and
-// hidden tests. Also proves that each starter does NOT already pass. Needs data/private/ and Docker.
+// hidden tests. With --fixed-compiler it uses the settings of OnlineCompiler.io instead of ours. Also proves that each starter does NOT already pass. Needs data/private/ and Docker.
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -10,6 +10,9 @@ import { loadLessons } from './lesson-content.mjs'
 import { loadProblemContent, STUDENT_CODE } from './problem-content.mjs'
 import { normalizeOutput } from '../supabase/functions/_shared/grading.ts'
 import { COMPILER_FLAGS } from '../supabase/functions/_shared/compiler.ts'
+
+// OnlineCompiler.io runs GCC 15 as "gcc -O2 ... -lm", which means C23. GCC 14 accepts the same language with gnu23.
+const FLAGS = process.argv.includes('--fixed-compiler') ? { c: '-std=gnu23 -O2 -Wall -Wextra -lm', cpp: '-O2 -Wall -Wextra' } : COMPILER_FLAGS
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
@@ -31,7 +34,7 @@ for (const p of items) {
   for (const [kind, code, tests] of variants) {
     const base = `${p.id}-${kind}`
     writeFileSync(path.join(dir, `${base}.${ext}`), code)
-    script.push(`${compiler} ${COMPILER_FLAGS[p.language]} -o out/${base} /src/${base}.${ext} 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
+    script.push(`${compiler} ${FLAGS[p.language]} -o out/${base} /src/${base}.${ext} 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
     tests.forEach((t, i) => {
       writeFileSync(path.join(dir, `${base}.${i}.in`), t.input)
       script.push(`echo "@@case ${base} ${i} $([ -x out/${base} ] && timeout 5 out/${base} </src/${base}.${i}.in 2>/dev/null | base64 -w0)"`)
@@ -45,7 +48,7 @@ for (const l of lessons) {
   const base = `lesson-${l.slug}-solution`
   writeFileSync(path.join(dir, `${base}.c`), l.example)
   writeFileSync(path.join(dir, `${base}.0.in`), l.input ? `${l.input}\n` : '')
-  script.push(`gcc ${COMPILER_FLAGS.c} -o out/${base} /src/${base}.c 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
+  script.push(`gcc ${FLAGS.c} -o out/${base} /src/${base}.c 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
   script.push(`echo "@@case ${base} 0 $([ -x out/${base} ] && timeout 5 out/${base} </src/${base}.0.in 2>/dev/null | base64 -w0)"`)
   cases.push({ base, i: 0, kind: 'solution', id: `lesson ${l.slug}`, expected: l.output })
 }

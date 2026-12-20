@@ -57,7 +57,7 @@ supabase secrets set JUDGE0_API_URL=https://your-judge0 JUDGE0_API_KEY=your-key 
 supabase functions deploy
 ```
 
-For RapidAPI, also set `JUDGE0_AUTH_HEADER=X-RapidAPI-Key`.
+For the free service in the README, use `JUDGE0_API_URL=https://api.onlinecompiler.io/api/judge0` and its key. For RapidAPI, also set `JUDGE0_AUTH_HEADER=X-RapidAPI-Key`.
 
 **Choosing a Judge0 plan.** One Run is one submission. One Submit is one submission for each hidden test, which is 6 on average
 and up to 13 for a big challenge. A class of 60 students who each make 10 runs and 5 submits in a lab uses about 2,400.

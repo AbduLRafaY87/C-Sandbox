@@ -82,6 +82,7 @@ describe('Judge0 adapter', () => {
     ['busy', ok({}, 429)],
     ['busy', ok({ error: 'queue is full' }, 503)],
     ['misconfigured', ok({}, 401)],
+    ['misconfigured', ok({ error: 'Invalid or inactive API key' }, 404)],
     ['misconfigured', ok([{ language_id: ["doesn't exist"] }], 201)],
   ])('reports %s instead of inventing a result', async (kind, reply) => {
     expect(await kindOf(setup([reply]).runner.run([job]))).toBe(kind)
@@ -90,6 +91,49 @@ describe('Judge0 adapter', () => {
   it('gives up when a job never finishes', async () => {
     const pending = done('a', { status: { id: 1, description: 'In Queue' } })
     expect(await kindOf(setup([ok([{ token: 'a' }]), ok({ submissions: [pending] })]).runner.run([job]))).toBe('timeout')
+  })
+})
+
+describe('OnlineCompiler.io, through its Judge0-compatible API', () => {
+  const service = { url: 'https://api.onlinecompiler.io/api/judge0', apiKey: 'k3y' }
+  /** Its documented reply has no exit code. */
+  const reply = (over: object) => ({ token: 'a', status: { id: 3, description: 'Accepted' }, stdout: null, stderr: null, compile_output: null, time: '0.02', ...over })
+  const run = async (over: object) => (await setup([ok([{ token: 'a' }], 201), ok({ submissions: [reply(over)] })], service).runner.run([job]))[0]!
+
+  it('leaves out what the service refuses, and asks for warnings inside the source', async () => {
+    const { runner, body, calls } = setup([ok([{ token: 'a' }], 201), ok({ submissions: [reply({})] })], service)
+    await runner.run([job])
+    const sent = body(0).submissions[0]!
+    expect(sent).not.toHaveProperty('compiler_options')
+    expect(sent).not.toHaveProperty('enable_network')
+    expect(sent.cpu_time_limit).toBe(2)
+    const source = Buffer.from(sent.source_code as string, 'base64').toString()
+    expect(source).toMatch(/-Wall[^]*-Wextra[^]*#line 1 "main\.c"\nint main\(\)\{\}$/)
+    expect(calls[0]!.init.headers).toMatchObject({ 'X-Auth-Token': 'k3y' })
+  })
+
+  it('separates warnings from the output of the program', async () => {
+    // Captured from the real service on 20 December 2026, followed by a line from the program.
+    const warnings = "main.c: In function 'main':\nmain.c:4:9: warning: suggest parentheses around assignment used as truth value [-Wparentheses]\n"
+    expect(await run({ stdout: b64('5'), stderr: b64(`${warnings}mine\n`) })).toMatchObject({ outcome: 'ok', stdout: '5', stderr: 'mine\n', compilerOutput: warnings })
+    expect(await run({ stderr: b64('  mine\nmain.c: mine too') })).toMatchObject({ stderr: '  mine\nmain.c: mine too', compilerOutput: '' })
+  })
+
+  it.each([
+    [5, 'time_limit', null], [6, 'compile_error', null], [7, 'runtime_error', 11], [8, 'output_limit', 25],
+    [9, 'runtime_error', 8], [10, 'runtime_error', 6], [11, 'runtime_error', null], [12, 'memory_limit', null],
+  ])('understands status %i without an exit code', async (id, outcome, signal) =>
+    expect(await run({ status: { id, description: '' } })).toMatchObject({ outcome, signal, exitCode: null }))
+
+  const full = (seconds: string) => () => Response.json({ error: 'limit' }, { status: 429, headers: { 'Retry-After': seconds } })
+  it('waits briefly when the service is full, and then continues', async () => {
+    const { runner, calls } = setup([full('3'), ok([{ token: 'a' }], 201), ok({ submissions: [reply({ stdout: b64('hi') })] })], service)
+    expect((await runner.run([job]))[0]!.stdout).toBe('hi')
+    expect(calls).toHaveLength(3)
+  })
+  it('does not keep a student waiting for a long or endless queue', async () => {
+    expect(await kindOf(setup([full('60')], service).runner.run([job]))).toBe('busy')
+    expect(await kindOf(setup([full('5')], service).runner.run([job]))).toBe('busy')
   })
 })
 

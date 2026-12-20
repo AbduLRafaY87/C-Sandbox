@@ -47,6 +47,7 @@
 | D43 | Levels are names for ranges of total XP, worked out in the browser | There is nothing to store or to cheat: the XP itself still comes from the database |
 | D44 | Movement on the leaderboard is compared with this browser's last visit, and only a climb is mentioned | Needs no table of past places, and follows the brief's rule against shaming |
 | D45 | The bottom navigation is used below 1024 px | Four labelled items, the name and the account menu do not fit in one row on a tablet |
+| D46 | OnlineCompiler.io is supported through the Judge0 adapter | It is free without a server. It refuses compiler options, so warnings are switched on with pragmas in the source, and it uses C23. Its run-code API was not used because it does not tell a compile error from a failed run. Checked against its public compiler; a run with a real key is still to be done |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

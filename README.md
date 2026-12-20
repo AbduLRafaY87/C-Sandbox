@@ -49,7 +49,7 @@ other Supabase projects.
 ## Turn on the code runner
 
 Student code never runs on this project's servers. Two Edge Functions, `execute-code` and `submit-solution`, send it to a
-[Judge0](https://judge0.com) instance. Until one is configured, Run and Submit say so and check nothing.
+[Judge0](https://judge0.com) instance, or a service with the same API. Until one is configured, Run and Submit say so and check nothing.
 
 Create `supabase/functions/.env` (git-ignored), then restart with `supabase stop` and `supabase start`:
 
@@ -60,8 +60,24 @@ Create `supabase/functions/.env` (git-ignored), then restart with `supabase stop
 | `JUDGE0_AUTH_HEADER` | Header for the key. Default `X-Auth-Token`; use `X-RapidAPI-Key` for RapidAPI |
 | `JUDGE0_C_LANGUAGE_ID`, `JUDGE0_CPP_LANGUAGE_ID` | Optional. By default the newest GCC for each language is found automatically |
 
-`https://ce.judge0.com` answered without a key in December 2026 and is handy for light local testing. Do not point a live
-class at it: nothing promises it will stay open, and it is not yours. Each Submit uses one Judge0 submission per hidden test.
+**Free, without a server:** [OnlineCompiler.io](https://onlinecompiler.io/pricing) has a free plan and answers Judge0's API. Create
+a key there, then set:
+
+```bash
+JUDGE0_API_URL=https://api.onlinecompiler.io/api/judge0
+JUDGE0_API_KEY=your-key
+```
+
+The app recognises the address and adapts. Know the differences:
+
+- It compiles with GCC 15 in C23 mode, not C17. In C23, `bool`, `true` and `false` are keywords, and `void f()` takes no
+  arguments. `npm run problems:verify -- --fixed-compiler` checks every problem and lesson with these settings.
+- The free plan (December 2026) allows 100,000 runs a month, 60 a minute and 4 at once, for the whole site. Each hidden test is a
+  run, so about 10 students can press Submit in the same minute. Others are asked to try again.
+- Students' code is sent to that company.
+
+`https://ce.judge0.com` needs no key and is handy for light local testing. Do not point a live class at it: nothing promises it
+will stay open, and it stopped accepting programs for a while on 20 December 2026. Each Submit uses one submission per hidden test.
 
 ## Turn on the AI companion
 
