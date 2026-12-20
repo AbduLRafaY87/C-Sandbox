@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router'
 import { App } from '@/app/App'
 import { SetupScreen } from '@/app/StatusScreens'
 import { ServicesContext } from '@/app/services'
+import { createCompetitionStore } from '@/features/competition/competition'
 import { createTopicLoader } from '@/features/learning/topics'
 import { createJudge } from '@/features/playground/judge'
 import { createProgressStore } from '@/features/playground/progress'
@@ -23,6 +24,7 @@ const services = supabase && {
   problems: createProblemStore(supabase),
   progress: createProgressStore(supabase),
   judge: createJudge(supabase),
+  competition: createCompetitionStore(supabase),
 }
 
 createRoot(root).render(

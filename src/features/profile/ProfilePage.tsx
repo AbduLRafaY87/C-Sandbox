@@ -34,6 +34,16 @@ export function ProfilePage() {
           {saved && 'Name saved.'}
         </p>
       </div>
+      {profile.nameHidden && (
+        <div className="mt-6">
+          <Notice title="Your name is hidden on the leaderboard">
+            <p className="text-muted">
+              The site owner hid it, so others see "Hidden name". Your XP and place are not affected. Choose a suitable name,
+              then ask the owner to show it again.
+            </p>
+          </Notice>
+        </div>
+      )}
       {profile.isGuest && (
         <div className="mt-6">
           <Notice title="You're using a guest account">

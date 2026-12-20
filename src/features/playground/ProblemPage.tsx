@@ -4,9 +4,11 @@ import { Link, useParams } from 'react-router'
 import { useServices } from '@/app/services'
 import { LoadStatus } from '@/components/LoadStatus'
 import { Inline, Prose } from '@/components/Prose'
+import { BADGES } from '@/features/competition/badges'
 import { describeError } from '@/features/session/profile-service'
 import { describeSource } from '@/lib/sources'
 import { useLoad } from '@/lib/use-load'
+import type { SubmitResult } from './judge'
 import { DIFFICULTY_LABEL, LANGUAGE_LABEL, MODE_LABEL, type Problem, type ProblemSummary } from './problems'
 import { isChallenge, statusOf } from './progress'
 import { Output } from './ResultPanel'
@@ -50,7 +52,20 @@ export function ProblemPage() {
 }
 
 function Solve({ problem, all, solvedBefore }: { problem: Problem; all: ProblemSummary[]; solvedBefore: boolean }) {
+  const { competition } = useServices()
   const [solved, setSolved] = useState(solvedBefore)
+  const [newBadges, setNewBadges] = useState<string[]>([])
+
+  async function graded(result: SubmitResult) {
+    if (result.verdict !== 'accepted' || !result.saved) return
+    setSolved(true)
+    if (!result.firstSolve) return
+    try {
+      setNewBadges(await competition.badgesFrom(problem.id))
+    } catch {
+      // The badge is safe in the database and appears on the Competition page. Solving the problem is the news here.
+    }
+  }
   const next = all[all.findIndex((p) => p.id === problem.id) + 1]
   return (
     <div className="lg:grid lg:h-[calc(100dvh-4rem-1px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
@@ -62,21 +77,45 @@ function Solve({ problem, all, solvedBefore }: { problem: Problem; all: ProblemS
         language={problem.language}
         starterCode={problem.starterCode}
         samples={problem.samples}
-        onGraded={(result) => {
-          if (result.verdict === 'accepted' && result.saved) setSolved(true)
-        }}
+        onGraded={(result) => void graded(result)}
         next={
-          next && (
+          <>
+            <NewBadges slugs={newBadges} />
+          {next && (
             <Link
               to={`/playground/${next.id}`}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-5 font-semibold text-white hover:bg-brand-deep"
             >
               Next: {next.title} <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-          )
+          )}
+          </>
         }
       />
     </div>
+  )
+}
+
+function NewBadges({ slugs }: { slugs: string[] }) {
+  const badges = slugs.flatMap((slug) => BADGES[slug] ?? [])
+  if (badges.length === 0) return null
+  return (
+    <ul aria-label="New badges" className="mb-4 space-y-2">
+      {badges.map(({ name, how, icon: Icon }) => (
+        <li key={name} className="flex animate-award items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-gold bg-gold-tint text-brand-deep"
+          >
+            <Icon className="size-5" />
+          </span>
+          <span>
+            <span className="block font-semibold">New badge: {name}</span>
+            <span className="block text-sm text-muted">{how}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 

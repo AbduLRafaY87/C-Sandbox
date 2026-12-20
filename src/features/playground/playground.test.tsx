@@ -47,9 +47,15 @@ function open(path: string, judge: Partial<Judge> = {}, student = 'student-a', p
     loadTopics: () => Promise.resolve([]),
     problems: { list: () => Promise.resolve(ALL), get: (id: string) => Promise.resolve(ALL.find((p) => p.id === id) ?? null) },
     progress: { load: () => Promise.resolve(progress), explanation: () => Promise.resolve('Saved explanation.') },
+    competition: {
+      ranking: () => Promise.resolve({ rows: [], standing: { xp: 0, place: null, students: 0, nextPlace: null, gap: null } }),
+      records: () => Promise.resolve({ practiceDays: 0, longestRun: 0, bestWeekXp: 0 }),
+      achievements: () => Promise.resolve([]),
+      badgesFrom: () => Promise.resolve(['first-solve', 'a-badge-this-version-does-not-know']),
+    },
     judge: mocks,
   }
-  const profile = { displayName: 'Rafay', avatarSeed: student, createdAt: '', isGuest: true }
+  const profile = { displayName: 'Rafay', avatarSeed: student, createdAt: '', isGuest: true, nameHidden: false }
   const session = { state: { status: 'ready' as const, profile }, retry: vi.fn(), start: vi.fn(), rename: vi.fn() }
   const view = render(
     <MemoryRouter initialEntries={[path]}>
@@ -111,6 +117,7 @@ describe('workspace', () => {
     expect(await screen.findByText('Accepted: all 6 hidden tests passed')).toBeVisible()
     expect(screen.getByText('How it works')).toBeVisible()
     expect(screen.getByText('You earned 50 XP')).toBeVisible()
+    expect(await screen.findByText('New badge: First solve')).toBeVisible()
     expect(within(result()).getByRole('link', { name: 'Next: Trace it' })).toBeVisible()
   })
 
@@ -123,6 +130,7 @@ describe('workspace', () => {
     await editor()
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText(/adds no more XP/)).toBeVisible()
+    expect(screen.queryByText(/New badge/)).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Submit' }))
     expect(await screen.findByText(/couldn't save this result/)).toBeVisible()
     expect(screen.queryByText(/You earned/)).toBeNull()

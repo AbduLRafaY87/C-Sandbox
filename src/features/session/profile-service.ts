@@ -5,6 +5,8 @@ export interface Profile {
   avatarSeed: string
   createdAt: string
   isGuest: boolean
+  /** The site owner has hidden this name from the rankings. */
+  nameHidden: boolean
 }
 
 export interface ProfileService {
@@ -15,7 +17,7 @@ export interface ProfileService {
   rename(displayName: string): Promise<Profile>
 }
 
-const COLUMNS = 'display_name, avatar_seed, created_at'
+const COLUMNS = 'display_name, avatar_seed, created_at, name_hidden'
 const UNIQUE_VIOLATION = '23505'
 const FOREIGN_KEY_VIOLATION = '23503'
 
@@ -23,6 +25,7 @@ interface Row {
   display_name: string
   avatar_seed: string
   created_at: string
+  name_hidden: boolean
 }
 
 const toProfile = (row: Row, isGuest: boolean): Profile => ({
@@ -30,6 +33,7 @@ const toProfile = (row: Row, isGuest: boolean): Profile => ({
   avatarSeed: row.avatar_seed,
   createdAt: row.created_at,
   isGuest,
+  nameHidden: row.name_hidden,
 })
 
 export function createProfileService(client: Client): ProfileService {

@@ -13,6 +13,7 @@ const profile = (displayName: string): Profile => ({
   avatarSeed: 'abcdef0123',
   createdAt: '2026-12-20T09:00:00Z',
   isGuest: true,
+  nameHidden: false,
 })
 
 function setup(overrides: Partial<ProfileService> = {}, path = '/', loadTopics = () => Promise.resolve<Lab[]>([])) {
@@ -20,6 +21,12 @@ function setup(overrides: Partial<ProfileService> = {}, path = '/', loadTopics =
     loadTopics,
     problems: { list: () => Promise.resolve([]), get: () => Promise.resolve(null) },
     progress: { load: () => Promise.resolve({ byProblem: {}, xp: 0 }), explanation: () => Promise.resolve(null) },
+    competition: {
+      ranking: () => Promise.resolve({ rows: [], standing: { xp: 0, place: null, students: 0, nextPlace: null, gap: null } }),
+      records: () => Promise.resolve({ practiceDays: 0, longestRun: 0, bestWeekXp: 0 }),
+      achievements: () => Promise.resolve([]),
+      badgesFrom: () => Promise.resolve([]),
+    },
     judge: { run: vi.fn(), submit: vi.fn() },
   }
   const service = {
