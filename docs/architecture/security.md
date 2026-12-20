@@ -29,6 +29,15 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 - **Explanations.** `my_editorial` returns text only to a student who has solved that problem.
 - **What the runner provider sees.** Code, program input and compiler flags. Never expected outputs, names or user ids.
 - **Source code.** Not stored on our servers. Drafts stay in the browser, separated by student and problem.
+- **AI keys.** Encrypted with AES-256-GCM in an Edge Function before they are stored, with a new nonce each time and a version
+  number. The secret exists only in function secrets. The student's id and the provider are authenticated with the key, so a
+  row copied to another account does not decrypt. No browser role can read the table. `my_ai_key` returns only the provider,
+  the last four characters and the date. Disconnecting deletes the row.
+- **AI keys in transit.** A key leaves the browser once, when it is tested or saved. It is never put in a URL, browser storage
+  or a log. Provider error messages are dropped, not passed on, because OpenAI's repeat part of the key.
+- **What the AI provider sees.** The question, earlier turns of the open chat, the student's code and latest result, and the
+  public problem text. Never hidden tests, solutions, explanations, names, user ids or other students' data.
+- **AI answers.** Shown as text, never as HTML, and they cannot run anything, submit code or affect XP.
 - **Failures.** Provider errors are logged without code or keys, and never become a pass.
 - **Tests.** `supabase/tests/` runs the real migrations as different users, and checks grading, limits and leak attempts.
 
@@ -44,9 +53,3 @@ This file separates what is **in place** from what is **planned**, so nothing pl
   default, and a whole computer lab may share one IP, so the limit and CAPTCHA need tuning together.
 - Anonymous users are not removed automatically. Schedule a clean-up of stale accounts.
 - Anonymous accounts are not proof of identity. One person can create several, so leaderboards are casual.
-
-## Planned
-
-| Area | Rule | Milestone |
-| --- | --- | --- |
-| AI keys | AES-256-GCM in an Edge Function with nonce, tag and key version. Never returned, logged or placed in a URL. Delete removes the row | 6 |

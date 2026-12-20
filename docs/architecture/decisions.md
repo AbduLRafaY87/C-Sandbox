@@ -32,6 +32,11 @@
 | D28 | Trouble counts against a problem's main topic, while a solve counts for every topic it practises | Otherwise being stuck on recursion would also send a student back to functions |
 | D29 | Knowledge checks are answered in the browser and never saved | They are for self-testing. Their answers are public in this repository, so they must not affect XP or status |
 | D30 | The C++ string lesson became "Strings in C" | Follows D4. The lessons say what Lab 10 does with the C++ `string` type, so students can connect the two |
+| D31 | The AI tutor supports OpenAI (Responses API) and Google Gemini (`generateContent`) | Both contracts were checked against the official docs, and their error replies against the live APIs, on 20 December 2026. A successful answer has not been seen yet, because that needs a real key |
+| D32 | One AI connection per student, and saving a key replaces the old one | Fewer stored secrets, and no forgotten key left behind |
+| D33 | "Test key" asks the provider about the model and generates nothing | It costs nothing. It cannot prove that the account has credit, so the chat explains that error separately |
+| D34 | The tutor is told to guide, never to give full solutions, and is never given tests, solutions or explanations | Instructions can be talked around, so the second half matters more: it cannot reveal what it does not have |
+| D35 | AI conversations are kept in the open page only | Nothing to protect, export or delete. OpenAI is also asked not to keep them (`store: false`) |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

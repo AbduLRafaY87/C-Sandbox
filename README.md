@@ -13,7 +13,7 @@ manuals. Built by **Abdul Rafay**.
 | 3. 100 problems, 3 big challenges, saved progress and XP | Done |
 | 4. Leaderboard, weekly ranking and badges | Done |
 | 5. 25 lessons, topic status and suggestions | Done |
-| 6. AI assistant (bring your own key) | Not started |
+| 6. AI tutor with the student's own key (OpenAI or Google Gemini) | Done, but not yet tried with a real key |
 
 The app says plainly where a feature is not ready. It contains no fake data.
 
@@ -62,6 +62,24 @@ Create `supabase/functions/.env` (git-ignored), then restart with `supabase stop
 `https://ce.judge0.com` answered without a key in December 2026 and is handy for light local testing. Do not point a live
 class at it: nothing promises it will stay open, and it is not yours. Each Submit uses one Judge0 submission per hidden test.
 
+## Turn on the AI tutor
+
+Optional. Students connect their own OpenAI or Google Gemini key on their profile page, and their provider bills them. Your
+part is one encryption secret, which protects the stored keys. Create it once:
+
+```bash
+node -e "console.log('AI_KEY_ENCRYPTION_SECRET=1:' + require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Put the line in `supabase/functions/.env` and restart Supabase, or use `supabase secrets set` for a hosted project. Use a
+different secret for each, keep a safe copy, and never commit it. If it is lost, students have to enter their keys again.
+
+To replace it, add a second one after a comma, as in `1:<old>,2:<new>`. New keys use the last one, and old keys stay readable
+until you remove theirs.
+
+`AI_OPENAI_MODEL` and `AI_GEMINI_MODEL` override the default models, `gpt-6-luna` and `gemini-3.5-flash-lite`. You will need
+this when a provider retires one.
+
 ## The private answer key
 
 **This repository is public**, so hidden tests, reference solutions, editorials and trace answers live in
@@ -95,7 +113,7 @@ with the lesson.
    ```bash
    supabase link --project-ref your-project-ref
    supabase db push --include-seed      # includes the private answer key if you have it
-   supabase secrets set JUDGE0_API_URL=... JUDGE0_API_KEY=...
+   supabase secrets set JUDGE0_API_URL=... JUDGE0_API_KEY=... AI_KEY_ENCRYPTION_SECRET=...
    supabase functions deploy
    ```
 4. Put the project's URL and publishable key in `.env.local`, or in your host's build settings.
