@@ -59,6 +59,18 @@ export const STATUS_LABEL: Record<TopicStatus, string> = {
   strong: 'Strong',
 }
 
+/** How far a topic is, counted in solved problems. `status` adds how well it is going. */
+export type Completion = 'completed' | 'progress' | 'new'
+export const COMPLETION_LABEL: Record<Completion, string> = {
+  completed: 'Completed',
+  progress: 'In progress',
+  new: 'Not started',
+}
+export function completionOf({ status, solved, total }: Topic): Completion {
+  if (total > 0 && solved >= total) return 'completed'
+  return status === 'new' && solved === 0 ? 'new' : 'progress'
+}
+
 export function createLearningStore(client: Client): LearningStore {
   return {
     async labs() {

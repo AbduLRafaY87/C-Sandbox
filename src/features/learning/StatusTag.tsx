@@ -3,8 +3,8 @@ import { STATUS_LABEL, type TopicStatus } from './learning'
 const STYLE: Record<TopicStatus, string> = {
   new: 'border-line-strong text-muted',
   learning: 'border-info text-info',
-  practice: 'border-gold bg-gold-tint text-ink',
-  strong: 'border-success text-success',
+  practice: 'border-gold bg-gold-tint text-gold-deep',
+  strong: 'border-success bg-success-tint text-success',
 }
 
 export function StatusTag({ status }: { status: TopicStatus }) {

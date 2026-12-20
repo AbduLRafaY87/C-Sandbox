@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { ServicesContext, type Services } from '@/app/services'
-import type { LearningStore, Lesson, Topic, TopicStatus } from './learning'
+import { completionOf, type LearningStore, type Lesson, type Topic, type TopicStatus } from './learning'
 import { LearningPage } from './LearningPage'
 import { LessonPage } from './LessonPage'
 import { recommend } from './recommend'
@@ -54,6 +54,11 @@ describe('recommend', () => {
 })
 
 describe('learning page', () => {
+  it('tells not started, in progress and completed apart', () => {
+    expect(completionOf({ ...topic('a'), solved: 0 })).toBe('new')
+    expect(completionOf({ ...topic('a', 'practice'), solved: 0 })).toBe('progress')
+    expect(completionOf({ ...topic('a', 'strong'), solved: 5 })).toBe('completed')
+  })
   it('suggests a topic and shows how each one is going', async () => {
     open('/learning', [topic('a', 'practice'), topic('b')])
     const suggestion = await screen.findByRole('region', { name: 'Topic a' })

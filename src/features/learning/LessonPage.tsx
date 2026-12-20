@@ -1,17 +1,21 @@
-import { ArrowLeft, ArrowRight, CircleAlert, CircleCheck, Play } from 'lucide-react'
-import { useCallback, useId, useState, type ReactNode } from 'react'
+import { ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, CircleCheck, Play } from 'lucide-react'
+import { useCallback, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useServices } from '@/app/services'
+import { buttonClass } from '@/components/Button'
+import { CodeBlock } from '@/components/CodeBlock'
 import { LoadStatus } from '@/components/LoadStatus'
 import { PageTitle } from '@/components/PageTitle'
-import { CodeBlock } from '@/components/CodeBlock'
+import { ProgressBar } from '@/components/Progress'
 import { Inline, Prose } from '@/components/Prose'
 import { useAssistantPage } from '@/features/ai-assistant/assistant-context'
-import { DIFFICULTY_LABEL, type Difficulty } from '@/features/playground/problems'
+import { DifficultyTag } from '@/features/playground/DifficultyTag'
+import type { Difficulty } from '@/features/playground/problems'
 import { statusOf, type Progress } from '@/features/playground/progress'
 import { describeSource } from '@/lib/sources'
 import { useLoad } from '@/lib/use-load'
-import type { Check, Lesson, PracticeLink, Topic } from './learning'
+import { CheckQuestion } from './CheckQuestion'
+import { completionOf, COMPLETION_LABEL, type Lesson, type PracticeLink, type Topic } from './learning'
 import { StatusTag } from './StatusTag'
 
 export function LessonPage() {
@@ -37,59 +41,118 @@ export function LessonPage() {
   const topic = topics[index]
   if (!lesson || !topic)
     return (
-      <>
-        <h1 className="text-3xl font-bold">There's no lesson here</h1>
-        <p className="mt-2">
-          <Link to="/learning" className="font-semibold text-brand underline">
-            See all topics
-          </Link>
-        </p>
-      </>
+      <div className="mx-auto max-w-xl py-16 text-center">
+        <h1 className="text-3xl font-extrabold">There's no lesson here</h1>
+        <p className="mt-2 text-muted">The address may be wrong, or the topic has a new name.</p>
+        <Link to="/learning" className={buttonClass('primary', 'mt-6')}>
+          See all topics
+        </Link>
+      </div>
     )
   return (
-    <article key={slug} className="mx-auto max-w-3xl">
+    <div key={slug} className="mx-auto max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[14rem_minmax(0,46rem)] xl:gap-16">
       <PageTitle>{topic.name}</PageTitle>
-      <Link to="/learning" className="inline-flex min-h-11 items-center font-semibold hover:text-brand">
-        All topics
-      </Link>
-      <header className="mt-2">
-        <h1 className="text-4xl font-bold tracking-tight">{topic.name}</h1>
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-muted">
-          <StatusTag status={topic.status} />
-          <span>
-            {topic.solved} of {topic.total} problems solved
-          </span>
-          <span>about {lesson.minutes} minutes</span>
-        </div>
-      </header>
-      <LessonBody lesson={lesson} topicName={topic.name} />
-      <Practice practice={practice} progress={mine} />
-      <footer className="mt-12 border-t border-line pt-5">
-        <p className="text-sm text-muted">Based on {topic.sources.map(describeSource).join('; ')}.</p>
-        <nav aria-label="Lessons" className="mt-5 flex flex-wrap justify-between gap-x-6 gap-y-2">
-          <Neighbour topic={topics[index - 1]} direction="Previous" />
-          <Neighbour topic={topics[index + 1]} direction="Next" />
+      <Contents topic={topic} runnable={lesson.exampleOutput !== null} />
+      <article className="min-w-0">
+        <header>
+          <Link
+            to="/learning"
+            className="-ml-1 inline-flex min-h-11 items-center gap-1 font-semibold transition-colors hover:text-brand xl:hidden"
+          >
+            <ChevronLeft aria-hidden="true" className="size-4" /> All topics
+          </Link>
+          <h1 className="text-4xl font-extrabold sm:text-5xl">{topic.name}</h1>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
+            <span className="font-semibold text-ink">{COMPLETION_LABEL[completionOf(topic)]}</span>
+            {(topic.status === 'practice' || topic.status === 'strong') && <StatusTag status={topic.status} />}
+            <span>
+              {topic.solved} of {topic.total} problems solved
+            </span>
+            <span>about {lesson.minutes} minutes</span>
+          </div>
+        </header>
+        <LessonBody lesson={lesson} topicName={topic.name} />
+        <Practice practice={practice} progress={mine} />
+        <footer className="mt-14">
+          <p className="text-sm text-muted">Based on {topic.sources.map(describeSource).join('; ')}.</p>
+          <nav aria-label="Lessons" className="mt-5 grid gap-3.5 sm:grid-cols-2">
+            <Neighbour topic={topics[index - 1]} direction="Previous" />
+            <Neighbour topic={topics[index + 1]} direction="Next" />
+          </nav>
+        </footer>
+      </article>
+    </div>
+  )
+}
+
+/** Stays beside the lesson on wide screens, so a student revising one part can jump straight to it. */
+function Contents({ topic, runnable }: { topic: Topic; runnable: boolean }) {
+  const parts = [
+    ['idea', 'The idea'],
+    ['syntax', runnable ? 'Syntax' : 'The pattern'],
+    ['example', 'Worked example'],
+    ['mistakes', 'Common mistakes'],
+    ['check', 'Quick check'],
+    ['practice', 'Practise it'],
+  ]
+  return (
+    <div className="hidden xl:block">
+      <div className="sticky top-24">
+        <Link
+          to="/learning"
+          className="inline-flex min-h-11 items-center gap-1 font-semibold transition-colors hover:text-brand"
+        >
+          <ChevronLeft aria-hidden="true" className="size-4" /> All topics
+        </Link>
+        <nav aria-label="In this lesson" className="mt-3 border-l-2 border-line">
+          {parts.map(([id, label]) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              className="-ml-0.5 flex min-h-9 items-center border-l-2 border-transparent pl-4 text-[0.95rem] text-muted transition-colors hover:border-brand hover:text-ink"
+            >
+              {label}
+            </a>
+          ))}
         </nav>
-      </footer>
-    </article>
+        <div className="mt-7">
+          <p className="mb-2 text-sm text-muted">
+            {topic.solved} of {topic.total} solved
+          </p>
+          <ProgressBar value={topic.solved} max={topic.total} label="Problems solved in this topic" />
+        </div>
+      </div>
+    </div>
   )
 }
 
 function Neighbour({ topic, direction }: { topic: Topic | undefined; direction: 'Previous' | 'Next' }) {
-  if (!topic) return <span />
+  if (!topic) return <span className="hidden sm:block" />
+  const next = direction === 'Next'
+  const Icon = next ? ArrowRight : ArrowLeft
   return (
-    <Link to={`/learning/${topic.slug}`} className="inline-flex min-h-11 items-center gap-2 font-semibold hover:text-brand">
-      {direction === 'Previous' && <ArrowLeft aria-hidden="true" className="size-4" />}
-      <span className="sr-only">{direction} lesson:</span> {topic.name}
-      {direction === 'Next' && <ArrowRight aria-hidden="true" className="size-4" />}
+    <Link
+      to={`/learning/${topic.slug}`}
+      className={`card-link group flex items-center justify-between gap-4 p-5 ${next ? '' : 'flex-row-reverse text-right'}`}
+    >
+      <span>
+        <span className="block text-sm text-muted">
+          {direction} lesson<span className="sr-only">:</span>
+        </span>{' '}
+        <span className="block font-display text-lg leading-snug font-bold group-hover:text-brand">{topic.name}</span>
+      </span>
+      <Icon
+        aria-hidden="true"
+        className={`size-5 shrink-0 text-brand transition-transform ${next ? 'group-hover:translate-x-1' : 'group-hover:-translate-x-1'}`}
+      />
     </Link>
   )
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section className="mt-11">
-      <h2 className="mb-3 text-2xl font-bold">{title}</h2>
+    <section id={id} className="mt-14">
+      <h2 className="mb-4 text-2xl font-extrabold">{title}</h2>
       {children}
     </section>
   )
@@ -102,59 +165,71 @@ function LessonBody({ lesson, topicName }: { lesson: Lesson; topicName: string }
   const runnable = lesson.exampleOutput !== null
   return (
     <>
-      <section className="mt-8 border-l-4 border-brand pl-5">
+      <section className="mt-8 rounded-card bg-brand-tint p-5 sm:p-6">
         <h2 className="text-lg font-bold">By the end, you should be able to</h2>
-        <ul className="mt-1.5 space-y-1">
+        <ul className="mt-3 space-y-2">
           {lesson.objectives.map((objective) => (
-            <li key={objective}>
-              <Inline text={objective} />
+            <li key={objective} className="flex gap-2.5">
+              <Check aria-hidden="true" className="mt-1 size-4.5 shrink-0 text-brand" />
+              <span>
+                <Inline text={objective} />
+              </span>
             </li>
           ))}
         </ul>
       </section>
-      <Section title="The idea">
+      <Section id="idea" title="The idea">
         <Prose text={lesson.explanation} />
       </Section>
-      <Section title={runnable ? 'Syntax' : 'The pattern'}>
-        <CodeBlock code={lesson.syntax} />
+      <Section id="syntax" title={runnable ? 'Syntax' : 'The pattern'}>
+        <CodeBlock code={lesson.syntax} plain={!runnable} copy={runnable} />
       </Section>
-      <Section title="Worked example">
-        <CodeBlock code={lesson.exampleCode} />
+      <Section id="example" title="Worked example">
+        <CodeBlock code={lesson.exampleCode} plain={!runnable} copy={runnable} />
         {runnable && (
           <>
             <div className={`mt-4 grid gap-4 ${lesson.exampleInput ? 'sm:grid-cols-2' : ''}`}>
               {lesson.exampleInput && (
                 <div className="min-w-0">
-                  <h3 className="mb-1 text-sm font-semibold">Input</h3>
-                  <CodeBlock code={lesson.exampleInput} />
+                  <h3 className="mb-1.5 text-sm font-semibold">Input</h3>
+                  <CodeBlock code={lesson.exampleInput} plain />
                 </div>
               )}
               <div className="min-w-0">
-                <h3 className="mb-1 text-sm font-semibold">Output</h3>
-                <CodeBlock code={lesson.exampleOutput ?? ''} />
+                <h3 className="mb-1.5 text-sm font-semibold">Output</h3>
+                <CodeBlock code={lesson.exampleOutput ?? ''} plain />
               </div>
             </div>
-            <Link
-              to={`/playground/scratch?lesson=${lesson.slug}`}
-              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-line-strong bg-surface px-5 font-semibold hover:border-brand hover:text-brand"
-            >
+            <Link to={`/playground/scratch?lesson=${lesson.slug}`} className={buttonClass('primary', 'mt-5')}>
               <Play aria-hidden="true" className="size-4" /> Try it yourself
             </Link>
           </>
         )}
-        <h3 className="mt-8 mb-2 text-xl font-bold">Step by step</h3>
-        <ol className="max-w-prose list-decimal space-y-2 pl-5 marker:font-semibold marker:text-brand">
-          {lesson.steps.map((step) => (
-            <li key={step}>
-              <Inline text={step} />
+        <h3 className="mt-10 mb-4 text-xl font-bold">Step by step</h3>
+        <ol className="max-w-prose">
+          {lesson.steps.map((step, i) => (
+            <li key={step} className="group/step relative flex gap-4 pb-5 last:pb-0">
+              <span
+                aria-hidden="true"
+                className="absolute top-8 bottom-0 left-[0.97rem] w-0.5 bg-line group-last/step:hidden"
+              />
+              <span
+                aria-hidden="true"
+                className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-tint font-display text-sm font-extrabold text-brand"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0 pt-0.5">
+                <Inline text={step} />
+              </span>
             </li>
           ))}
         </ol>
       </Section>
-      <Section title="Common mistakes">
-        <dl className="divide-y divide-line border-y border-line">
+      <Section id="mistakes" title="Common mistakes">
+        <dl className="card divide-y divide-line px-5 sm:px-6">
           {lesson.mistakes.map(({ title, text }) => (
-            <div key={title} className="gap-x-6 py-3.5 sm:grid sm:grid-cols-[13rem_1fr]">
+            <div key={title} className="gap-x-6 py-4 sm:grid sm:grid-cols-[13rem_1fr]">
               <dt className="font-semibold">{title}</dt>
               <dd>
                 <Inline text={text} />
@@ -163,11 +238,11 @@ function LessonBody({ lesson, topicName }: { lesson: Lesson; topicName: string }
           ))}
         </dl>
       </Section>
-      <Section title="Quick check">
-        <p className="mb-5 text-muted">Just for you. These answers aren't saved and don't affect your XP.</p>
-        <div className="space-y-9">
-          {lesson.checks.map((check) => (
-            <CheckQuestion key={check.question} check={check} />
+      <Section id="check" title="Quick check">
+        <p className="-mt-2 mb-5 text-muted">Just for you. These answers aren't saved and don't affect your XP.</p>
+        <div className="space-y-4">
+          {lesson.checks.map((check, i) => (
+            <CheckQuestion key={check.question} check={check} number={i + 1} />
           ))}
         </div>
       </Section>
@@ -175,74 +250,31 @@ function LessonBody({ lesson, topicName }: { lesson: Lesson; topicName: string }
   )
 }
 
-// Short code such as "a[7]" or "malloc(20)" is easier to read in the code font.
-const looksLikeCode = (text: string) => !text.includes('`') && /[[\]&;%=<>]|\w\(/.test(text)
-
-function CheckQuestion({ check }: { check: Check }) {
-  const name = useId()
-  const [choice, setChoice] = useState<number | null>(null)
-  const right = choice === check.answer
-  return (
-    <fieldset>
-      <legend className="font-semibold">
-        <Inline text={check.question} />
-      </legend>
-      <div className="mt-3 space-y-2">
-        {check.options.map((option, i) => (
-          <label
-            key={option}
-            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-surface px-4 py-2 ${
-              choice === i ? (right ? 'border-success' : 'border-danger') : 'border-line-strong hover:border-brand'
-            }`}
-          >
-            <input
-              type="radio"
-              name={name}
-              checked={choice === i}
-              onChange={() => setChoice(i)}
-              className="size-4 shrink-0 accent-brand"
-            />
-            <span className={`min-w-0 break-words ${looksLikeCode(option) ? 'font-mono text-[0.95em]' : ''}`}>
-              <Inline text={option} />
-            </span>
-          </label>
-        ))}
-      </div>
-      <div role="status" className="mt-3 max-w-prose">
-        {choice !== null &&
-          (right ? (
-            <p className="flex gap-2">
-              <CircleCheck aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-success" />
-              <span>
-                <strong className="text-success">Right.</strong> <Inline text={check.explanation} />
-              </span>
-            </p>
-          ) : (
-            <p className="flex gap-2">
-              <CircleAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-danger" />
-              <span>Not this one. Look at the question again and try another answer.</span>
-            </p>
-          ))}
-      </div>
-    </fieldset>
-  )
-}
-
 function Practice({ practice, progress }: { practice: PracticeLink[]; progress: Progress }) {
   return (
-    <Section title="Practise it">
-      <ul className="divide-y divide-line border-y border-line-strong">
+    <Section id="practice" title="Practise it">
+      <ul className="card divide-y divide-line overflow-hidden">
         {practice.map((problem) => {
           const solved = statusOf(progress, problem.id) === 'solved'
           return (
             <li key={problem.id}>
-              <Link to={`/playground/${problem.id}`} className="group flex items-center gap-4 py-3">
+              <Link
+                to={`/playground/${problem.id}`}
+                className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-paper"
+              >
                 <span className="font-mono text-sm text-muted">{problem.id}</span>
-                <span className="flex-1 font-semibold group-hover:text-brand">{problem.title}</span>
-                <span className="flex items-center gap-1.5 text-sm text-muted">
-                  {solved && <CircleCheck aria-hidden="true" className="size-4 text-success" />}
-                  {solved ? 'Solved' : DIFFICULTY_LABEL[problem.difficulty as Difficulty]}
-                </span>
+                <span className="min-w-0 flex-1 font-semibold group-hover:text-brand">{problem.title}</span>
+                {solved ? (
+                  <span className="flex items-center gap-1.5 text-sm font-medium text-success">
+                    <CircleCheck aria-hidden="true" className="size-4" /> Solved
+                  </span>
+                ) : (
+                  <DifficultyTag difficulty={problem.difficulty as Difficulty} />
+                )}
+                <ChevronRight
+                  aria-hidden="true"
+                  className="hidden size-4 text-muted transition-transform group-hover:translate-x-0.5 sm:block"
+                />
               </Link>
             </li>
           )
