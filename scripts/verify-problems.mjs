@@ -1,4 +1,4 @@
-// Compiles every reference solution with real GCC (in Docker, offline) and checks it against the samples and
+// Compiles every lesson example and every reference solution with real GCC (in Docker, offline) and checks it against the samples and
 // hidden tests. Also proves that each starter does NOT already pass. Needs data/private/ and Docker.
 import { spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { loadBlueprint } from './blueprint.mjs'
+import { loadLessons } from './lesson-content.mjs'
 import { loadProblemContent, STUDENT_CODE } from './problem-content.mjs'
 import { normalizeOutput } from '../supabase/functions/_shared/grading.ts'
 import { COMPILER_FLAGS } from '../supabase/functions/_shared/compiler.ts'
@@ -13,7 +14,7 @@ import { COMPILER_FLAGS } from '../supabase/functions/_shared/compiler.ts'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const problems = []
 const fail = (message) => problems.push(message)
-const { plans, languageOf } = loadBlueprint(root)
+const { topics, plans, languageOf } = loadBlueprint(root)
 const { items, hasPrivate } = loadProblemContent(root, plans, languageOf, fail)
 if (!hasPrivate) { console.error('data/private/ is missing, so there is nothing to verify.'); process.exit(1) }
 
@@ -38,6 +39,16 @@ for (const p of items) {
     })
   }
 }
+// Lesson examples must compile without warnings and print exactly what the lesson says.
+const lessons = loadLessons(root, topics, fail).filter((l) => l.output !== null)
+for (const l of lessons) {
+  const base = `lesson-${l.slug}-solution`
+  writeFileSync(path.join(dir, `${base}.c`), l.example)
+  writeFileSync(path.join(dir, `${base}.0.in`), l.input ? `${l.input}\n` : '')
+  script.push(`gcc ${COMPILER_FLAGS.c} -o out/${base} /src/${base}.c 2>out/${base}.log; echo "@@compile ${base} $? $(wc -c <out/${base}.log)"`)
+  script.push(`echo "@@case ${base} 0 $([ -x out/${base} ] && timeout 5 out/${base} </src/${base}.0.in 2>/dev/null | base64 -w0)"`)
+  cases.push({ base, i: 0, kind: 'solution', id: `lesson ${l.slug}`, expected: l.output })
+}
 writeFileSync(path.join(dir, 'run.sh'), script.join('\n'))
 const result = spawnSync('docker', ['run', '--rm', '--network', 'none', '--memory', '512m', '-v', `${dir}:/src:ro`, 'gcc:14', 'sh', '/src/run.sh'], { encoding: 'utf8', maxBuffer: 1e8 })
 rmSync(dir, { recursive: true, force: true })
@@ -48,7 +59,7 @@ for (const line of lines.filter((l) => l.startsWith('@@compile') && l.includes('
   const [, base, code, warnings] = line.split(' ')
   if (code !== '0') fail(`${base}: does not compile`)
   // Trace puzzles may contain code that deserves a warning; that is often their point.
-  else if (warnings !== '0' && plans.find((p) => base.startsWith(p.id)).mode !== 'trace') fail(`${base}: compiles with warnings`)
+  else if (warnings !== '0' && plans.find((p) => base.startsWith(p.id))?.mode !== 'trace') fail(`${base}: compiles with warnings`)
 }
 const outputs = new Map(lines.filter((l) => l.startsWith('@@case')).map((l) => {
   const [, base, i, data = ''] = l.split(' ')
@@ -65,4 +76,4 @@ for (const c of cases) {
 for (const [id, passed] of starterPassed) if (passed) fail(`${id}: the starter code already passes every test`)
 
 if (problems.length) { console.error(`- ${problems.join('\n- ')}`); process.exit(1) }
-console.log(`Verified ${items.length} problems, ${cases.filter((c) => c.kind === 'solution').length} solution runs, with GCC 14.`)
+console.log(`Verified ${lessons.length} lesson examples and ${items.length} problems, ${cases.filter((c) => c.kind === 'solution').length} solution runs, with GCC 14.`)

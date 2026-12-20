@@ -1,0 +1,872 @@
+=== algorithms | 8
+@objectives
+Say what makes a list of steps an algorithm.
+Compare two solutions by the work they do.
+Spot repeated steps that a loop could replace.
+@explain
+An **algorithm** is a finite list of clear steps that solves a problem. A good one is clear, finite, correct, efficient and easy to understand.
+
+### Break the problem down
+Before you write code, answer three questions: what goes in, what must come out, and what has to happen in between. Splitting a big problem into small ones like this is called **decomposition**.
+
+### Efficiency
+Two correct solutions can need very different amounts of work. In Lab 1, the van reaches the house by a route of 15 commands and by another of 11. Both work, but the second is **optimized**.
+
+- **Time complexity** describes how the running time grows when the input grows.
+- **Space complexity** describes how much memory is used.
+
+### Repeating without rewriting
+When the same steps come again and again, describe them once and say how often to repeat them. The plan becomes shorter, and it is easier to change.
+@syntax
+1. Find the pattern that repeats.
+2. Count how many times it repeats.
+3. Write the steps for one turn.
+4. Wrap them in a loop with that count.
+@example
+Without a loop          With a loop
+
+turn left               repeat 3 times
+turn right                  turn left
+turn left                   turn right
+turn right
+turn left
+turn right
+@steps
+The left side has six commands, but only two different ones.
+The pattern "turn left, turn right" appears three times.
+The right side describes one turn of the pattern and repeats it 3 times.
+To go twice as far, change only the number 3.
+@mistakes
+Steps that are too vague | "Work out the result" is not a step. Say exactly what to calculate, and from which values.
+No way to stop | An algorithm must end. If it repeats something, it needs a clear point at which it stops.
+Optimizing too early | First make it correct. Then look for work that is repeated for no reason.
+@check
+Which of these is **not** needed for a list of steps to be a good algorithm?
+- It must end after a finite number of steps.
+* It must be written in C.
+- Every step must be clear.
+> An algorithm is an idea, not a program. It can be written in English, as a flowchart or in any language.
+@check
+A van's route repeats "forward, forward, left" four times. How many commands does the loop body contain?
+- 12
+* 3
+- 4
+> The body describes one turn: forward, forward, left. The loop supplies the four repeats.
+
+=== pseudocode-flowcharts | 10
+@objectives
+Write a plan with START, INPUT, IF, WHILE and DISPLAY.
+Name the five standard flowchart symbols.
+Turn a plan into C, line by line.
+@explain
+**Pseudocode** is a plan written in short English-like statements. It has no strict grammar, so you can think about the logic without worrying about semicolons. A **flowchart** shows the same plan as a picture.
+
+### The five symbols
+- **Oval** (terminator): the start or the end.
+- **Parallelogram** (input/output): reading or displaying data.
+- **Rectangle** (process): a calculation.
+- **Diamond** (decision): a yes-or-no question, with one arrow for each answer.
+- **Arrow** (flow line): the order of the steps.
+
+### Testing a plan
+Walk through the plan with real values before you write code. Always try the **boundary values**. If a rule says "50 to 150 GB", test 50 and 150 themselves.
+
+### Sentinel values
+A plan that reads an unknown amount of data needs a way to stop. A **sentinel** is a special value, such as -1, that cannot be real data and marks the end.
+@syntax
+START
+INPUT value
+IF condition THEN
+    ...
+ELSE
+    ...
+END IF
+WHILE condition DO
+    ...
+END WHILE
+DISPLAY result
+END
+@example
+START
+present = 0
+INPUT attendance
+WHILE attendance != -1 DO
+    IF attendance == 1 THEN
+        present = present + 1
+    END IF
+    INPUT attendance
+END WHILE
+DISPLAY present
+END
+@steps
+The counter starts at 0, before anything is read.
+The first value is read before the loop, so that the condition has something to test.
+Inside the loop, only the value 1 adds to the counter.
+The next value is read at the end of the loop body, so -1 is tested before it could be counted.
+In a flowchart, `WHILE` and `IF` each become a diamond, and an arrow goes back up from the end of the loop.
+@mistakes
+A decision drawn as a rectangle | Questions always go in a diamond, with the answers written on the arrows.
+Forgetting to read again in the loop | Without the second `INPUT`, the value never changes and the loop never ends.
+Unclear boundaries | Decide whether "up to 100" includes 100, and write `<=` or `<` to match.
+@check
+Which symbol shows `bill = units * 10`?
+- Parallelogram
+- Diamond
+* Rectangle
+> It is a calculation, so it is a process. Parallelograms are only for input and output.
+@check
+In the example, the input is 1, 0, 1, -1. What is displayed?
+- 3
+* 2
+- 1
+> Two of the values are 1. The 0 does not count, and -1 only ends the loop.
+
+=== program-structure | 8
+@objectives
+Explain what each line of a small C program does.
+Describe how source code becomes a running program.
+Use a compiler message to find a mistake.
+@explain
+Every C program has a `main` function, and running the program means running the statements inside it, from top to bottom.
+
+### The parts
+- `#include <stdio.h>` adds the standard input and output functions, such as `printf` and `scanf`.
+- `int main()` is where the program starts.
+- `{` and `}` mark the beginning and end of a block.
+- Every statement ends with a semicolon.
+- `return 0;` ends the program and reports that nothing went wrong.
+
+### From text to program
+The computer cannot run your text directly. The **compiler** checks it for errors and translates it to machine code. Then the **linker** joins the parts into one executable file, and that file runs.
+
+### Comments
+The compiler ignores comments. Use `//` for one line and `/* ... */` for several. A good comment says **why**, because the code already says what.
+@syntax
+#include <stdio.h>
+
+int main()
+{
+    // statements go here
+    return 0;
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    // Greet the student
+    printf("Welcome to C\n");
+    printf("Let's begin\n");
+    return 0;
+}
+@output
+Welcome to C
+Let's begin
+@steps
+`#include <stdio.h>` makes `printf` known to the compiler.
+The program starts at `int main()`.
+The first `printf` prints its text, and `\n` moves to the next line.
+The second `printf` prints the second line.
+`return 0;` ends the program.
+@mistakes
+Missing semicolon | The compiler often reports the line **after** the mistake, because that is where it notices the problem. Look one line up.
+Missing #include | You see "implicit declaration of function 'printf'". Add `#include <stdio.h>` at the top.
+Saving the file as .cpp | The file is then compiled as C++, which has different rules. Use the ending `.c`.
+@check
+Where does a C program begin to run?
+- At the first line of the file
+* At the start of `main`
+- At the first `printf`
+> Other lines, such as `#include`, prepare the program. Running it starts in `main`.
+@check
+The compiler reports an error on line 6, but line 6 looks correct. What should you check first?
+- The last line of the file
+* The line before it, for a missing semicolon
+- The name of the file
+> A statement without its semicolon runs on into the next line, so the next line gets the blame.
+
+=== variables-types | 12
+@objectives
+Choose a suitable type for a value.
+Declare, initialize and change variables.
+Avoid losing decimals in a division.
+@explain
+A **variable** is a named place in memory that holds a value of one type.
+
+### The main types
+- `int` holds whole numbers, usually up to about 2.1 billion.
+- `double` and `float` hold decimal numbers. `double` is more precise.
+- `char` holds one character, written in single quotes: `'A'`.
+- `long long` holds much larger whole numbers.
+
+### Giving values
+`int a;` declares a variable, and until you give it a value it holds unpredictable **garbage**. `int a = 10;` declares and initializes it in one step.
+
+### Names
+A name may contain letters, digits and underscores, and must not start with a digit. `Age` and `age` are different variables. Choose names that explain themselves, such as `totalBill`.
+
+### Constants
+Values that must never change can be marked with `const`, or given a name with `#define`.
+
+### Integer division
+When both sides of `/` are integers, the decimal part is **dropped**: `7 / 2` is 3. To keep it, convert one side first. This is called a **cast**: `(double)7 / 2` is 3.5.
+@syntax
+int count = 5;
+double price = 49.5;
+char grade = 'A';
+const double PI = 3.14159;
+#define TAX_RATE 0.08
+
+double result = (double)a / b;
+@example
+#include <stdio.h>
+
+int main()
+{
+    int total = 7, people = 2;
+    double exact = (double)total / people;
+
+    printf("%d\n", total / people);
+    printf("%.2f\n", exact);
+
+    total = total + 3;
+    printf("%d\n", total);
+    return 0;
+}
+@output
+3
+3.50
+10
+@steps
+`total` and `people` are both `int`.
+`total / people` divides two integers, so 3.5 becomes 3.
+`(double)total` is 7.0, so the second division keeps its decimals.
+`total = total + 3` works out the right side first, then stores 10 in `total`.
+@mistakes
+Using a variable before giving it a value | The program may print a huge or strange number. Initialize counters and totals to 0.
+Casting too late | `(double)(7 / 2)` is 3.0, because the division has already happened inside the brackets.
+Storing decimals in an int | `int price = 49.9;` keeps only 49, usually without any error.
+@check
+What does `printf("%.1f", (double)(9 / 2));` print?
+- 4.5
+* 4.0
+- 5.0
+> The brackets are worked out first. `9 / 2` is already 4, and the cast turns it into 4.0.
+@check
+Which of these is a valid variable name?
+- 2ndPlace
+- total bill
+* total_bill
+> A name cannot start with a digit or contain a space. Underscores are allowed.
+
+=== input-output | 12
+@objectives
+Match every variable with its format specifier.
+Read numbers, characters and words with scanf.
+Control decimal places and line breaks.
+@explain
+`printf` prints text and values, and `scanf` reads values that the user types. Both use a **format string** with specifiers that stand for values.
+
+### Format specifiers
+- `%d` is for `int`, `%c` for `char`, and `%s` for a word.
+- `%f` prints both `float` and `double`.
+- In `scanf`, use `%f` for `float` but `%lf` for `double`.
+- `%.2f` prints two decimal places, and `%%` prints a percent sign.
+
+### Why scanf needs &
+`scanf` must know **where** to store the value. `&age` is the address of `age`. A word is stored in a `char` array, whose name is already an address, so it needs no `&`.
+
+### Escape sequences
+`\n` starts a new line, `\t` is a tab, `\"` is a double quote, and `\\` is a backslash.
+
+### The leftover newline
+When you press Enter after a number, the newline stays in the input. A following `%c` would read it. Put a space before it, as in `" %c"`, to skip it.
+@syntax
+scanf("%d %lf", &count, &price);
+scanf(" %c", &letter);
+scanf("%s", name);
+printf("%d items, %.2f each\n", count, price);
+@example
+#include <stdio.h>
+
+int main()
+{
+    char name[50];
+    int items;
+    double price;
+    char size;
+
+    scanf("%s %d %lf %c", name, &items, &price, &size);
+    printf("Customer: %s\n", name);
+    printf("Size %c, total %.2f\n", size, items * price);
+    return 0;
+}
+@input
+Hina 3 49.5 M
+@output
+Customer: Hina
+Size M, total 148.50
+@steps
+`%s` reads one word into the array `name`, so there is no `&`.
+`%d` and `%lf` read the numbers into the addresses `&items` and `&price`.
+The space before `%c` skips the gap before the letter M.
+`items * price` is a `double`, so it is printed with `%.2f`.
+@mistakes
+Forgetting & | The program usually crashes when it reads the value. The compiler warns that the format expects a pointer.
+%f for a double in scanf | The variable gets a meaningless value. Use `%lf`.
+Printing prompts in a graded problem | The checker compares the whole output. "Enter a number:" counts as wrong output.
+@check
+`double height;` Which line reads it correctly?
+- scanf("%f", &height);
+- scanf("%lf", height);
+* scanf("%lf", &height);
+> A `double` needs `%lf` in `scanf`, and `scanf` always needs the address.
+@check
+How do you print the text `50%` with printf?
+- printf("50%");
+* printf("50%%");
+- printf("50\%");
+> A single `%` starts a specifier. Two of them print one percent sign.
+
+=== operators | 12
+@objectives
+Use / and % to split numbers.
+Combine conditions with &&, || and !.
+Predict the result of compound assignments.
+@explain
+### Arithmetic
+`+ - * /` work as in mathematics, with the exception of integer division. `%` gives the **remainder**: `17 % 5` is 2. It works only with integers.
+
+Two uses of `%` come back all the time. `n % 2 == 0` tests whether `n` is even, and `n % 10` is the last digit of `n`.
+
+### Assignment
+`x += 3` means `x = x + 3`. The operators `-=`, `*=` and `/=` work the same way. `x++` adds 1 and `x--` subtracts 1.
+
+### Comparison
+`== != < > <= >=` compare two values. The result is 1 for true and 0 for false.
+
+### Logic
+- `a && b` is true only if **both** are true.
+- `a || b` is true if **at least one** is true.
+- `!a` turns true into false, and false into true.
+
+In C, 0 means false, and every other number means true.
+
+### Order
+`* / %` come before `+ -`, then comparisons, then `&&`, then `||`. Use brackets whenever the order might surprise a reader.
+@syntax
+last = n % 10;
+rest = n / 10;
+if (age >= 18 && age <= 60) ...
+if (!(x == 0)) ...
+@example
+#include <stdio.h>
+
+int main()
+{
+    int n = 583;
+    int last = n % 10;
+    int rest = n / 10;
+
+    printf("%d %d\n", last, rest);
+
+    n /= 100;
+    n++;
+    printf("%d\n", n);
+    printf("%d\n", n > 5 && n % 2 == 0);
+    return 0;
+}
+@output
+3 58
+6
+1
+@steps
+`583 % 10` is 3, the last digit.
+`583 / 10` is 58, because the decimal part is dropped.
+`n /= 100` makes `n` 5, and `n++` makes it 6.
+6 is greater than 5, and it is even, so the last line prints 1.
+@mistakes
+= instead of == | `if (x = 5)` stores 5 in `x` and is always true. The compiler warns about it.
+Chained comparisons | `18 <= age <= 60` does not test a range. Write `age >= 18 && age <= 60`.
+^ for powers | `x ^ 2` is not x squared in C. Write `x * x`.
+@check
+What is `25 % 7`?
+- 3
+* 4
+- 3.57
+> 7 goes into 25 three times, which is 21, and 4 is left over.
+@check
+`int a = 0, b = 5;` What is the value of `!a && b > 3`?
+* 1
+- 0
+- 5
+> `!0` is 1 and `5 > 3` is 1, so both sides are true.
+
+=== conditionals | 12
+@objectives
+Write if, else-if and nested decisions.
+Put the limits of a ladder in the right order.
+Test a decision with its boundary values.
+@explain
+An `if` statement runs a block only when its condition is true. The optional `else` runs when it is false.
+
+### Ladders
+An **else-if ladder** chooses one of several options. The conditions are tested from top to bottom, and only the **first true one** runs. The rest are skipped, so the order matters: go from the highest limit down, or from the lowest up.
+
+### Nested decisions
+An `if` inside another `if` asks a second question only when the first one has been answered. This is useful when later checks make sense only after earlier ones, such as checking a PIN before an amount.
+
+### Separate questions
+If two facts do not depend on each other, such as "is it even?" and "is it positive?", use separate `if` statements instead of one ladder.
+
+### Braces
+Without braces, only the **next statement** belongs to the `if`. Using braces every time avoids surprises.
+@syntax
+if (condition)
+{
+    // runs when the condition is true
+}
+else if (other)
+{
+    // runs when only the second one is true
+}
+else
+{
+    // runs when nothing above was true
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int marks;
+    scanf("%d", &marks);
+
+    if (marks >= 80)
+    {
+        printf("Distinction\n");
+    }
+    else if (marks >= 50)
+    {
+        printf("Pass\n");
+    }
+    else
+    {
+        printf("Try again\n");
+    }
+    return 0;
+}
+@input
+50
+@output
+Pass
+@steps
+`marks >= 80` is false for 50, so the first block is skipped.
+`marks >= 50` is true, because 50 itself is included.
+"Pass" is printed, and the `else` is skipped.
+Testing 49, 50, 79 and 80 covers every boundary.
+@mistakes
+A semicolon after the condition | `if (x > 0);` ends the `if` at once, and the block below always runs.
+Limits in the wrong order | If `marks >= 50` comes first, 95 also matches it, and nobody gets a distinction.
+Two ifs where an else is needed | `if (x > 0) ... if (x < 10) ...` can run both blocks. Use `else if` when only one should run.
+@check
+With the example program, what is printed for 80?
+* Distinction
+- Pass
+- Distinction and Pass
+> 80 passes the first test because of `>=`. Only the first true branch runs.
+@check
+A fee is free "for children under 5 and adults over 60". Which condition is right?
+- age < 5 && age > 60
+* age < 5 || age > 60
+- age <= 5 || age >= 60
+> No age is both under 5 and over 60, so it needs `||`. "Under" and "over" do not include the limits.
+
+=== switch | 9
+@objectives
+Choose between separate values with switch.
+Use break, default and stacked cases.
+Decide when switch is better than a ladder.
+@explain
+A `switch` compares one value with a list of fixed values and jumps to the one that matches. It suits menus, months, grades and operators.
+
+### break and fall-through
+The program starts at the matching `case` and continues **until it reaches a break**. Without `break`, it runs on into the next case. This is called **fall-through**.
+
+Fall-through is usually a mistake, but it is useful for **stacked cases**, where several values share one block.
+
+### default
+`default` runs when nothing matched. Use it for invalid input.
+
+### What switch cannot do
+Cases must be single integers or characters. For ranges such as "50 to 150", or for decimal numbers, use `if`.
+
+### Nested switch
+A `switch` can contain another one. A `break` inside the inner switch leaves only the inner switch.
+@syntax
+switch (value)
+{
+    case 1:
+        // ...
+        break;
+    case 2: case 3:
+        // shared by 2 and 3
+        break;
+    default:
+        // nothing matched
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int day;
+    scanf("%d", &day);
+
+    switch (day)
+    {
+        case 6: case 7:
+            printf("Weekend\n");
+            break;
+        case 1: case 2: case 3: case 4: case 5:
+            printf("Class day\n");
+            break;
+        default:
+            printf("Not a day\n");
+    }
+    return 0;
+}
+@input
+7
+@output
+Weekend
+@steps
+The value 7 is compared with the case labels, and `case 7` matches.
+`case 6` and `case 7` share the same block, so "Weekend" is printed.
+`break` leaves the switch. Without it, "Class day" would be printed as well.
+For 8, no case matches, so `default` would run.
+@mistakes
+Missing break | Two or more messages appear instead of one.
+Double quotes around a character | `case "S":` does not compile, because "S" is a string. Write `case 'S':`.
+Trying to test a range | `case marks > 50:` is not allowed. Use an else-if ladder.
+@check
+`x` is 1. `case 1: printf("A"); case 2: printf("B"); break; default: printf("C");` What is printed?
+- A
+* AB
+- ABC
+> There is no `break` after A, so it falls through to B. The `break` then stops it.
+@check
+Which decision suits `switch` best?
+- A GPA between 3.5 and 4.0
+* A menu choice from 1 to 4
+- A temperature below zero
+> A menu has a few separate whole values. The other two are ranges.
+
+=== loops | 14
+@objectives
+Choose between for, while and do while.
+Build a total or a count inside a loop.
+Make sure that a loop ends.
+@explain
+A loop repeats a block of code. C has three kinds, and each suits a different situation.
+
+### for: you know how many times
+`for (int i = 0; i < 10; i++)` keeps the start, the condition and the step in one line.
+
+### while: you know when to stop
+The condition is tested **before** each turn, so the body may not run at all. Use it when the number of turns depends on what happens inside.
+
+### do while: at least once
+The condition is tested **after** each turn. This suits menus and PIN checks, where something must happen before you can decide.
+
+### Building a result
+Many loops collect something. Start a total at 0 **before** the loop and add to it inside. For a product, start at 1.
+
+### Ending
+Every loop needs something that moves it towards its end. Ask yourself: what makes the condition false, and which line changes that?
+@syntax
+for (int i = 0; i < n; i++) { ... }
+
+while (condition) { ... }
+
+do
+{
+    ...
+}
+while (condition);
+@example
+#include <stdio.h>
+
+int main()
+{
+    int n, sum = 0;
+    scanf("%d", &n);
+
+    for (int i = 1; i <= n; i++)
+    {
+        sum += i;
+    }
+    printf("Sum: %d\n", sum);
+
+    int halvings = 0;
+    while (n > 1)
+    {
+        n /= 2;
+        halvings++;
+    }
+    printf("Halvings: %d\n", halvings);
+    return 0;
+}
+@input
+10
+@output
+Sum: 55
+Halvings: 3
+@steps
+The `for` loop runs 10 times, because the number of turns is known.
+`sum` starts at 0 and collects 1 + 2 + ... + 10 = 55.
+The `while` loop divides `n` by 2 until it is no longer greater than 1.
+`n` goes 10, 5, 2, 1, so there are 3 halvings.
+@mistakes
+Off by one | `i < n` from 1 runs one time too few. Check the first and the last turn by hand.
+A semicolon after for or while | The loop repeats nothing, and the block runs once at the end or never.
+Nothing changes | If no line changes the condition, the loop runs forever. You see "ran for too long".
+Starting the total inside the loop | It goes back to 0 in every turn, so only the last value is left.
+@check
+How many times does `for (int i = 2; i <= 10; i += 2)` run?
+- 4
+* 5
+- 9
+> `i` takes the values 2, 4, 6, 8 and 10.
+@check
+A program must show a menu, then repeat it until the user chooses Exit. Which loop fits best?
+- for
+- while
+* do while
+> The menu has to appear at least once before there is a choice to test.
+
+=== loop-control | 10
+@objectives
+Read data until a sentinel value appears.
+Use break and continue on purpose.
+Handle the case where there is no data.
+@explain
+### Sentinel loops
+When you do not know how many values will come, a **sentinel** marks the end, such as -1 in a list of ages. The safe pattern is: read, test, use, read again.
+
+Because the next value is read at the **end** of the body, the condition checks it before it can be used.
+
+### break
+`break` ends the loop at once. It is useful when a search has found its answer. Your manuals advise using it sparingly, because a loop with several exits is harder to follow.
+
+### continue
+`continue` skips the rest of the **current turn** and goes on with the next one. In a `for` loop, the step, such as `i++`, still happens.
+
+### No data at all
+The first value may already be the sentinel. Any division by the number of values must check that the count is not 0.
+@syntax
+scanf("%d", &value);
+while (value != -1)
+{
+    // use value
+    scanf("%d", &value);
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int value, sum = 0, count = 0;
+    scanf("%d", &value);
+    while (value != -1)
+    {
+        sum += value;
+        count++;
+        scanf("%d", &value);
+    }
+
+    if (count == 0) printf("No data\n");
+    else printf("Average: %.1f\n", (double)sum / count);
+    return 0;
+}
+@input
+4 9 2 -1
+@output
+Average: 5.0
+@steps
+4 is read before the loop, and it is not -1, so the body runs.
+Each turn adds the value, counts it, and then reads the next one.
+When -1 is read, the condition is false, and it is never added.
+The sum is 15 and the count is 3, so the average is 5.0.
+@mistakes
+Counting the sentinel | If you read at the start of the body, -1 is added to the total. The average is then slightly wrong.
+Dividing by zero | With no data, `count` is 0. Check it before you divide.
+continue in a while loop | It can skip the line that reads or changes the value, and the loop never ends.
+@check
+Which loop prints 1, 2, 4, 5?
+- one with `if (i == 3) break;`
+* one with `if (i == 3) continue;`
+- one with `if (i == 3) return 0;`
+> `continue` skips only the turn where `i` is 3. The other two stop everything at 3.
+@check
+Why is -1 a bad sentinel for a list of temperatures?
+- It is not an integer.
+* It could be a real temperature.
+- `scanf` cannot read negative numbers.
+> A sentinel must be a value that can never be real data.
+
+=== nested-loops | 12
+@objectives
+Trace a loop inside another loop.
+Build a pattern row by row.
+Visit every pair without repeating one.
+@explain
+When a loop contains another loop, the inner one runs **completely** for every turn of the outer one. If the outer loop has 4 turns and the inner one 6, the body runs 24 times.
+
+### Rows and columns
+Think of the outer loop as rows and the inner loop as the columns within one row. After the inner loop, print a newline to finish the row.
+
+### Patterns
+For a pattern, make a small table before you write code: row number, spaces, stars. Then find a formula for each column of the table. In a triangle, row `i` has `i` stars, so the inner loop's limit depends on `i`.
+
+### Fresh start in every row
+A total that belongs to one row must be set to 0 **inside** the outer loop, before the inner loop starts.
+
+### Pairs
+To compare every item with every later item, start the inner loop at `i + 1`. Each pair is then visited once.
+@syntax
+for (int row = 1; row <= rows; row++)
+{
+    for (int col = 1; col <= row; col++)
+    {
+        printf("*");
+    }
+    printf("\n");
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int rows = 3;
+    for (int i = 1; i <= rows; i++)
+    {
+        for (int j = 1; j <= rows - i; j++)
+        {
+            printf(" ");
+        }
+        for (int j = 1; j <= i; j++)
+        {
+            printf("%d", j);
+        }
+        printf("\n");
+    }
+    return 0;
+}
+@output
+  1
+ 12
+123
+@steps
+The outer loop handles one row in each turn.
+The first inner loop prints the spaces: 2, then 1, then 0.
+The second inner loop prints the numbers from 1 to `i`.
+`printf("\n")` is outside both inner loops, so it runs once per row.
+@mistakes
+The newline inside the inner loop | Every star ends up on its own line.
+The same counter twice | Using `i` for both loops changes the outer counter. Use `i` and `j`.
+A total that is never reset | The totals of all rows are added together. Reset it inside the outer loop.
+@check
+How many stars are printed? `for (int i = 0; i < 3; i++) for (int j = 0; j < 5; j++) printf("*");`
+- 8
+* 15
+- 5
+> The inner loop prints 5 stars, and it runs 3 times: 3 × 5 = 15.
+@check
+For 4 products, `j` starts at `i + 1`. How many pairs are compared?
+- 16
+- 12
+* 6
+> 3 + 2 + 1 = 6: product 1 with three others, product 2 with two, and product 3 with one.
+
+=== functions | 14
+@objectives
+Declare, define and call a function.
+Choose parameters and a return type.
+Split a program into small jobs.
+@explain
+A **function** is a named block of code that does one job. You write it once and call it whenever you need it.
+
+### Why use them
+Functions avoid repeated code, give every job a name, and let you test small pieces on their own.
+
+### Three parts
+- The **prototype** tells the compiler the name, the parameters and the return type. It stands above `main` and ends with a semicolon.
+- The **definition** contains the code.
+- The **call** runs it: `int s = add(5, 3);`
+
+The values in the call are **arguments**. The variables that receive them are **parameters**. They are copies, so changing a parameter does not change the caller's variable.
+
+### Return values
+`return` ends the function and sends one value back. A function that returns nothing has the type `void`.
+
+A function can take input or not, and return a value or not, which gives four combinations. The most common one takes arguments and returns a value.
+
+### Calculate or print?
+A function that **returns** its result is more useful than one that prints it, because the caller can store it, compare it or use it in another calculation.
+@syntax
+int add(int a, int b);        // prototype
+
+int add(int a, int b)         // definition
+{
+    return a + b;
+}
+
+int total = add(5, 3);        // call
+@example
+#include <stdio.h>
+
+double average(int a, int b);
+void report(double value);
+
+int main()
+{
+    double result = average(7, 10);
+    report(result);
+    report(average(3, 3));
+    return 0;
+}
+
+double average(int a, int b)
+{
+    return (a + b) / 2.0;
+}
+
+void report(double value)
+{
+    printf("Average: %.1f\n", value);
+}
+@output
+Average: 8.5
+Average: 3.0
+@steps
+The prototypes let `main` use functions that are defined further down.
+`average(7, 10)` copies 7 into `a` and 10 into `b`, and returns 8.5.
+`report` receives that value and prints it. It returns nothing, so it is `void`.
+In the last call, the result of `average` goes straight into `report`.
+@mistakes
+Ignoring the return value | `add(5, 3);` on its own calculates 8 and throws it away. Store it or use it.
+Missing return | A path through the function without `return` gives a garbage value. The compiler warns "control reaches end of non-void function".
+Declaring a parameter again | `int f(int n) { int n; ... }` does not compile. The parameter already is a variable.
+@check
+In `int area(int w, int h)`, what are `w` and `h` called?
+- Arguments
+* Parameters
+- Prototypes
+> Parameters belong to the definition. Arguments are the actual values in a call.
+@check
+`void change(int x) { x = 99; }` is called with `change(n)`, where `n` is 5. What is `n` afterwards?
+* 5
+- 99
+- 0
+> The function changes its own copy. The caller's variable stays the same.

@@ -26,7 +26,7 @@ because printed numbers differ between manuals. L03 is the manual whose file is 
 
 ## Topics to lessons, problems and challenges
 
-Each topic has one Learning lesson with the same slug.
+Each topic has one Learning lesson with the same slug. All 25 are written, with 50 knowledge checks.
 
 | Topic / lesson | Manual pages | Main problems | Also practised in | Challenges |
 | --- | --- | --- | --- | --- |

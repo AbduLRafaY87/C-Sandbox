@@ -1,0 +1,1038 @@
+=== scope | 8
+@objectives
+Say where a variable can be used.
+Predict what happens when two variables share a name.
+Explain why global variables need care.
+@explain
+The **scope** of a variable is the part of the program where its name can be used.
+
+### Local variables
+A variable declared inside a function exists only there. It is created when the function is called and disappears when the function returns. Two functions can each have a variable called `sum`, and the two have nothing to do with each other.
+
+The same is true for blocks. A counter declared in `for (int i = 0; ...)` exists only inside that loop.
+
+### Global variables
+A variable declared outside every function can be used by all of them, and it keeps its value for the whole program.
+
+That sounds convenient, but any function can change it, so mistakes are hard to find. Prefer parameters and return values, and keep global variables to a minimum.
+
+### Hiding
+If a local variable has the same name as a global one, the local one is used inside that function. The global one is **hidden**, not changed.
+@syntax
+int shared = 0;          // global
+
+void work(void)
+{
+    int step = 1;        // local to work()
+    shared += step;
+}
+@example
+#include <stdio.h>
+
+int counter = 0;
+
+void visit(void)
+{
+    int local = 0;
+    local++;
+    counter++;
+    printf("%d %d\n", local, counter);
+}
+
+int main()
+{
+    visit();
+    visit();
+    visit();
+    return 0;
+}
+@output
+1 1
+1 2
+1 3
+@steps
+`counter` is global, so it keeps its value between the calls.
+`local` is created again in every call and always starts at 0.
+Each call therefore prints 1 for `local`, while `counter` goes up.
+`main` could print `counter`, but it cannot use `local`.
+@mistakes
+Using a local variable elsewhere | You see "undeclared" in the compiler message. Return the value, or pass it as an argument.
+Expecting a local variable to remember | It starts fresh in every call.
+Reusing a global name by accident | `int total` inside a function hides the global `total`, and the global one never changes.
+@check
+Where can a variable declared in `for (int i = 0; i < 5; i++)` be used?
+- Everywhere in the function
+* Only inside the loop
+- Everywhere in the program
+> Its scope ends with the loop. After the loop, `i` is not known.
+@check
+What is the best way for a function to give a result to `main`?
+- Store it in a global variable
+* Return it
+- Print it
+> Returning makes the connection visible in the call, and it works for every caller.
+
+=== arrays-1d | 14
+@objectives
+Declare an array and visit all its elements.
+Find totals, extremes and matches.
+Stay inside the valid indexes.
+@explain
+An **array** stores many values of the same type under one name. `int marks[5];` gives you five variables, `marks[0]` to `marks[4]`.
+
+### Indexes start at 0
+The last valid index is always **size - 1**. C does not check this for you. Using `marks[5]` touches memory that does not belong to the array.
+
+### Declaring
+You can give the values at once: `int a[] = {10, 20, 30};`. To set all elements to 0, write `int a[5] = {0};`.
+
+### The usual patterns
+Nearly every array task is one loop from 0 to `size - 1`.
+- **Total:** start at 0 and add each element.
+- **Largest:** start with the **first element**, then compare the others.
+- **Count:** add 1 when an element fits.
+- **Search:** stop at the first match. A flag, or an index of -1, says whether anything was found.
+
+### When you need an array
+Use one when you need the values **again**, for example to compare each with the average. For a simple total, one variable is enough.
+@syntax
+int values[100];
+for (int i = 0; i < n; i++)
+{
+    scanf("%d", &values[i]);
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int marks[5] = {62, 85, 47, 91, 70};
+    int largest = marks[0], passed = 0;
+
+    for (int i = 0; i < 5; i++)
+    {
+        if (marks[i] > largest) largest = marks[i];
+        if (marks[i] >= 50) passed++;
+    }
+    printf("Largest: %d\n", largest);
+    printf("Passed: %d\n", passed);
+    return 0;
+}
+@output
+Largest: 91
+Passed: 4
+@steps
+The array is created with five values, at the indexes 0 to 4.
+`largest` starts with the first element, 62.
+The loop visits every element. 85 replaces 62, and later 91 replaces 85.
+Four marks are at least 50, so `passed` ends at 4.
+@mistakes
+i <= size | The loop goes one step too far. You may see a strange number, or the program may crash.
+Starting the largest at 0 | It fails when all values are negative. Start with the first element.
+Forgetting & when reading | `scanf("%d", values[i])` is missing the address. Write `&values[i]`.
+@check
+`int a[8];` Which is the last valid element?
+- a[8]
+* a[7]
+- a[9]
+> Eight elements have the indexes 0 to 7.
+@check
+`int a[4] = {5, 2, 9, 4}; a[1] = a[2];` What is in the array now?
+* 5 9 9 4
+- 5 2 2 4
+- 9 2 9 4
+> The value of `a[2]`, which is 9, is copied into `a[1]`. `a[2]` itself does not change.
+
+=== arrays-functions | 12
+@objectives
+Pass an array and its length to a function.
+Explain why the function can change the original.
+Avoid the sizeof trap.
+@explain
+To let a function work with an array, pass the array's name **and its length**: `sum(marks, 5)`.
+
+### Why the length?
+Inside the function, the parameter is only the address of the first element. The function has no way to find out how many elements follow.
+
+`int arr[]` and `int *arr` mean the same thing as a parameter.
+
+### The original can change
+An ordinary argument is copied, but an array is not. The function works on the **original elements**, so a function can fill, sort or reverse an array for its caller, and it does not have to return anything.
+
+If a function should only read the array, mark the parameter `const`. The compiler then refuses any change.
+
+### The sizeof trap
+In `main`, `sizeof(marks) / sizeof(marks[0])` gives the number of elements. Inside a function, `sizeof(arr)` is only the size of an address, usually 8 bytes. That is another reason to pass the length.
+@syntax
+int sum(const int arr[], int length);
+void addBonus(int arr[], int length, int bonus);
+
+sum(marks, 5);          // name only, no brackets
+@example
+#include <stdio.h>
+
+void addBonus(int arr[], int length, int bonus)
+{
+    for (int i = 0; i < length; i++)
+    {
+        arr[i] += bonus;
+    }
+}
+
+int sum(const int arr[], int length)
+{
+    int total = 0;
+    for (int i = 0; i < length; i++)
+    {
+        total += arr[i];
+    }
+    return total;
+}
+
+int main()
+{
+    int marks[3] = {40, 55, 60};
+    printf("%d\n", sum(marks, 3));
+    addBonus(marks, 3, 5);
+    printf("%d\n", sum(marks, 3));
+    printf("%d\n", marks[0]);
+    return 0;
+}
+@output
+155
+170
+45
+@steps
+`sum` reads the three elements and returns 155.
+`addBonus` adds 5 to every element of the original array.
+The second call to `sum` sees the new values: 45 + 60 + 65 = 170.
+`marks[0]` is 45 in `main`, although `main` never changed it.
+@mistakes
+Brackets in the call | `sum(marks[], 3)` does not compile, and `sum(marks[3], 3)` passes one element that does not exist. Write `sum(marks, 3)`.
+A wrong length | If you pass 5 for an array of 3, the function reads garbage beyond the end.
+Returning a local array | The array disappears when the function returns. Fill an array that the caller provides instead.
+@check
+A function sets `arr[0] = 0;`. What happens to the caller's array?
+- Nothing, because the function has a copy
+* Its first element becomes 0
+- The program does not compile
+> The parameter refers to the original elements.
+@check
+Which call is correct for `int count(int arr[], int n)` and `int data[10];`?
+- count(data[10], 10)
+- count(int data[], 10)
+* count(data, 10)
+> Only the name of the array is passed, together with the length.
+
+=== recursion | 14
+@objectives
+Identify the base case and the recursive case.
+Trace calls on the way down and on the way back.
+Explain what causes a stack overflow.
+@explain
+A **recursive** function calls itself. Each call solves a smaller version of the same problem, until one is so small that the answer is known.
+
+### Two parts
+- The **base case** answers the smallest problem directly, without another call.
+- The **recursive case** calls the function with a smaller problem, and uses the result.
+
+For factorials: 0! is 1, and n! is n × (n − 1)!.
+
+### The call stack
+Every call gets its own **stack frame** with its own parameters. The frames pile up while the calls are made. This is called **winding**. When the base case is reached, they finish in reverse order, which is called **unwinding**.
+
+### Before or after
+Statements **before** the recursive call run on the way down. Statements **after** it run on the way back up, in the opposite order.
+
+### When it never ends
+If the base case is missing, or can be skipped, the frames pile up until the memory for the stack is full. The program crashes with a **stack overflow**.
+
+### Recursion or a loop?
+Both can solve the same problems. Loops are usually faster. Recursion is clearer when a problem is defined in terms of itself.
+@syntax
+returnType solve(parameters)
+{
+    if (smallest problem)
+    {
+        return known answer;
+    }
+    return combine(solve(smaller problem));
+}
+@example
+#include <stdio.h>
+
+int factorial(int n)
+{
+    if (n <= 1)
+    {
+        return 1;
+    }
+    return n * factorial(n - 1);
+}
+
+void countdown(int n)
+{
+    if (n == 0)
+    {
+        printf("Go!\n");
+        return;
+    }
+    printf("%d ", n);
+    countdown(n - 1);
+}
+
+int main()
+{
+    printf("%d\n", factorial(4));
+    countdown(3);
+    return 0;
+}
+@output
+24
+3 2 1 Go!
+@steps
+`factorial(4)` needs `factorial(3)`, which needs `factorial(2)`, which needs `factorial(1)`.
+`factorial(1)` is the base case and returns 1.
+On the way back, the results are 2 × 1 = 2, 3 × 2 = 6 and 4 × 6 = 24.
+`countdown` prints **before** the call, so the numbers appear in falling order.
+@mistakes
+No base case | The program crashes after thousands of calls. Write the base case first.
+A base case that can be skipped | With `n == 0` and steps of 2, odd numbers jump over it. Use `<=` to catch everything.
+Forgetting return | `factorial(n - 1);` without `return` loses the answer of the inner call.
+@check
+`int f(int n) { if (n == 0) return 0; return 2 + f(n - 1); }` What is `f(3)`?
+- 5
+* 6
+- 8
+> Three calls each add 2, and the base case adds 0: 2 + 2 + 2 + 0.
+@check
+A function prints `n` **after** its recursive call `show(n - 1)`. In which order does `show(3)` print, if it stops at 0?
+- 3 2 1
+* 1 2 3
+- 3 1 2
+> The print for 3 has to wait until the call for 2 has finished, which waits for 1.
+
+=== arrays-2d | 14
+@objectives
+Declare and fill a table of rows and columns.
+Add up rows and columns.
+Pass a 2D array to a function.
+@explain
+A **two-dimensional array** is a table. `int m[3][4];` has 3 rows and 4 columns, and `m[1][3]` is the element in row 1, column 3. Both indexes start at 0, and the row always comes first.
+
+### Visiting every element
+Use nested loops: the outer one for the rows and the inner one for the columns.
+
+### Rows and columns
+For a **row** total, keep the row fixed and move through the columns. For a **column** total, swap the loops: the outer loop goes over the columns. The element is still written `m[row][column]`.
+
+### In memory
+Memory is one long line, so C stores the table row by row: first all of row 0, then all of row 1. This is called **row-major order**.
+
+### As a parameter
+To find `m[i][j]`, the compiler must know how long a row is. So the number of **columns** must be given in a parameter: `int m[][4]`. The number of rows can be left empty, and is passed separately.
+@syntax
+int m[2][3] = {{1, 2, 3}, {4, 5, 6}};
+
+void print(int m[][3], int rows);
+
+for (int i = 0; i < rows; i++)
+    for (int j = 0; j < cols; j++)
+        ... m[i][j] ...
+@example
+#include <stdio.h>
+
+int main()
+{
+    int sales[2][3] = {{5, 8, 2},
+                       {7, 1, 9}};
+
+    for (int i = 0; i < 2; i++)
+    {
+        int total = 0;
+        for (int j = 0; j < 3; j++)
+        {
+            total += sales[i][j];
+        }
+        printf("Shop %d: %d\n", i + 1, total);
+    }
+    for (int j = 0; j < 3; j++)
+    {
+        printf("Day %d: %d\n", j + 1, sales[0][j] + sales[1][j]);
+    }
+    return 0;
+}
+@output
+Shop 1: 15
+Shop 2: 17
+Day 1: 12
+Day 2: 9
+Day 3: 11
+@steps
+Each inner pair of braces is one row of the table.
+In the first part, the outer loop goes over the shops, which are the rows.
+`total` is set to 0 for every row, so the totals are not mixed.
+In the second part, `j` is the column, and the elements of both rows are added.
+@mistakes
+Swapped indexes | `m[j][i]` reads the wrong element, or goes outside the table. The row comes first.
+Testing only square tables | A mistake with rows and columns can stay hidden in a 3 × 3 table. Test 2 × 3 as well.
+m[][] as a parameter | It does not compile. The number of columns is required.
+@check
+`int t[2][3] = {{1, 2, 3}, {4, 5, 6}};` What is `t[1][0]`?
+- 2
+* 4
+- 5
+> Row 1 is the second row, `{4, 5, 6}`, and column 0 is its first element.
+@check
+Which loop order gives the total of each **column**?
+- Rows outside, columns inside
+* Columns outside, rows inside
+- It does not matter
+> Each turn of the outer loop should finish one total, so the outer loop must go over the columns.
+
+=== recursion-arrays | 12
+@objectives
+See an array as one element and a smaller array.
+Choose between shrinking the length and moving an index.
+Write recursive searches with two base cases.
+@explain
+An array with `n` elements is one element plus an array with `n - 1` elements. That makes arrays a natural fit for recursion.
+
+### Two ways to make it smaller
+- **Shrink the length.** Work with the last element, `arr[n - 1]`, and pass `n - 1`. The base case is usually `n == 0` or `n == 1`.
+- **Move an index.** Work with `arr[index]` and pass `index + 1`. The base case is `index == n`.
+
+The array itself never changes. Only the number you pass changes.
+
+### Searching
+A search has **two** base cases: the element was found, or there is nothing left to look at.
+
+### From both ends
+To reverse an array or test for a palindrome, use two indexes, `start` and `end`, which move towards each other. Stop when `start >= end`.
+
+### Halving
+**Binary search** works on a sorted array. It looks at the middle and throws half of the array away in every call, so 1000 elements need only about 10 calls.
+@syntax
+int sum(int arr[], int n)
+{
+    if (n == 0) return 0;
+    return arr[n - 1] + sum(arr, n - 1);
+}
+@example
+#include <stdio.h>
+
+int countAbove(int arr[], int n, int limit)
+{
+    if (n == 0)
+    {
+        return 0;
+    }
+    int rest = countAbove(arr, n - 1, limit);
+    if (arr[n - 1] > limit)
+    {
+        return rest + 1;
+    }
+    return rest;
+}
+
+int main()
+{
+    int data[5] = {4, 9, 2, 7, 8};
+    printf("%d\n", countAbove(data, 5, 6));
+    return 0;
+}
+@output
+3
+@steps
+The call with 5 elements asks for the answer for the first 4, and so on down to 0.
+An empty array has no elements above the limit, so the base case returns 0.
+On the way back, each call adds 1 if its own last element is above 6.
+9, 7 and 8 are above 6, so the result is 3.
+@mistakes
+Calling the function twice | Using the recursive call in the `if` and again in the `return` doubles the work at every level. Store the result first.
+The wrong base case | A maximum needs `n == 1`, because an empty array has no maximum. A sum can use `n == 0`.
+arr[n] instead of arr[n - 1] | The last element of `n` elements has the index `n - 1`.
+@check
+Which base case fits a recursive **sum** that must also work for an empty array?
+* n == 0 returns 0
+- n == 1 returns arr[0]
+- n == 0 returns arr[0]
+> The sum of nothing is 0, and an empty array has no `arr[0]` to read.
+@check
+Binary search looks for 23 in a sorted array. The middle element is 16. What happens next?
+- It searches the left half.
+* It searches the right half, without the middle.
+- It returns -1.
+> 23 is larger than 16, so it can only be to the right. The middle has already been checked.
+
+=== pointers | 14
+@objectives
+Use & and * correctly.
+Change a caller's variable through a pointer.
+Return more than one result from a function.
+@explain
+A **pointer** is a variable that stores the **address** of another variable. Think of a house number written on a card: the card is not the house, but it tells you where to go.
+
+### Two operators
+- `&a` gives the **address** of `a`.
+- `*p` goes to the address stored in `p` and gives the **value** there. This is called **dereferencing**.
+
+After `int *p = &a;`, the names `*p` and `a` mean the same variable.
+
+### Pass by value, pass by reference
+A normal argument is a copy, so a function cannot change the caller's variable. If you pass the **address**, the function can change the original through the pointer. That is how `scanf("%d", &x)` works.
+
+### Several results
+A function can return only one value, but it can store more results through pointers.
+
+### Pointers to pointers
+An `int **` stores the address of a pointer. You need it when a function has to change **which address** the caller's pointer holds.
+@syntax
+int a = 5;
+int *p = &a;      // p holds the address of a
+*p = 8;           // a is now 8
+
+void change(int *x) { *x = 0; }
+change(&a);
+@example
+#include <stdio.h>
+
+void divide(int a, int b, int *quotient, int *rest)
+{
+    *quotient = a / b;
+    *rest = a % b;
+}
+
+int main()
+{
+    int q, r;
+    divide(17, 5, &q, &r);
+    printf("%d rest %d\n", q, r);
+
+    int x = 10;
+    int *p = &x;
+    *p += 5;
+    printf("%d\n", x);
+    return 0;
+}
+@output
+3 rest 2
+15
+@steps
+`main` passes the addresses of `q` and `r`.
+Inside `divide`, `*quotient = ...` stores the result directly in `q`, and the next line does the same for `r`.
+`p` holds the address of `x`, so `*p += 5` changes `x`.
+Printing `x` shows 15, although no line assigns to `x` by name.
+@mistakes
+Using a pointer before it points somewhere | `int *p; *p = 5;` writes to a random address, and the program usually crashes. Set it first.
+Swapping the pointers instead of the values | `temp = x; x = y;` changes only the function's own copies. Write `*x = *y`.
+*p++ for adding 1 | It moves the pointer. Write `(*p)++` or `*p += 1`.
+@check
+`int a = 3, b = 7; int *p = &a; p = &b; *p = 1;` What are `a` and `b` now?
+- 1 and 7
+* 3 and 1
+- 1 and 1
+> `p = &b` makes `p` point to `b`, so `*p = 1` changes `b`. `a` is not touched.
+@check
+Which call matches `void reset(int *n)` and `int score;`?
+- reset(score)
+- reset(*score)
+* reset(&score)
+> The function expects an address, and `&score` is the address of `score`.
+
+=== pointer-arithmetic | 10
+@objectives
+Explain how arr[i] and *(arr + i) are related.
+Walk through an array with a moving pointer.
+Find an index from two pointers.
+@explain
+In most expressions, the name of an array turns into the address of its first element. This is called **decay**, and it means that `arr` and `&arr[0]` are the same address.
+
+### Adding to a pointer
+`p + 1` is the address of the next **element**, not of the next byte. The compiler knows the size of the type and takes the right step.
+
+So these four are all the same element:
+
+`arr[i]`, `*(arr + i)`, `*(p + i)` and `p[i]`
+
+### Moving a pointer
+Instead of counting with an index, a loop can move the pointer itself, from `arr` up to, but not including, `arr + length`.
+
+### Subtracting pointers
+If `p` points into `arr`, then `p - arr` is the number of elements between them. That is the index.
+
+### The brackets matter
+`*(p + 1)` is the next element. `*p + 1` is the current element plus 1.
+@syntax
+for (int *p = arr; p < arr + length; p++)
+{
+    printf("%d ", *p);
+}
+@example
+#include <stdio.h>
+
+int main()
+{
+    int arr[4] = {10, 25, 40, 5};
+    int *p = arr;
+
+    printf("%d\n", *(p + 2));
+    printf("%d\n", *p + 2);
+
+    int *best = arr;
+    for (p = arr; p < arr + 4; p++)
+    {
+        if (*p > *best) best = p;
+    }
+    printf("%d at index %d\n", *best, (int)(best - arr));
+    return 0;
+}
+@output
+40
+12
+40 at index 2
+@steps
+`*(p + 2)` moves two elements forward and reads 40.
+`*p + 2` reads 10 first and then adds 2.
+The loop moves `p` over the four elements, and `best` remembers the address of the largest one.
+`best - arr` counts the elements between the two addresses, which gives the index 2.
+@mistakes
+Going one step too far | `p <= arr + length` reads past the end. The last element is at `arr + length - 1`.
+Moving the array name | `arr++` does not compile. Copy the address into a pointer first.
+Forgetting the brackets | `*p + 1` and `*(p + 1)` are different values.
+@check
+`int a[3] = {4, 8, 15}; int *p = a + 1;` What is `p[1]`?
+- 4
+- 8
+* 15
+> `p` points to `a[1]`, so `p[1]` is one element further, `a[2]`.
+@check
+An `int` has 4 bytes, and `p` holds the address 1000. Which address is `p + 2`?
+- 1002
+* 1008
+- 1004
+> The step is two elements, and each one has 4 bytes.
+
+=== dynamic-memory | 14
+@objectives
+Allocate an array whose size is known only at run time.
+Check, use and free the memory.
+Build a matrix from rows on the heap.
+@explain
+A normal array has a fixed size and disappears when its function ends. **Dynamic memory** comes from the **heap**. You choose the size while the program runs, and the memory stays until you release it.
+
+### malloc, calloc and free
+- `malloc(bytes)` reserves memory with unpredictable contents.
+- `calloc(count, size)` reserves memory and sets it to zero.
+- `free(pointer)` gives it back.
+
+All three are in `<stdlib.h>`.
+
+### Always the same four steps
+1. Allocate: `int *a = malloc(n * sizeof *a);`
+2. Check: if the result is `NULL`, the request failed.
+3. Use it like a normal array: `a[i]`.
+4. Free it, and set the pointer to `NULL`.
+
+`sizeof *a` is the size of one element, so the line stays correct if the type changes.
+
+### Returning an array
+A function may return a pointer to heap memory, because that memory survives the function. The caller must free it.
+
+### A matrix
+An `int **` can point to an array of row pointers, where each one points to its own row. Free every **row first**, then the array of pointers.
+@syntax
+int *a = malloc(n * sizeof *a);
+if (a == NULL) return 1;
+...
+free(a);
+a = NULL;
+@example
+#include <stdio.h>
+#include <stdlib.h>
+
+int *createEvens(int count)
+{
+    int *numbers = malloc(count * sizeof *numbers);
+    if (numbers == NULL) return NULL;
+    for (int i = 0; i < count; i++)
+    {
+        numbers[i] = 2 * (i + 1);
+    }
+    return numbers;
+}
+
+int main()
+{
+    int n;
+    scanf("%d", &n);
+
+    int *evens = createEvens(n);
+    if (evens == NULL)
+    {
+        printf("Allocation failed\n");
+        return 1;
+    }
+    for (int i = 0; i < n; i++)
+    {
+        printf("%d ", evens[i]);
+    }
+    printf("\n");
+    free(evens);
+    return 0;
+}
+@input
+5
+@output
+2 4 6 8 10
+@steps
+The size comes from the input, so a fixed array would not fit.
+`createEvens` reserves room for `count` integers and checks the result.
+The function returns the address. The memory is still valid, because it is on the heap.
+`main` uses `evens[i]` like a normal array.
+`main` frees the memory, because it received it.
+@mistakes
+malloc(n) for n integers | That reserves `n` bytes. Multiply by `sizeof *a`.
+No free | The memory is lost until the program ends. This is a **memory leak**.
+Freeing twice | This is undefined behaviour. Set the pointer to `NULL` after `free`, because `free(NULL)` does nothing.
+Freeing the matrix before its rows | You can no longer reach the rows, so they leak.
+@check
+Which line reserves room for 20 `double` values?
+- malloc(20)
+* malloc(20 * sizeof(double))
+- malloc(sizeof(20))
+> `malloc` counts bytes, so the number of values is multiplied by the size of one.
+@check
+A function allocates an array and returns the pointer. Who should free it?
+- The function, before it returns
+* The caller, when it is finished with the array
+- Nobody, it happens automatically
+> If the function freed it, the caller would receive an address that is no longer valid.
+
+=== memory-safety | 10
+@objectives
+Recognize writes outside an array.
+Explain dangling pointers and leaks.
+Build habits that prevent memory mistakes.
+@explain
+C trusts you. It does not check whether an index is valid or whether a pointer still points to something. Breaking these rules is **undefined behaviour**: the program may crash, print garbage, or seem to work and fail later.
+
+### Memory stomping
+Writing outside an array changes memory that belongs to something else. `int a[2]; a[2] = 10;` may overwrite a neighbouring variable.
+
+### Dangling pointers
+A pointer **dangles** when the memory it points to is gone. This happens when a function returns the address of a local array, or when you use memory after `free`.
+
+### Leaks
+Memory that is never freed, and can no longer be reached, is **leaked**.
+
+### Good habits
+- Loop with `i < size`, and name the size with `#define`.
+- Give every pointer a value before you use it.
+- Match every `malloc` with exactly one `free`.
+- Set a pointer to `NULL` after freeing it.
+- Read compiler warnings. Many of these mistakes are reported.
+@syntax
+#define SIZE 5
+int a[SIZE];
+for (int i = 0; i < SIZE; i++) { ... }   // 0 to SIZE - 1
+
+free(p);
+p = NULL;
+@example
+#include <stdio.h>
+#define SIZE 4
+
+void fill(int arr[], int size)
+{
+    for (int i = 0; i < size; i++)
+    {
+        arr[i] = i * 10;
+    }
+}
+
+int main()
+{
+    int values[SIZE];
+    int neighbour = 99;
+
+    fill(values, SIZE);
+    for (int i = 0; i < SIZE; i++)
+    {
+        printf("%d ", values[i]);
+    }
+    printf("\n%d\n", neighbour);
+    return 0;
+}
+@output
+0 10 20 30
+99
+@steps
+`SIZE` is written once and used for the array and for both loops.
+`main` owns the array and lets `fill` write into it, so no address of a local array is returned.
+Both loops stop at index 3, so `neighbour` is never touched.
+With `i <= size`, the fifth write could have changed it.
+@mistakes
+It works on my computer | Undefined behaviour can look correct by luck. It may fail on another computer, or after a small change.
+Returning a local array | The compiler warns "function returns address of local variable". Use an array from the caller, or `malloc`.
+Using memory after free | The values may still seem to be there. Never rely on it.
+@check
+`int a[3];` Which loop is safe?
+- for (int i = 0; i <= 3; i++) a[i] = 0;
+* for (int i = 0; i < 3; i++) a[i] = 0;
+- for (int i = 1; i <= 3; i++) a[i] = 0;
+> The valid indexes are 0, 1 and 2. The other two loops write to `a[3]`.
+@check
+What is wrong with `free(p); printf("%d", *p);`?
+* It uses memory after it was freed.
+- Nothing, the value is still there.
+- `free` needs the size.
+> After `free`, the pointer dangles. Reading through it is undefined behaviour.
+
+=== strings | 14
+@objectives
+Explain how C marks the end of a string.
+Read words and whole lines safely.
+Process a string one character at a time.
+@explain
+In C, a **string** is a `char` array that ends with the special character `'\0'`. `char city[10] = "Multan";` uses 7 places: six letters and the `'\0'`.
+
+Lab 10 uses the C++ `string` type for most of its tasks. In C you work with the array itself, and the ideas are the same.
+
+### Reading
+- `scanf("%s", s)` reads **one word** and stops at a space.
+- `fgets(s, sizeof(s), stdin)` reads a **whole line**. It keeps the newline at the end of the line.
+
+### Walking through a string
+You do not need the length. Start at index 0 and continue until you reach `'\0'`.
+
+### Looking at characters
+`<ctype.h>` has helpful functions: `isalpha`, `isdigit`, `isspace`, `toupper` and `tolower`. Each works on one character.
+
+Characters are small numbers, their ASCII codes, so they can be compared: `'A'` is 65 and `'a'` is 97. All capital letters come before all small ones.
+@syntax
+char line[100];
+fgets(line, sizeof(line), stdin);
+
+for (int i = 0; line[i] != '\0'; i++)
+{
+    // use line[i]
+}
+@example
+#include <stdio.h>
+#include <ctype.h>
+
+int main()
+{
+    char text[100];
+    int words = 0;
+    fgets(text, sizeof(text), stdin);
+
+    for (int i = 0; text[i] != '\0'; i++)
+    {
+        if (isalpha(text[i]) && (i == 0 || text[i - 1] == ' '))
+        {
+            words++;
+            text[i] = toupper(text[i]);
+        }
+    }
+    printf("%s", text);
+    printf("Words: %d\n", words);
+    return 0;
+}
+@input
+learning c is fun
+@output
+Learning C Is Fun
+Words: 4
+@steps
+`fgets` reads the whole line, including the spaces and the newline.
+The loop goes on until it reaches `'\0'`.
+A letter starts a word if it is the first character, or if a space stands before it.
+That letter is changed to a capital, directly in the array.
+The text still ends with its newline, so the first `printf` needs no `\n`.
+@mistakes
+Single and double quotes | `'A'` is one character, and `"A"` is a string with two places, the letter and the `'\0'`. Compare `s[i]` with `'A'`.
+An array that is too small | Leave room for the `'\0'`. Five letters need at least 6 places.
+The newline from fgets | It counts as a character. Compare with `'\n'` when it matters.
+Comparing with == | `s == "Ali"` compares addresses, not letters.
+@check
+How many places does `"Lahore"` need in a `char` array?
+- 6
+* 7
+- 8
+> Six letters, plus one for the `'\0'` at the end.
+@check
+The user types `Ali Raza`. What does `scanf("%s", name)` store?
+* Ali
+- Ali Raza
+- Raza
+> `%s` stops at the first space. Use `fgets` for the whole line.
+
+=== string-functions | 12
+@objectives
+Pass a string to a function and change it in place.
+Delete characters without leaving gaps.
+Search for a pattern inside a text.
+@explain
+A string is an array, so a function receives the **original**, not a copy. It can change the text directly. Unlike other arrays, a string does not need its length as a parameter, because the `'\0'` marks the end.
+
+### Changing in place
+To **delete** characters, use two positions: one that reads and one that writes. Copy only what you want to keep, and finish with a new `'\0'`.
+
+### Searching
+To find a pattern, ask the same question at every position: does the pattern start here? Compare character by character until the pattern ends. If the text ends first, the `'\0'` does not match, and the comparison stops by itself.
+
+### Overlap
+In "aaaa", the pattern "aa" fits at three positions. If matches may not **overlap**, jump behind the whole match and you find only two.
+
+### In Lab 10
+The C++ functions `find`, `erase` and `replace` do this work for you. Writing it in C shows what happens inside them.
+@syntax
+void change(char s[])
+{
+    int kept = 0;
+    for (int i = 0; s[i] != '\0'; i++)
+    {
+        if (keep this character) s[kept++] = s[i];
+    }
+    s[kept] = '\0';
+}
+@example
+#include <stdio.h>
+
+void removeSpaces(char s[])
+{
+    int kept = 0;
+    for (int i = 0; s[i] != '\0'; i++)
+    {
+        if (s[i] != ' ')
+        {
+            s[kept] = s[i];
+            kept++;
+        }
+    }
+    s[kept] = '\0';
+}
+
+int startsWith(char s[], char pattern[])
+{
+    for (int i = 0; pattern[i] != '\0'; i++)
+    {
+        if (s[i] != pattern[i]) return 0;
+    }
+    return 1;
+}
+
+int main()
+{
+    char code[20] = "CS 10 1";
+    removeSpaces(code);
+    printf("%s\n", code);
+    printf("%d %d\n", startsWith(code, "CS1"), startsWith(code, "CS2"));
+    return 0;
+}
+@output
+CS101
+1 0
+@steps
+`i` reads every character, and `kept` is the next place to write.
+Spaces are skipped, so `kept` falls behind `i`.
+`s[kept] = '\0'` ends the shorter string. The old letters behind it no longer count.
+`startsWith` compares until the pattern ends, and returns 0 at the first difference.
+@mistakes
+Forgetting the new '\0' | Old characters stay visible at the end of the text.
+Changing a string literal | `char *s = "abc"; s[0] = 'x';` usually crashes. Use an array: `char s[] = "abc";`.
+Searching past the end | Stop when the text ends. Checking each character against the pattern does this for you.
+@check
+`s` is "hello". After `s[2] = '\0';`, what does `printf("%s", s)` print?
+- hello
+* he
+- hel
+> Printing stops at the first `'\0'`, which is now at index 2.
+@check
+How often does "ana" appear in "banana" **with** overlap?
+- 1
+* 2
+- 3
+> It starts at index 1 and again at index 3, sharing one "a".
+
+=== string-arrays | 11
+@objectives
+Store a list of names in a 2D char array.
+Split a sentence into words.
+Sort strings in alphabetical order.
+@explain
+A list of strings is an array of `char` arrays: `char names[5][20];` holds 5 names with up to 19 letters each. `names[i]` is a whole name, and `names[i][0]` is its first letter.
+
+### Splitting a sentence
+A word ends at a space or at the end of the text. Copy letters into the current word until you meet one of these, close the word with `'\0'`, and move on to the next row.
+
+### Comparing strings
+`<` and `==` do not compare the text of C strings. Walk along both while the letters are equal, then compare the first two letters that differ. The smaller ASCII code comes first in the alphabet.
+
+### Sorting
+A bubble sort for names is the same as for numbers. Only the comparison and the swap are different, because you cannot assign a whole array with `=`. Copy it character by character.
+
+### In Lab 10
+With the C++ `string` type, `>` and `=` work directly. It also has `stoi` and `to_string` to convert between text and numbers.
+@syntax
+char names[3][20] = {"Multan", "Lahore", "Quetta"};
+
+printf("%s", names[1]);      // a whole name
+printf("%c", names[1][0]);   // its first letter
+@example
+#include <stdio.h>
+
+int comesBefore(char a[], char b[])
+{
+    int i = 0;
+    while (a[i] != '\0' && a[i] == b[i])
+    {
+        i++;
+    }
+    return a[i] < b[i];
+}
+
+int main()
+{
+    char names[4][20] = {"Usman", "Bilal", "Zainab", "Ayesha"};
+    int first = 0;
+
+    for (int i = 1; i < 4; i++)
+    {
+        if (comesBefore(names[i], names[first])) first = i;
+    }
+    printf("First: %s\n", names[first]);
+    printf("Initials:");
+    for (int i = 0; i < 4; i++)
+    {
+        printf(" %c", names[i][0]);
+    }
+    printf("\n");
+    return 0;
+}
+@output
+First: Ayesha
+Initials: U B Z A
+@steps
+Each row of `names` holds one name.
+`comesBefore` skips the equal letters and compares the first ones that differ.
+The loop remembers the **index** of the name that comes first, exactly like finding a minimum.
+`names[i][0]` is the first letter of each name.
+@mistakes
+Comparing with < | `names[0] < names[1]` compares addresses, so the result has nothing to do with the alphabet.
+Assigning an array | `names[0] = names[1];` does not compile. Copy the characters one by one.
+Mixed capital and small letters | "Zebra" comes before "apple", because capital letters have smaller codes.
+@check
+`char days[7][10];` What is `days[2][0]`?
+- The third day
+* The first letter of the third day
+- The second letter of the first day
+> The first index picks the row, which is a name, and the second picks a letter in it.
+@check
+Which name comes first when sorted by ASCII codes?
+- ali
+* Zara
+- bilal
+> Capital letters, 65 to 90, come before small letters, 97 to 122.

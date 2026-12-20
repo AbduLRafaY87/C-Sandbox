@@ -7,6 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { loadBlueprint } from './blueprint.mjs'
+import { loadLessons } from './lesson-content.mjs'
 import { loadProblemContent } from './problem-content.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -50,6 +51,7 @@ for (const c of challenges) {
 }
 
 const content = loadProblemContent(root, plans, languageOf, fail)
+const lessons = loadLessons(root, topics, fail)
 const written = new Set(content.items.map((p) => p.id))
 
 const rows = topics.map((t) => ({
@@ -93,7 +95,7 @@ ${MODES.map((m) => `| Mode: ${m} | ${count('mode', m)} |`).join('\n')}
 
 ## Topics to lessons, problems and challenges
 
-Each topic has one Learning lesson with the same slug.
+Each topic has one Learning lesson with the same slug. All ${lessons.length} are written, with ${lessons.reduce((n, l) => n + l.checks.length, 0)} knowledge checks.
 
 | Topic / lesson | Manual pages | Main problems | Also practised in | Challenges |
 | --- | --- | --- | --- | --- |
@@ -144,11 +146,15 @@ ${upsert('topics', 'slug', ['slug', 'position', 'name', 'summary', 'language', '
   topics.map((t, i) => [...[t.slug, i + 1, t.name, t.summary, t.lang].map(q), arr(t.sources)]))}
 ${upsert('problems', 'id', ['id', 'position', 'slug', 'title', 'topic_slug', 'mode', 'difficulty', 'difficulty_reason', 'language',
   'estimated_minutes', 'objective', 'statement', 'input_format', 'output_format', 'constraints', 'samples', 'starter_code', 'hints',
-  'source_refs', 'milestones', 'rubric', 'published'],
+  'source_refs', 'milestones', 'rubric', 'related_topics', 'published'],
   content.items.map((p) => [...[p.id, Number(p.id.slice(1)) + (p.id.startsWith('B') ? 100 : 0), slugify(p.title), p.title, p.topic, p.mode, LEVELS[p.level].toLowerCase(),
     p.difficultyReason, p.language, p.minutes, p.objective, p.statement, p.input, p.output].map(q), arr(p.constraints),
     q(JSON.stringify(p.samples)), q(p.starter), arr(p.hints), arr(p.sources), arr(p.milestones ?? []),
-    q(JSON.stringify(p.rubric ?? [])), 'true']))}`
+    q(JSON.stringify(p.rubric ?? [])), arr(p.secondary), 'true']))}
+${upsert('lessons', 'topic_slug', ['topic_slug', 'minutes', 'objectives', 'explanation', 'syntax', 'example_code', 'example_input',
+  'example_output', 'steps', 'mistakes', 'checks'],
+  lessons.map((l) => [q(l.slug), q(l.minutes), arr(l.objectives), ...[l.explanation, l.syntax, l.example, l.input, l.output].map(q),
+    arr(l.steps), q(JSON.stringify(l.mistakes)), q(JSON.stringify(l.checks))]))}`
 
 const outputs = { 'docs/curriculum/coverage-matrix.md': matrix, 'supabase/seed.sql': seed }
 if (content.hasPrivate) {
@@ -174,4 +180,4 @@ for (const [file, body] of Object.entries(outputs)) {
   }
 }
 if (stale) process.exit(1)
-console.log(`Curriculum OK: ${problems.length} planned problems (${written.size} of ${plans.length} items written), ${challenges.length} challenges, ${topics.length} topics.`)
+console.log(`Curriculum OK: ${problems.length} planned problems (${written.size} of ${plans.length} items written), ${challenges.length} challenges, ${lessons.length} lessons.`)
