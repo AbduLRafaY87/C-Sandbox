@@ -37,6 +37,10 @@
 | D33 | "Test key" asks the provider about the model and generates nothing | It costs nothing. It cannot prove that the account has credit, so the chat explains that error separately |
 | D34 | The tutor is told to guide, never to give full solutions, and is never given tests, solutions or explanations | Instructions can be talked around, so the second half matters more: it cannot reveal what it does not have |
 | D35 | AI conversations are kept in the open page only | Nothing to protect, export or delete. OpenAI is also asked not to keep them (`store: false`) |
+| D36 | Email recovery uses codes, not links, and is off until an email service exists | A code works in whichever browser the student is using. Supabase's built-in email reaches only the project's own team |
+| D37 | Email confirmation must stay on | With it off, Supabase links any typed address without proof. Found in testing |
+| D38 | Sign-in gives the same answer for unknown addresses | Otherwise anyone could check who is registered |
+| D39 | Pages and the editor load on demand | The first visit downloads about 155 kB of script, compressed. React and the Supabase client make up most of it, so Vite's size warning for that file is expected |
 
 Contracts for Supabase anonymous sign-in, Supabase API keys and Judge0 CE were checked against their
 official documentation on 20 December 2026. Re-check before Milestones 2 and 6.

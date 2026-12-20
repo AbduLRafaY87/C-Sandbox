@@ -14,6 +14,7 @@ manuals. Built by **Abdul Rafay**.
 | 4. Leaderboard, weekly ranking and badges | Done |
 | 5. 25 lessons, topic status and suggestions | Done |
 | 6. AI tutor with the student's own key (OpenAI or Google Gemini) | Done, but not yet tried with a real key |
+| 7. Email recovery, accessibility, hosting setup and release checks | Done locally; not deployed yet |
 
 The app says plainly where a feature is not ready. It contains no fake data.
 
@@ -105,21 +106,16 @@ Lessons are public text files in `data/curriculum/lessons/`. The format is descr
 After editing one, run `npm run curriculum` and `npm run problems:verify`, which compiles every example and compares its output
 with the lesson.
 
-## Use a hosted Supabase project
+## Email recovery
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Turn on anonymous sign-ins in the project's Auth settings.
-3. Link and deploy the schema with its curriculum data:
-   ```bash
-   supabase link --project-ref your-project-ref
-   supabase db push --include-seed      # includes the private answer key if you have it
-   supabase secrets set JUDGE0_API_URL=... JUDGE0_API_KEY=... AI_KEY_ENCRYPTION_SECRET=...
-   supabase functions deploy
-   ```
-4. Put the project's URL and publishable key in `.env.local`, or in your host's build settings.
-5. Before sharing the site, read "Before going live" in [security.md](docs/architecture/security.md).
+Guests can link an email and sign in again on another device. It needs an email service, so it is off by default. Locally, set
+`VITE_EMAIL_RECOVERY=on` in `.env.local`, and read the messages at http://127.0.0.1:56724, where every test email ends up.
 
-`npm run build` writes a static site to `dist/`. Configure the host to serve `index.html` for unknown paths.
+## Go live
+
+Follow [docs/deployment.md](docs/deployment.md). `npm run build` writes a static site to `dist/`, and the routing and security
+headers for Netlify, Cloudflare Pages and Vercel are already set up. [docs/acceptance.md](docs/acceptance.md) lists what has
+been checked, and what has not.
 
 ## Look after the leaderboard
 
@@ -169,4 +165,4 @@ See the [manual index](docs/curriculum/manual-index.md) and [coverage matrix](do
 
 ## More
 
-[Architecture decisions](docs/architecture/decisions.md) · [Security](docs/architecture/security.md)
+[Going live](docs/deployment.md) · [Acceptance checklist](docs/acceptance.md) · [Architecture decisions](docs/architecture/decisions.md) · [Security](docs/architecture/security.md)

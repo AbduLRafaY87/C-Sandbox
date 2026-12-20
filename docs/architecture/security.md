@@ -8,6 +8,10 @@ This file separates what is **in place** from what is **planned**, so nothing pl
   policies compare `auth.uid()` with the row; they never treat "signed in" as enough.
 - **Profiles.** Students can read and change only their own row. Column grants limit inserts to
   `id, display_name` and updates to `display_name`. Nobody can delete or reassign a profile from the browser.
+- **Email.** A guest can link an address only by entering a code sent to it. It is visible to its owner alone, and never on the
+  leaderboard. The sign-in page does not reveal whether an address is registered.
+- **Website.** A content security policy allows scripts from the site itself and connections to Supabase only. The site cannot
+  be shown inside another page.
 - **Reference data.** `topics` and `manual_sources` are read-only to the browser roles.
 - **Names.** Trimmed, 2–24 characters, with control, zero-width and bidirectional characters rejected by a
   database constraint. React escapes names on output.
@@ -49,7 +53,9 @@ This file separates what is **in place** from what is **planned**, so nothing pl
 
 ## Before going live
 
-- Turn on CAPTCHA or Turnstile for anonymous sign-in. Supabase limits it to 30 requests per hour per IP by
-  default, and a whole computer lab may share one IP, so the limit and CAPTCHA need tuning together.
-- Anonymous users are not removed automatically. Schedule a clean-up of stale accounts.
+- Follow [deployment.md](../deployment.md). Three settings matter most: **Confirm email on**, a higher anonymous sign-in limit for
+  shared lab networks, and **CAPTCHA off**, because the app does not send CAPTCHA tokens yet.
+- Without CAPTCHA, the rate limit is the only barrier against someone creating many guests. Adding Cloudflare Turnstile is the
+  natural next step if that happens.
+- Anonymous users are not removed automatically. The guide has a clean-up query.
 - Anonymous accounts are not proof of identity. One person can create several, so leaderboards are casual.
