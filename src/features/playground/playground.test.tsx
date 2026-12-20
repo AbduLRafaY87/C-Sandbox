@@ -44,7 +44,7 @@ const SAVED = { saved: true, xpAwarded: 0, firstSolve: false }
 function open(path: string, judge: Partial<Judge> = {}, student = 'student-a', progress: Progress = { byProblem: {}, xp: 0 }) {
   const mocks = { run: vi.fn<Judge['run']>(() => Promise.resolve(ran())), submit: vi.fn<Judge['submit']>(), ...judge }
   const services = {
-    loadTopics: () => Promise.resolve([]),
+    learning: { labs: () => Promise.resolve([]), lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
     problems: { list: () => Promise.resolve(ALL), get: (id: string) => Promise.resolve(ALL.find((p) => p.id === id) ?? null) },
     progress: { load: () => Promise.resolve(progress), explanation: () => Promise.resolve('Saved explanation.') },
     competition: {

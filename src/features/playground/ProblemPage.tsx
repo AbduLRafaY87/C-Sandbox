@@ -225,7 +225,10 @@ function Brief({ problem, all, solved, revisiting }: BriefProps) {
       <Hints hints={problem.hints} />
       {revisiting && <Explanation problemId={problem.id} />}
       <p className="border-t border-line pt-4 text-sm text-muted">
-        {problem.topic.name}. Based on {problem.sources.map(describeSource).join('; ')}.
+        <Link to={`/learning/${problem.topic.slug}`} className="font-semibold text-brand underline">
+          Lesson: {problem.topic.name}
+        </Link>
+        . Based on {problem.sources.map(describeSource).join('; ')}.
       </p>
     </section>
   )

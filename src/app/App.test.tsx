@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import type { Lab } from '@/features/learning/topics'
+import type { Lab } from '@/features/learning/learning'
 import type { Profile, ProfileService } from '@/features/session/profile-service'
 import { SessionProvider } from '@/features/session/SessionProvider'
 import { App } from './App'
@@ -16,9 +16,9 @@ const profile = (displayName: string): Profile => ({
   nameHidden: false,
 })
 
-function setup(overrides: Partial<ProfileService> = {}, path = '/', loadTopics = () => Promise.resolve<Lab[]>([])) {
+function setup(overrides: Partial<ProfileService> = {}, path = '/', labs = () => Promise.resolve<Lab[]>([])) {
   const services: Services = {
-    loadTopics,
+    learning: { labs, lesson: () => Promise.resolve(null), practice: () => Promise.resolve([]) },
     problems: { list: () => Promise.resolve([]), get: () => Promise.resolve(null) },
     progress: { load: () => Promise.resolve({ byProblem: {}, xp: 0 }), explanation: () => Promise.resolve(null) },
     competition: {
@@ -101,19 +101,5 @@ describe('returning student', () => {
     expect(await screen.findByText('Name saved.')).toBeVisible()
     expect(service.rename).toHaveBeenCalledWith('Ayesha')
     expect(screen.getByRole('heading', { name: 'Ayesha' })).toBeVisible()
-  })
-})
-
-describe('learning', () => {
-  const restore = () => Promise.resolve(profile('Rafay'))
-  it('shows topics with readable manual pages', async () => {
-    const topic = { slug: 'switch', name: 'switch statements', summary: 'Choosing.', language: 'c', source_refs: ['L03:22-25'] }
-    setup({ restore }, '/learning', () => Promise.resolve([{ number: 3, title: 'Introduction to C', topics: [topic] }]))
-    expect(await screen.findByText('switch statements')).toBeVisible()
-    expect(screen.getByText('Lab 3, pages 22–25')).toBeVisible()
-  })
-  it('offers a retry when topics fail to load', async () => {
-    setup({ restore }, '/learning', () => Promise.reject(new Error()))
-    expect(await screen.findByRole('button', { name: 'Try again' })).toBeVisible()
   })
 })

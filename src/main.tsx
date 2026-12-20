@@ -5,7 +5,7 @@ import { App } from '@/app/App'
 import { SetupScreen } from '@/app/StatusScreens'
 import { ServicesContext } from '@/app/services'
 import { createCompetitionStore } from '@/features/competition/competition'
-import { createTopicLoader } from '@/features/learning/topics'
+import { createLearningStore } from '@/features/learning/learning'
 import { createJudge } from '@/features/playground/judge'
 import { createProgressStore } from '@/features/playground/progress'
 import { createProblemStore } from '@/features/playground/problems'
@@ -20,7 +20,7 @@ if (!root) throw new Error('Missing #root element')
 // Created once, outside render, so effects that depend on them run only once.
 const profiles = supabase && createProfileService(supabase)
 const services = supabase && {
-  loadTopics: createTopicLoader(supabase),
+  learning: createLearningStore(supabase),
   problems: createProblemStore(supabase),
   progress: createProgressStore(supabase),
   judge: createJudge(supabase),

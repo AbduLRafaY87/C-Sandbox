@@ -1,12 +1,12 @@
 import { createContext, useContext } from 'react'
 import type { CompetitionStore } from '@/features/competition/competition'
-import type { LoadTopics } from '@/features/learning/topics'
+import type { LearningStore } from '@/features/learning/learning'
 import type { Judge } from '@/features/playground/judge'
 import type { ProgressStore } from '@/features/playground/progress'
 import type { ProblemStore } from '@/features/playground/problems'
 
 export interface Services {
-  loadTopics: LoadTopics
+  learning: LearningStore
   problems: ProblemStore
   progress: ProgressStore
   judge: Judge

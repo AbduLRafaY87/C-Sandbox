@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { CompetitionPage } from '@/features/competition/CompetitionPage'
 import { LearningPage } from '@/features/learning/LearningPage'
+import { LessonPage } from '@/features/learning/LessonPage'
 import { Onboarding } from '@/features/onboarding/Onboarding'
 import { PlaygroundPage } from '@/features/playground/PlaygroundPage'
 import { ProblemPage } from '@/features/playground/ProblemPage'
@@ -24,6 +25,7 @@ export function App() {
         <Route path="/playground/:id" element={<ProblemPage />} />
         <Route path="/competition" element={<CompetitionPage />} />
         <Route path="/learning" element={<LearningPage />} />
+        <Route path="/learning/:slug" element={<LessonPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="*" element={<Navigate to="/playground" replace />} />
       </Route>

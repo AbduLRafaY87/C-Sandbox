@@ -82,7 +82,7 @@ export function Workspace({ taskId, problemId, mode, language, starterCode, samp
   function run() {
     void perform('run', async () => {
       const result = await judge.run({ problemId, language, source: code, stdin })
-      return { kind: 'ran', result, sample: samples.find((s) => s.input.trimEnd() === stdin.trimEnd()) }
+      return { kind: 'ran', result, sample: problemId ? samples.find((s) => s.input.trimEnd() === stdin.trimEnd()) : undefined }
     })
   }
   function submit() {
