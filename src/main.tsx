@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
@@ -13,6 +14,7 @@ import { createProgressStore } from '@/features/playground/progress'
 import { createProblemStore } from '@/features/playground/problems'
 import { createProfileService } from '@/features/session/profile-service'
 import { SessionProvider } from '@/features/session/SessionProvider'
+import { withoutDetails } from '@/lib/analytics'
 import { config, supabase } from '@/lib/supabase'
 import './styles/index.css'
 
@@ -45,5 +47,7 @@ createRoot(root).render(
       <SetupScreen reason={config.ok ? 'Supabase could not start.' : config.reason} />
     )}
     </ErrorBoundary>
+    {/* Development would load a script from another site, which the security policy rightly blocks. */}
+    {import.meta.env.PROD && <Analytics beforeSend={withoutDetails} />}
   </StrictMode>,
 )

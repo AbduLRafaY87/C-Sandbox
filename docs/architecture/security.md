@@ -59,3 +59,7 @@ This file separates what is **in place** from what is **planned**, so nothing pl
   natural next step if that happens.
 - Anonymous users are not removed automatically. The guide has a clean-up query.
 - Anonymous accounts are not proof of identity. One person can create several, so leaderboards are casual.
+
+**Visitor statistics.** The live site uses Vercel Web Analytics, loaded from our own address, so the content security policy
+needs no exception. It counts page visits without cookies. Search text and filters are removed from the address first, and no name, code or
+account detail is sent.
